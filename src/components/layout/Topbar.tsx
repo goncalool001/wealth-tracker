@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
+import { UserMenu } from '@/components/common/UserMenu';
 import { Logo } from '@/components/common/Logo';
 import { useUiStore } from '@/store/uiStore';
 
@@ -26,6 +27,8 @@ export function Topbar() {
       <div className="flex items-center gap-2">
         <LanguageSelector />
         <ThemeToggle />
+        <div className="ml-1 hidden h-6 w-px bg-border sm:block" />
+        <UserMenu />
       </div>
     </header>
   );

@@ -38,6 +38,23 @@
     "en-GB": "English",
     "pt-PT": "Português"
   },
+  "auth": {
+    "signOut": "Sign out",
+    "demoBadge": "Demo"
+  },
+  "login": {
+    "welcome": "Welcome to Wealth Tracker",
+    "subtitle": "Track your net worth, portfolio and goals — all in one place.",
+    "google": "Continue with Google",
+    "demo": "Explore the demo",
+    "demoHint": "Firebase isn't configured, so you'll explore with realistic sample data stored only in this browser.",
+    "error": "Sign-in failed. Please try again.",
+    "features": {
+      "networth": "See your complete net worth at a glance",
+      "portfolio": "Track investments with live-style prices",
+      "goals": "Set goals and forecast when you'll reach them"
+    }
+  },
   "pages": {
     "dashboard": {
       "title": "Dashboard",

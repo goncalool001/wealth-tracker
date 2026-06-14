@@ -18,11 +18,15 @@ renders with no console errors.
 - [x] Green checks (tsc 0 · build · lint · test · dev no console errors) + commit
 - [x] Verified in browser: theme toggle, routing, i18n switch, responsive drawer
 
-### Phase 2 — Auth + data layer
-- [ ] Firebase init (graceful no-config fallback), Google sign-in, `ProtectedRoute`
-- [ ] Domain types in `src/types/`
-- [ ] Firestore CRUD service layer (one per collection)
-- [ ] `firestore.rules` + `firestore.indexes.json`, per-user isolation verified
+### Phase 2 — Auth + data layer ✅ done
+- [x] Firebase init (graceful no-config → demo mode), auth abstraction (Google + mock demo)
+- [x] `ProtectedRoute` + premium Login page + user menu (sign out); full auth cycle verified
+- [x] Domain types in `src/types/` (Account, Transaction, Goal, MonthlyEntry, DailySnapshot, AppUser, UserSettings)
+- [x] Data layer: backend abstraction (Firestore + localStorage demo) + per-collection CRUD services
+- [x] Demo seed data (5 accounts, 6 txns, 3 goals, 6 months), idempotent, per-user scoped
+- [x] `firestore.rules` (owner-scoped) + `firestore.indexes.json` + `.env.example`
+- [x] Per-user isolation verified (uid-scoped storage keys + unit test + rules)
+- [x] Green checks (tsc 0 · build · lint · 4 tests · dev no console errors) + vendor chunk splitting + commit
 
 ### Phase 3 — Accounts vertical slice
 - [ ] Accounts CRUD, forms + validation, list, empty/loading/error
@@ -53,6 +57,10 @@ renders with no console errors.
 - Toolchain: Node v24 + pnpm via corepack (shim in `%AppData%\npm`). Spec pinned Node 20; using installed v24.
 - Market upstream behind `/api`: Finnhub (stocks/ETFs) + CoinGecko (crypto). App fully usable on mock provider with zero keys.
 - Tailwind v3 chosen (mature, explicit config + `darkMode: 'class'`).
+
+## Deferred (with reason)
+- `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.
+- Lazy-load the Firebase SDK so demo mode never downloads it (vendor-firebase is ~459 kB). Revisit in Phase 7 polish.
 
 ## Open questions
 - _None currently._

@@ -38,6 +38,23 @@
     "en-GB": "English",
     "pt-PT": "Português"
   },
+  "auth": {
+    "signOut": "Terminar sessão",
+    "demoBadge": "Demo"
+  },
+  "login": {
+    "welcome": "Bem-vindo ao Wealth Tracker",
+    "subtitle": "Acompanha o teu património, carteira e objetivos — tudo num só lugar.",
+    "google": "Continuar com Google",
+    "demo": "Explorar a demonstração",
+    "demoHint": "O Firebase não está configurado, por isso vais explorar com dados de exemplo guardados apenas neste navegador.",
+    "error": "Falha ao iniciar sessão. Tenta novamente.",
+    "features": {
+      "networth": "Vê o teu património completo num relance",
+      "portfolio": "Acompanha investimentos com preços realistas",
+      "goals": "Define objetivos e prevê quando os vais atingir"
+    }
+  },
   "pages": {
     "dashboard": {
       "title": "Painel",

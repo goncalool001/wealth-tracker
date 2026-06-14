@@ -1,0 +1,66 @@
+import { accountsService } from '@/services/firestore/accountsService';
+import { transactionsService } from '@/services/firestore/transactionsService';
+import { goalsService } from '@/services/firestore/goalsService';
+import { monthlyService } from '@/services/firestore/monthlyService';
+import type { CreateInput } from '@/types/common';
+import type { Account } from '@/types/account';
+import type { Transaction } from '@/types/transaction';
+import type { Goal } from '@/types/goal';
+import type { MonthlyEntry } from '@/types/monthly';
+
+const SEED_FLAG = 'wt:seeded';
+
+const accounts: CreateInput<Account>[] = [
+  { name: 'Revolut', type: 'bank', balance: 3250.5, currency: 'EUR' },
+  { name: 'Savings — Trade Republic', type: 'savings', balance: 12000, currency: 'EUR' },
+  { name: 'Trading 212', type: 'broker', balance: 8650.3, currency: 'EUR' },
+  { name: 'Coinbase', type: 'crypto', balance: 2120.75, currency: 'EUR' },
+  { name: 'Wallet', type: 'cash', balance: 400, currency: 'EUR' },
+];
+
+const transactions: CreateInput<Transaction>[] = [
+  { symbol: 'AAPL', name: 'Apple Inc.', assetType: 'stock', side: 'buy', quantity: 10, price: 150, currency: 'USD', date: '2024-03-15' },
+  { symbol: 'MSFT', name: 'Microsoft Corp.', assetType: 'stock', side: 'buy', quantity: 5, price: 320, currency: 'USD', date: '2024-07-01' },
+  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 25, price: 105, currency: 'EUR', date: '2024-05-20' },
+  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 10, price: 110, currency: 'EUR', date: '2024-11-15' },
+  { symbol: 'BTC', name: 'Bitcoin', assetType: 'crypto', side: 'buy', quantity: 0.05, price: 38000, currency: 'EUR', date: '2024-01-10' },
+  { symbol: 'ETH', name: 'Ethereum', assetType: 'crypto', side: 'buy', quantity: 0.5, price: 2200, currency: 'EUR', date: '2024-02-14' },
+];
+
+const goals: CreateInput<Goal>[] = [
+  { name: 'Emergency Fund', targetAmount: 15000, currentAmount: 12000, currency: 'EUR' },
+  { name: 'House Deposit', targetAmount: 50000, currentAmount: 18500, currency: 'EUR', targetDate: '2027-12-31' },
+  { name: 'Dream Trip', targetAmount: 6000, currentAmount: 2400, currency: 'EUR', targetDate: '2026-09-01' },
+];
+
+const monthly: CreateInput<MonthlyEntry>[] = [
+  { month: '2025-12', salary: 3200, expenses: 1850, saved: 850, invested: 500, currency: 'EUR' },
+  { month: '2026-01', salary: 3200, expenses: 2100, saved: 600, invested: 500, currency: 'EUR' },
+  { month: '2026-02', salary: 3200, expenses: 1780, saved: 920, invested: 500, currency: 'EUR' },
+  { month: '2026-03', salary: 3350, expenses: 1900, saved: 950, invested: 500, currency: 'EUR' },
+  { month: '2026-04', salary: 3350, expenses: 2050, saved: 800, invested: 500, currency: 'EUR' },
+  { month: '2026-05', salary: 3350, expenses: 1820, saved: 1030, invested: 500, currency: 'EUR' },
+];
+
+/**
+ * Seeds the local/demo backend with a realistic dataset on first sign-in, so the
+ * app is immediately usable end-to-end with no keys. Idempotent per user.
+ */
+export async function ensureDemoSeed(uid: string): Promise<void> {
+  const flagKey = `${SEED_FLAG}:${uid}`;
+  if (localStorage.getItem(flagKey) === '1') return;
+  // Mark first so concurrent callers don't double-seed.
+  localStorage.setItem(flagKey, '1');
+
+  try {
+    await Promise.all([
+      ...accounts.map((a) => accountsService.create(uid, a)),
+      ...transactions.map((t) => transactionsService.create(uid, t)),
+      ...goals.map((g) => goalsService.create(uid, g)),
+      ...monthly.map((m) => monthlyService.set(uid, m.month, m)),
+    ]);
+  } catch {
+    // If seeding fails, allow a retry on next load.
+    localStorage.removeItem(flagKey);
+  }
+}

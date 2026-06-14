@@ -1,4 +1,7 @@
 # pnpm 11 settings. Allow esbuild (used by Vite) to run its postinstall so the
-# platform binary is linked. All other dependency build scripts stay blocked.
+# platform binary is linked. The Firebase/protobufjs postinstall scripts are
+# informational only and not needed for the web SDK, so they stay disabled.
 allowBuilds:
   esbuild: true
+  '@firebase/util': false
+  protobufjs: false

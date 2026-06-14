@@ -3,9 +3,11 @@ import { RouterProvider } from 'react-router-dom';
 import { queryClient } from '@/services/queryClient';
 import { router } from '@/routes/router';
 import { useApplyTheme } from '@/hooks/useApplyTheme';
+import { useInitAuth } from '@/hooks/useInitAuth';
 
 export default function App() {
   useApplyTheme();
+  useInitAuth();
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Every document lives under its owner's uid and is only readable/writable by
+// that authenticated user. Anything not matched below is denied by default.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Per-user settings document.
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Per-user collections (positions are derived, never stored).
+    match /accounts/{uid}/items/{itemId} {
+      allow read, write: if isOwner(uid);
+    }
+
+    match /transactions/{uid}/items/{itemId} {
+      allow read, write: if isOwner(uid);
+    }
+
+    match /goals/{uid}/items/{itemId} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Document id is the month (YYYY-MM) — idempotent per month.
+    match /monthly_finance/{uid}/items/{monthId} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Document id is the date (YYYY-MM-DD) — one snapshot per day.
+    match /daily_snapshots/{uid}/days/{dayId} {
+      allow read, write: if isOwner(uid);
+    }
+  }
+}
