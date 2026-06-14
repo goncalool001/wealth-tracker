@@ -26,12 +26,13 @@ const sizeClasses: Record<Size, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', loading = false, className, children, disabled, ...props },
+  { variant = 'primary', size = 'md', loading = false, type = 'button', className, children, disabled, ...props },
   ref,
 ) {
   return (
     <button
       ref={ref}
+      type={type}
       disabled={disabled ?? loading}
       className={cn(
         'inline-flex items-center justify-center gap-2 font-semibold transition active:scale-[0.98]',

@@ -1,0 +1,40 @@
+import type { LucideIcon } from 'lucide-react';
+import { Card } from '@/components/common/Card';
+import { Skeleton } from '@/components/common/Skeleton';
+import { cn } from '@/utils/cn';
+
+interface StatCardProps {
+  label: string;
+  value: string;
+  icon?: LucideIcon;
+  /** Tailwind classes for the icon chip. */
+  accent?: string;
+  hint?: string;
+  loading?: boolean;
+}
+
+export function StatCard({ label, value, icon: Icon, accent, hint, loading }: StatCardProps) {
+  return (
+    <Card className="p-5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-medium text-content-muted">{label}</p>
+        {Icon && (
+          <span
+            className={cn(
+              'grid h-9 w-9 shrink-0 place-items-center rounded-xl',
+              accent ?? 'bg-surface-2 text-content-muted',
+            )}
+          >
+            <Icon className="h-[18px] w-[18px]" aria-hidden />
+          </span>
+        )}
+      </div>
+      {loading ? (
+        <Skeleton className="mt-3 h-8 w-32" />
+      ) : (
+        <p className="mt-2 text-2xl font-bold tracking-tight text-content">{value}</p>
+      )}
+      {hint && !loading && <p className="mt-1 text-xs text-content-muted">{hint}</p>}
+    </Card>
+  );
+}

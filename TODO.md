@@ -28,9 +28,13 @@ renders with no console errors.
 - [x] Per-user isolation verified (uid-scoped storage keys + unit test + rules)
 - [x] Green checks (tsc 0 · build · lint · 4 tests · dev no console errors) + vendor chunk splitting + commit
 
-### Phase 3 — Accounts vertical slice
-- [ ] Accounts CRUD, forms + validation, list, empty/loading/error
-- [ ] Total Cash / Total Invested EUR aggregation, optimistic updates
+### Phase 3 — Accounts vertical slice ✅ done
+- [x] Accounts CRUD (create/edit/delete), validated form in a modal, sorted list
+- [x] Empty / loading (skeletons) / error (retry) states
+- [x] Total Cash / Total Invested / Total EUR aggregation (fx util, mock rates)
+- [x] Optimistic updates + rollback via reusable `createEntityHooks` factory
+- [x] Reusable primitives locked: Modal, ConfirmDialog, Toaster, form fields, StatCard, Skeleton, ErrorState
+- [x] Green checks (tsc 0 · build · lint · 6 tests · dev no console errors) + commit; verified create/read/update/delete in browser
 
 ### Phase 4 — Portfolio + market data
 - [ ] `MarketDataService` (Mock + Proxy), `/api/price` + `/api/asset` (Finnhub + CoinGecko)

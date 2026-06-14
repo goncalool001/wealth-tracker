@@ -84,5 +84,46 @@
     "title": "Page not found",
     "body": "The page you're looking for doesn't exist or has moved.",
     "back": "Back to dashboard"
+  },
+  "validation": {
+    "required": "Required",
+    "number": "Enter a valid number",
+    "nonNegative": "Must be zero or more",
+    "positive": "Must be greater than zero"
+  },
+  "accountTypes": {
+    "bank": "Bank",
+    "savings": "Savings",
+    "broker": "Broker",
+    "crypto": "Crypto",
+    "cash": "Cash"
+  },
+  "accounts": {
+    "add": "Add account",
+    "new": "New account",
+    "edit": "Edit account",
+    "empty": "No accounts yet",
+    "emptyBody": "Add your bank, savings, broker and crypto accounts to see your cash and investments in one place.",
+    "totalCash": "Total Cash",
+    "totalInvested": "Total Invested",
+    "total": "Accounts Total",
+    "count_one": "{{count}} account",
+    "count_other": "{{count}} accounts",
+    "deleteTitle": "Delete account",
+    "deleteMessage": "Delete \"{{name}}\"? This can't be undone.",
+    "namePlaceholder": "e.g. Revolut",
+    "notesPlaceholder": "Optional notes",
+    "fields": {
+      "name": "Name",
+      "type": "Type",
+      "balance": "Current balance",
+      "currency": "Currency",
+      "notes": "Notes"
+    },
+    "created": "Account added",
+    "updated": "Account updated",
+    "deleted": "Account deleted",
+    "saveError": "Couldn't save the account. Please try again.",
+    "deleteError": "Couldn't delete the account. Please try again."
   }
 }

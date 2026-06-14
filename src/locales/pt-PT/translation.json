@@ -84,5 +84,46 @@
     "title": "Página não encontrada",
     "body": "A página que procuras não existe ou foi movida.",
     "back": "Voltar ao painel"
+  },
+  "validation": {
+    "required": "Obrigatório",
+    "number": "Introduz um número válido",
+    "nonNegative": "Tem de ser zero ou mais",
+    "positive": "Tem de ser maior que zero"
+  },
+  "accountTypes": {
+    "bank": "Banco",
+    "savings": "Poupança",
+    "broker": "Corretora",
+    "crypto": "Cripto",
+    "cash": "Dinheiro"
+  },
+  "accounts": {
+    "add": "Adicionar conta",
+    "new": "Nova conta",
+    "edit": "Editar conta",
+    "empty": "Ainda não há contas",
+    "emptyBody": "Adiciona as tuas contas bancárias, poupanças, corretora e cripto para veres o teu dinheiro e investimentos num só lugar.",
+    "totalCash": "Total em Dinheiro",
+    "totalInvested": "Total Investido",
+    "total": "Total das Contas",
+    "count_one": "{{count}} conta",
+    "count_other": "{{count}} contas",
+    "deleteTitle": "Eliminar conta",
+    "deleteMessage": "Eliminar \"{{name}}\"? Esta ação não pode ser anulada.",
+    "namePlaceholder": "ex. Revolut",
+    "notesPlaceholder": "Notas opcionais",
+    "fields": {
+      "name": "Nome",
+      "type": "Tipo",
+      "balance": "Saldo atual",
+      "currency": "Moeda",
+      "notes": "Notas"
+    },
+    "created": "Conta adicionada",
+    "updated": "Conta atualizada",
+    "deleted": "Conta eliminada",
+    "saveError": "Não foi possível guardar a conta. Tenta novamente.",
+    "deleteError": "Não foi possível eliminar a conta. Tenta novamente."
   }
 }
