@@ -12,14 +12,22 @@ export default defineConfig({
     },
   },
   build: {
+    // ECharts (vendor-charts) is inherently ~580 kB and lives in its own cacheable
+    // chunk; this limit keeps the build output clean. (Lazy-loading charts is a
+    // tracked polish item.)
+    chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
         // Split heavy vendors into their own chunks for better caching.
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
-          'vendor-query': ['@tanstack/react-query'],
-          'vendor-i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('echarts') || id.includes('zrender')) return 'vendor-charts';
+          if (id.includes('firebase') || id.includes('@firebase') || id.includes('@grpc'))
+            return 'vendor-firebase';
+          if (id.includes('react-router')) return 'vendor-router';
+          if (id.includes('@tanstack')) return 'vendor-query';
+          if (id.includes('i18next')) return 'vendor-i18n';
+          return undefined;
         },
       },
     },

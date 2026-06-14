@@ -125,5 +125,61 @@
     "deleted": "Account deleted",
     "saveError": "Couldn't save the account. Please try again.",
     "deleteError": "Couldn't delete the account. Please try again."
+  },
+  "assetTypes": {
+    "stock": "Stocks",
+    "etf": "ETFs",
+    "crypto": "Crypto",
+    "cash": "Cash"
+  },
+  "portfolio": {
+    "add": "Add transaction",
+    "new": "New transaction",
+    "edit": "Edit transaction",
+    "empty": "No investments yet",
+    "emptyBody": "Add your first buy transaction to start tracking your portfolio.",
+    "totalValue": "Portfolio Value",
+    "invested": "Invested",
+    "totalPl": "Total P/L",
+    "allocation": "Asset Allocation",
+    "topHoldings": "Top Holdings",
+    "holdings": "Holdings",
+    "transactionsTitle": "Transactions",
+    "deleteTitle": "Delete transaction",
+    "deleteMessage": "Delete this {{symbol}} transaction? This can't be undone.",
+    "priceFallback": "Live price unavailable — showing cost.",
+    "table": {
+      "asset": "Asset",
+      "quantity": "Quantity",
+      "avgCost": "Avg cost",
+      "price": "Price",
+      "value": "Value",
+      "pl": "P/L",
+      "allocation": "Allocation"
+    },
+    "fields": {
+      "symbol": "Symbol",
+      "name": "Name",
+      "assetType": "Type",
+      "side": "Side",
+      "quantity": "Quantity",
+      "price": "Unit price",
+      "currency": "Currency",
+      "date": "Date",
+      "fees": "Fees",
+      "notes": "Notes"
+    },
+    "sides": {
+      "buy": "Buy",
+      "sell": "Sell"
+    },
+    "lookup": "Look up symbol",
+    "lookupFailed": "Couldn't find that symbol",
+    "symbolPlaceholder": "e.g. AAPL, VWCE, BTC",
+    "created": "Transaction added",
+    "updated": "Transaction updated",
+    "deleted": "Transaction deleted",
+    "saveError": "Couldn't save the transaction. Please try again.",
+    "deleteError": "Couldn't delete the transaction. Please try again."
   }
 }

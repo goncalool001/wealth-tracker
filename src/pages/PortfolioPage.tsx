@@ -1,17 +1,175 @@
-import { PieChart } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, PieChart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ErrorState } from '@/components/common/ErrorState';
+import { Skeleton } from '@/components/common/Skeleton';
+import { Button } from '@/components/common/Button';
+import { Modal } from '@/components/common/Modal';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { ChartCard } from '@/components/charts/ChartCard';
+import { AllocationDonut } from '@/components/charts/AllocationDonut';
+import { TopHoldingsBar } from '@/components/charts/TopHoldingsBar';
+import { PortfolioSummaryCards } from '@/components/portfolio/PortfolioSummaryCards';
+import { PositionsTable } from '@/components/portfolio/PositionsTable';
+import { TransactionsList } from '@/components/portfolio/TransactionsList';
+import { TransactionForm } from '@/components/forms/TransactionForm';
+import { usePortfolio } from '@/hooks/usePortfolio';
+import {
+  useCreateTransaction,
+  useUpdateTransaction,
+  useDeleteTransaction,
+} from '@/hooks/useTransactions';
+import { toast } from '@/store/toastStore';
+import type { Transaction } from '@/types/transaction';
+import type { CreateInput } from '@/types/common';
 
 export function PortfolioPage() {
   const { t } = useTranslation();
+  const { portfolio, transactions, isLoading, isError, refetch } = usePortfolio();
+  const createTx = useCreateTransaction();
+  const updateTx = useUpdateTransaction();
+  const deleteTx = useDeleteTransaction();
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Transaction | null>(null);
+  const [deleting, setDeleting] = useState<Transaction | null>(null);
+  const submitting = createTx.isPending || updateTx.isPending;
+
+  const openCreate = () => {
+    setEditing(null);
+    setFormOpen(true);
+  };
+  const openEdit = (tx: Transaction) => {
+    setEditing(tx);
+    setFormOpen(true);
+  };
+  const closeForm = () => setFormOpen(false);
+
+  const handleSubmit = async (input: CreateInput<Transaction>) => {
+    try {
+      if (editing) {
+        await updateTx.mutateAsync({ id: editing.id, patch: input });
+        toast.success(t('portfolio.updated'));
+      } else {
+        await createTx.mutateAsync(input);
+        toast.success(t('portfolio.created'));
+      }
+      closeForm();
+    } catch {
+      toast.error(t('portfolio.saveError'));
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleting) return;
+    try {
+      await deleteTx.mutateAsync(deleting.id);
+      toast.success(t('portfolio.deleted'));
+      setDeleting(null);
+    } catch {
+      toast.error(t('portfolio.deleteError'));
+    }
+  };
+
+  const addButton = (
+    <Button onClick={openCreate}>
+      <Plus className="h-4 w-4" />
+      {t('portfolio.add')}
+    </Button>
+  );
+
+  const { positions, summary } = portfolio;
+  const hasPositions = positions.length > 0;
+
+  const renderBody = () => {
+    if (isLoading) {
+      return (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 rounded-2xl" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Skeleton className="h-[340px] rounded-2xl" />
+            <Skeleton className="h-[340px] rounded-2xl" />
+          </div>
+        </div>
+      );
+    }
+
+    if (isError) {
+      return <ErrorState onRetry={refetch} />;
+    }
+
+    if (transactions.length === 0) {
+      return (
+        <EmptyState
+          icon={PieChart}
+          title={t('portfolio.empty')}
+          description={t('portfolio.emptyBody')}
+          action={addButton}
+        />
+      );
+    }
+
+    return (
+      <div className="space-y-6">
+        <PortfolioSummaryCards summary={summary} />
+
+        {hasPositions && (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <ChartCard title={t('portfolio.allocation')}>
+              <AllocationDonut allocationByType={summary.allocationByType} />
+            </ChartCard>
+            <ChartCard title={t('portfolio.topHoldings')}>
+              <TopHoldingsBar positions={positions} />
+            </ChartCard>
+          </div>
+        )}
+
+        {hasPositions && <PositionsTable positions={positions} />}
+
+        <TransactionsList transactions={transactions} onEdit={openEdit} onDelete={setDeleting} />
+      </div>
+    );
+  };
+
   return (
     <div className="animate-slide-up">
-      <PageHeader title={t('pages.portfolio.title')} subtitle={t('pages.portfolio.subtitle')} />
-      <EmptyState
-        icon={PieChart}
-        title={t('common.comingSoon')}
-        description={t('placeholder.body')}
+      <PageHeader
+        title={t('pages.portfolio.title')}
+        subtitle={t('pages.portfolio.subtitle')}
+        actions={transactions.length > 0 ? addButton : undefined}
+      />
+
+      {renderBody()}
+
+      <Modal
+        open={formOpen}
+        onClose={closeForm}
+        title={editing ? t('portfolio.edit') : t('portfolio.new')}
+      >
+        <TransactionForm
+          key={editing?.id ?? 'new'}
+          initial={editing ?? undefined}
+          submitting={submitting}
+          onSubmit={handleSubmit}
+          onCancel={closeForm}
+        />
+      </Modal>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        onClose={() => setDeleting(null)}
+        onConfirm={handleConfirmDelete}
+        title={t('portfolio.deleteTitle')}
+        message={t('portfolio.deleteMessage', { symbol: deleting?.symbol ?? '' })}
+        confirmLabel={t('common.delete')}
+        destructive
+        loading={deleteTx.isPending}
       />
     </div>
   );

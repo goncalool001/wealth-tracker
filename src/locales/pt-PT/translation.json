@@ -125,5 +125,61 @@
     "deleted": "Conta eliminada",
     "saveError": "Não foi possível guardar a conta. Tenta novamente.",
     "deleteError": "Não foi possível eliminar a conta. Tenta novamente."
+  },
+  "assetTypes": {
+    "stock": "Ações",
+    "etf": "ETFs",
+    "crypto": "Cripto",
+    "cash": "Dinheiro"
+  },
+  "portfolio": {
+    "add": "Adicionar transação",
+    "new": "Nova transação",
+    "edit": "Editar transação",
+    "empty": "Ainda não há investimentos",
+    "emptyBody": "Adiciona a tua primeira compra para começares a acompanhar a carteira.",
+    "totalValue": "Valor da Carteira",
+    "invested": "Investido",
+    "totalPl": "Ganhos/Perdas",
+    "allocation": "Alocação de Ativos",
+    "topHoldings": "Maiores Posições",
+    "holdings": "Posições",
+    "transactionsTitle": "Transações",
+    "deleteTitle": "Eliminar transação",
+    "deleteMessage": "Eliminar esta transação de {{symbol}}? Esta ação não pode ser anulada.",
+    "priceFallback": "Preço em tempo real indisponível — a mostrar o custo.",
+    "table": {
+      "asset": "Ativo",
+      "quantity": "Quantidade",
+      "avgCost": "Custo médio",
+      "price": "Preço",
+      "value": "Valor",
+      "pl": "G/P",
+      "allocation": "Alocação"
+    },
+    "fields": {
+      "symbol": "Símbolo",
+      "name": "Nome",
+      "assetType": "Tipo",
+      "side": "Operação",
+      "quantity": "Quantidade",
+      "price": "Preço unitário",
+      "currency": "Moeda",
+      "date": "Data",
+      "fees": "Comissões",
+      "notes": "Notas"
+    },
+    "sides": {
+      "buy": "Compra",
+      "sell": "Venda"
+    },
+    "lookup": "Procurar símbolo",
+    "lookupFailed": "Não foi possível encontrar esse símbolo",
+    "symbolPlaceholder": "ex. AAPL, VWCE, BTC",
+    "created": "Transação adicionada",
+    "updated": "Transação atualizada",
+    "deleted": "Transação eliminada",
+    "saveError": "Não foi possível guardar a transação. Tenta novamente.",
+    "deleteError": "Não foi possível eliminar a transação. Tenta novamente."
   }
 }

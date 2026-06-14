@@ -36,10 +36,13 @@ renders with no console errors.
 - [x] Reusable primitives locked: Modal, ConfirmDialog, Toaster, form fields, StatCard, Skeleton, ErrorState
 - [x] Green checks (tsc 0 · build · lint · 6 tests · dev no console errors) + commit; verified create/read/update/delete in browser
 
-### Phase 4 — Portfolio + market data
-- [ ] `MarketDataService` (Mock + Proxy), `/api/price` + `/api/asset` (Finnhub + CoinGecko)
-- [ ] `usePrices` (hourly refetch, cache by symbol), transaction CRUD
-- [ ] `derivePositions`, allocation donut + top-holdings bar
+### Phase 4 — Portfolio + market data ✅ done
+- [x] `MarketDataService` abstraction + Mock (deterministic, hourly drift) & Proxy providers
+- [x] `/api/price` + `/api/asset` Vercel functions (Finnhub stocks + CoinGecko crypto, keys server-side)
+- [x] `usePrices` (per-symbol cache, refetch on load + hourly), transaction CRUD + lookup-to-autofill
+- [x] `derivePortfolio` (qty, avg cost, market value, P/L €/%, allocation %) — average-cost, EUR
+- [x] ECharts (modular core) allocation donut + top-holdings bar, theme-aware; positions table + transactions list
+- [x] Green checks (tsc 0 · build clean · lint · 8 tests · dev no console errors) + commit; verified charts/table/lookup in browser
 
 ### Phase 5 — Goals + Monthly + Net Worth + Snapshots
 - [ ] Goal CRUD + gauges + completion forecasting

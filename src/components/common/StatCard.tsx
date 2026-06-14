@@ -10,10 +10,20 @@ interface StatCardProps {
   /** Tailwind classes for the icon chip. */
   accent?: string;
   hint?: string;
+  /** Tailwind classes applied to the value (e.g. for positive/negative P/L). */
+  valueClassName?: string;
   loading?: boolean;
 }
 
-export function StatCard({ label, value, icon: Icon, accent, hint, loading }: StatCardProps) {
+export function StatCard({
+  label,
+  value,
+  icon: Icon,
+  accent,
+  hint,
+  valueClassName,
+  loading,
+}: StatCardProps) {
   return (
     <Card className="p-5">
       <div className="flex items-start justify-between gap-3">
@@ -32,7 +42,9 @@ export function StatCard({ label, value, icon: Icon, accent, hint, loading }: St
       {loading ? (
         <Skeleton className="mt-3 h-8 w-32" />
       ) : (
-        <p className="mt-2 text-2xl font-bold tracking-tight text-content">{value}</p>
+        <p className={cn('mt-2 text-2xl font-bold tracking-tight text-content', valueClassName)}>
+          {value}
+        </p>
       )}
       {hint && !loading && <p className="mt-1 text-xs text-content-muted">{hint}</p>}
     </Card>
