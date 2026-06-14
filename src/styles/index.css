@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Theme tokens. Channels are space-separated RGB so Tailwind's
+ * rgb(var(--token) / <alpha-value>) opacity modifiers keep working.
+ * Light theme is the default; .dark on <html> swaps the palette.
+ */
+@layer base {
+  :root {
+    --c-bg: 247 248 250;
+    --c-surface: 255 255 255;
+    --c-surface-2: 241 243 247;
+    --c-border: 226 230 236;
+
+    --c-text: 17 24 39;
+    --c-text-muted: 100 110 124;
+    --c-text-subtle: 148 156 170;
+
+    --c-primary: 79 70 229;
+    --c-primary-hover: 67 56 202;
+    --c-primary-soft: 224 222 252;
+
+    --c-positive: 5 150 105;
+    --c-negative: 220 38 38;
+    --c-warning: 217 119 6;
+    --c-accent: 147 51 234;
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --c-bg: 8 10 15;
+    --c-surface: 17 20 28;
+    --c-surface-2: 25 30 41;
+    --c-border: 38 44 57;
+
+    --c-text: 237 240 245;
+    --c-text-muted: 156 164 178;
+    --c-text-subtle: 110 118 132;
+
+    --c-primary: 129 124 255;
+    --c-primary-hover: 153 149 255;
+    --c-primary-soft: 39 36 74;
+
+    --c-positive: 52 211 153;
+    --c-negative: 248 113 113;
+    --c-warning: 251 191 36;
+    --c-accent: 192 132 252;
+
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: rgb(var(--c-border));
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg text-content font-sans antialiased;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Pleasant, theme-aware scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--c-border)) transparent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-border bg-surface shadow-card dark:shadow-card-dark;
+  }
+
+  .input-base {
+    @apply w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-content
+      placeholder:text-content-subtle outline-none transition
+      focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+      transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-hover shadow-sm;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-content-muted hover:bg-surface-2 hover:text-content;
+  }
+
+  .btn-outline {
+    @apply btn border border-border bg-surface text-content hover:bg-surface-2;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-surface-2;
+  }
+
+  .skeleton::after {
+    @apply absolute inset-0;
+    content: '';
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--c-text) / 0.06),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: shimmer 1.4s infinite;
+  }
+}

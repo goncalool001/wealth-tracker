@@ -1,0 +1,71 @@
+{
+  "app": {
+    "name": "Wealth Tracker",
+    "tagline": "O teu dinheiro, lindamente organizado."
+  },
+  "nav": {
+    "dashboard": "Painel",
+    "portfolio": "Carteira",
+    "accounts": "Contas",
+    "goals": "Objetivos",
+    "monthly": "Finanças Mensais"
+  },
+  "common": {
+    "loading": "A carregar…",
+    "error": "Algo correu mal",
+    "errorBody": "Não foi possível carregar isto agora. Tenta novamente.",
+    "retry": "Tentar novamente",
+    "empty": "Ainda não há nada aqui",
+    "save": "Guardar",
+    "saving": "A guardar…",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "add": "Adicionar",
+    "confirm": "Confirmar",
+    "search": "Pesquisar",
+    "close": "Fechar",
+    "all": "Todos",
+    "comingSoon": "Em breve"
+  },
+  "theme": {
+    "toggle": "Alternar tema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "language": {
+    "label": "Idioma",
+    "en-GB": "English",
+    "pt-PT": "Português"
+  },
+  "pages": {
+    "dashboard": {
+      "title": "Painel",
+      "subtitle": "Uma visão completa do teu património."
+    },
+    "portfolio": {
+      "title": "Carteira",
+      "subtitle": "Os teus investimentos em ações, ETFs e cripto."
+    },
+    "accounts": {
+      "title": "Contas",
+      "subtitle": "O teu dinheiro, poupanças e saldos de corretora."
+    },
+    "goals": {
+      "title": "Objetivos",
+      "subtitle": "Acompanha o progresso do que é importante."
+    },
+    "monthly": {
+      "title": "Finanças Mensais",
+      "subtitle": "Rendimentos, despesas e quanto consegues guardar."
+    }
+  },
+  "placeholder": {
+    "body": "Esta secção está a ser construída. O layout, o tema e a navegação já funcionam — os dados vêm a seguir."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "A página que procuras não existe ou foi movida.",
+    "back": "Voltar ao painel"
+  }
+}

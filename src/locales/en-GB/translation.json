@@ -1,0 +1,71 @@
+{
+  "app": {
+    "name": "Wealth Tracker",
+    "tagline": "Your money, beautifully tracked."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "portfolio": "Portfolio",
+    "accounts": "Accounts",
+    "goals": "Goals",
+    "monthly": "Monthly Finance"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "errorBody": "We couldn't load this just now. Please try again.",
+    "retry": "Try again",
+    "empty": "Nothing here yet",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "confirm": "Confirm",
+    "search": "Search",
+    "close": "Close",
+    "all": "All",
+    "comingSoon": "Coming soon"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "label": "Language",
+    "en-GB": "English",
+    "pt-PT": "Português"
+  },
+  "pages": {
+    "dashboard": {
+      "title": "Dashboard",
+      "subtitle": "A complete view of your wealth."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "subtitle": "Your investments across stocks, ETFs and crypto."
+    },
+    "accounts": {
+      "title": "Accounts",
+      "subtitle": "Your cash, savings and broker balances."
+    },
+    "goals": {
+      "title": "Goals",
+      "subtitle": "Track progress towards what matters."
+    },
+    "monthly": {
+      "title": "Monthly Finance",
+      "subtitle": "Income, expenses and how much you keep."
+    }
+  },
+  "placeholder": {
+    "body": "This section is being built. The layout, theming and navigation are live — data comes next."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist or has moved.",
+    "back": "Back to dashboard"
+  }
+}
