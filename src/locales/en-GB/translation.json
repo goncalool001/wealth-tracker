@@ -252,5 +252,21 @@
     "deleted": "Entry deleted",
     "saveError": "Couldn't save the entry. Please try again.",
     "deleteError": "Couldn't delete the entry. Please try again."
+  },
+  "dashboard": {
+    "netWorth": "Net Worth",
+    "portfolioValue": "Portfolio Value",
+    "cash": "Cash Available",
+    "savingsRate": "Savings Rate",
+    "goalProgress": "Goal Progress",
+    "contribution": "Monthly Contribution",
+    "netWorthHistory": "Net Worth",
+    "portfolioGrowth": "Portfolio Growth",
+    "savingsTrend": "Savings Rate Trend",
+    "empty": "Welcome to Wealth Tracker",
+    "emptyBody": "Add accounts, investments and goals to see your dashboard come to life.",
+    "noHistory": "History appears as daily snapshots accumulate.",
+    "thisMonth": "This month",
+    "ofGoals": "across {{count}} goals"
   }
 }

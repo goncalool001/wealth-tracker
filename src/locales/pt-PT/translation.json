@@ -252,5 +252,21 @@
     "deleted": "Registo eliminado",
     "saveError": "Não foi possível guardar o registo. Tenta novamente.",
     "deleteError": "Não foi possível eliminar o registo. Tenta novamente."
+  },
+  "dashboard": {
+    "netWorth": "Património Líquido",
+    "portfolioValue": "Valor da Carteira",
+    "cash": "Dinheiro Disponível",
+    "savingsRate": "Taxa de Poupança",
+    "goalProgress": "Progresso dos Objetivos",
+    "contribution": "Contribuição Mensal",
+    "netWorthHistory": "Património Líquido",
+    "portfolioGrowth": "Crescimento da Carteira",
+    "savingsTrend": "Evolução da Taxa de Poupança",
+    "empty": "Bem-vindo ao Wealth Tracker",
+    "emptyBody": "Adiciona contas, investimentos e objetivos para veres o teu painel ganhar vida.",
+    "noHistory": "O histórico aparece à medida que os registos diários se acumulam.",
+    "thisMonth": "Este mês",
+    "ofGoals": "em {{count}} objetivos"
   }
 }

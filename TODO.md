@@ -51,8 +51,11 @@ renders with no console errors.
 - [x] Seeded ~90 days of demo snapshots for history charts
 - [x] Green checks (tsc 0 · build clean · lint · 12 tests) + commit
 
-### Phase 6 — Dashboard
-- [ ] KPI cards + 3 charts from real/derived data
+### Phase 6 — Dashboard ✅ done
+- [x] 6 KPI cards (Net Worth, Portfolio Value, Cash, Savings Rate, Goal Progress, Monthly Contribution) from derived data
+- [x] Net Worth area chart + Portfolio growth line (from snapshots) + Savings-rate bar (from monthly)
+- [x] Reusable TrendChart + extracted SavingsRate/IncomeExpense charts; welcome empty state
+- [x] Green checks (tsc 0 · build clean · lint · 12 tests · dev no console errors) + commit; verified KPIs + charts in browser
 
 ### Phase 7 — Import/Export + Quick Actions + PWA + polish
 - [ ] SheetJS export/import (templates, preview, validation, confirm)
