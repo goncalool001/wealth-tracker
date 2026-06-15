@@ -53,3 +53,10 @@ export function formatDate(isoDate: string, locale = 'en-GB'): string {
   if (Number.isNaN(date.getTime())) return isoDate;
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
 }
+
+/** Format a YYYY-MM month as e.g. "Jan 26". */
+export function formatMonth(yearMonth: string, locale = 'en-GB'): string {
+  const date = new Date(`${yearMonth}-01T00:00:00`);
+  if (Number.isNaN(date.getTime())) return yearMonth;
+  return new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit' }).format(date);
+}

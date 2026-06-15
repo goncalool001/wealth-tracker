@@ -2,11 +2,14 @@ import { accountsService } from '@/services/firestore/accountsService';
 import { transactionsService } from '@/services/firestore/transactionsService';
 import { goalsService } from '@/services/firestore/goalsService';
 import { monthlyService } from '@/services/firestore/monthlyService';
+import { snapshotsService } from '@/services/firestore/snapshotsService';
+import { addDays, todayIso } from '@/utils/date';
 import type { CreateInput } from '@/types/common';
 import type { Account } from '@/types/account';
 import type { Transaction } from '@/types/transaction';
 import type { Goal } from '@/types/goal';
 import type { MonthlyEntry } from '@/types/monthly';
+import type { DailySnapshot } from '@/types/snapshot';
 
 const SEED_FLAG = 'wt:seeded';
 
@@ -42,6 +45,25 @@ const monthly: CreateInput<MonthlyEntry>[] = [
   { month: '2026-05', salary: 3350, expenses: 1820, saved: 1030, invested: 500, currency: 'EUR' },
 ];
 
+/** ~90 trailing daily snapshots (ending yesterday) trending up, for history charts. */
+function buildSeedSnapshots(): CreateInput<DailySnapshot>[] {
+  const days = 90;
+  const start = 21000;
+  const end = 28500;
+  const snapshots: CreateInput<DailySnapshot>[] = [];
+  for (let i = days; i >= 1; i -= 1) {
+    const date = addDays(todayIso(), -i);
+    const progress = (days - i) / days;
+    const trend = start + (end - start) * progress;
+    const noise = Math.sin(i / 3) * 250 + Math.cos(i / 7) * 180;
+    const netWorthEur = Math.round((trend + noise) * 100) / 100;
+    const portfolioValueEur = Math.round(netWorthEur * 0.45 * 100) / 100;
+    const cashEur = Math.round((netWorthEur - portfolioValueEur) * 100) / 100;
+    snapshots.push({ date, netWorthEur, portfolioValueEur, cashEur, goalProgress: {} });
+  }
+  return snapshots;
+}
+
 /**
  * Seeds the local/demo backend with a realistic dataset on first sign-in, so the
  * app is immediately usable end-to-end with no keys. Idempotent per user.
@@ -58,6 +80,7 @@ export async function ensureDemoSeed(uid: string): Promise<void> {
       ...transactions.map((t) => transactionsService.create(uid, t)),
       ...goals.map((g) => goalsService.create(uid, g)),
       ...monthly.map((m) => monthlyService.set(uid, m.month, m)),
+      ...buildSeedSnapshots().map((s) => snapshotsService.set(uid, s.date, s)),
     ]);
   } catch {
     // If seeding fails, allow a retry on next load.

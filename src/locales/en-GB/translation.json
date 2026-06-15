@@ -181,5 +181,76 @@
     "deleted": "Transaction deleted",
     "saveError": "Couldn't save the transaction. Please try again.",
     "deleteError": "Couldn't delete the transaction. Please try again."
+  },
+  "goalStatus": {
+    "on_track": "On track",
+    "behind": "Behind",
+    "achieved": "Achieved",
+    "no_target": "No deadline"
+  },
+  "goals": {
+    "add": "Add goal",
+    "new": "New goal",
+    "edit": "Edit goal",
+    "empty": "No goals yet",
+    "emptyBody": "Set a savings goal and we'll forecast when you'll reach it.",
+    "remaining": "{{amount}} to go",
+    "target": "Target",
+    "saved": "Saved",
+    "forecast": "Est. completion",
+    "forecastNone": "Add monthly entries to forecast",
+    "byDate": "Target {{date}}",
+    "deleteTitle": "Delete goal",
+    "deleteMessage": "Delete \"{{name}}\"? This can't be undone.",
+    "namePlaceholder": "e.g. Emergency Fund",
+    "fields": {
+      "name": "Name",
+      "targetAmount": "Target amount",
+      "currentAmount": "Current amount",
+      "currency": "Currency",
+      "targetDate": "Target date",
+      "notes": "Notes"
+    },
+    "created": "Goal added",
+    "updated": "Goal updated",
+    "deleted": "Goal deleted",
+    "saveError": "Couldn't save the goal. Please try again.",
+    "deleteError": "Couldn't delete the goal. Please try again."
+  },
+  "monthly": {
+    "add": "Add month",
+    "new": "New month",
+    "edit": "Edit month",
+    "empty": "No monthly entries yet",
+    "emptyBody": "Log your monthly income, expenses and savings to track your finances over time.",
+    "savingsRate": "Savings Rate",
+    "surplus": "Monthly Surplus",
+    "investmentRate": "Investment Rate",
+    "avgSavingsRate": "Avg savings rate",
+    "history": "History",
+    "charts": {
+      "savingsRate": "Savings rate trend",
+      "incomeExpense": "Income vs expenses"
+    },
+    "income": "Income",
+    "expenses": "Expenses",
+    "saved": "Saved",
+    "invested": "Invested",
+    "deleteTitle": "Delete entry",
+    "deleteMessage": "Delete the entry for {{month}}? This can't be undone.",
+    "fields": {
+      "month": "Month",
+      "salary": "Salary / income",
+      "expenses": "Expenses",
+      "saved": "Saved",
+      "invested": "Invested",
+      "currency": "Currency",
+      "notes": "Notes"
+    },
+    "created": "Month saved",
+    "updated": "Month updated",
+    "deleted": "Entry deleted",
+    "saveError": "Couldn't save the entry. Please try again.",
+    "deleteError": "Couldn't delete the entry. Please try again."
   }
 }

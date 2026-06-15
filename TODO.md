@@ -44,10 +44,12 @@ renders with no console errors.
 - [x] ECharts (modular core) allocation donut + top-holdings bar, theme-aware; positions table + transactions list
 - [x] Green checks (tsc 0 · build clean · lint · 8 tests · dev no console errors) + commit; verified charts/table/lookup in browser
 
-### Phase 5 — Goals + Monthly + Net Worth + Snapshots
-- [ ] Goal CRUD + gauges + completion forecasting
-- [ ] Monthly Finance CRUD + derived rates + history charts
-- [ ] Derived Net Worth + on-open idempotent daily snapshots
+### Phase 5 — Goals + Monthly + Net Worth + Snapshots ✅ done
+- [x] Goal CRUD + ECharts gauge per goal + status + completion forecasting (from avg monthly contribution)
+- [x] Monthly Finance CRUD (upsert by month id) + derived rates (savings/investment/surplus) + history charts (savings-rate bar, income vs expenses)
+- [x] Derived Net Worth (`useNetWorth`, no double-counting) + on-open idempotent daily snapshots (`useEnsureSnapshot`)
+- [x] Seeded ~90 days of demo snapshots for history charts
+- [x] Green checks (tsc 0 · build clean · lint · 12 tests) + commit
 
 ### Phase 6 — Dashboard
 - [ ] KPI cards + 3 charts from real/derived data

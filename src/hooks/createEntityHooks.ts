@@ -89,6 +89,42 @@ export function createEntityHooks<T extends BaseDoc>(
     });
   }
 
+  function useUpsert() {
+    const uid = useCurrentUid();
+    const qc = useQueryClient();
+    return useMutation({
+      mutationFn: ({ id, data }: { id: string; data: CreateInput<T> }) =>
+        service.set(requireUid(uid), id, data),
+      onMutate: async ({ id, data }): Promise<MutationContext<T> | undefined> => {
+        if (!uid) return undefined;
+        const key = keyFactory(uid);
+        await qc.cancelQueries({ queryKey: key });
+        const prev = qc.getQueryData<T[]>(key);
+        const now = Date.now();
+        const existing = prev?.find((item) => item.id === id);
+        const item = {
+          ...data,
+          id,
+          createdAt: existing?.createdAt ?? now,
+          updatedAt: now,
+        } as T;
+        qc.setQueryData<T[]>(
+          key,
+          existing
+            ? (prev ?? []).map((i) => (i.id === id ? item : i))
+            : [...(prev ?? []), item],
+        );
+        return { prev, key };
+      },
+      onError: (_e, _v, ctx) => {
+        if (ctx) qc.setQueryData(ctx.key, ctx.prev);
+      },
+      onSettled: () => {
+        if (uid) void qc.invalidateQueries({ queryKey: keyFactory(uid) });
+      },
+    });
+  }
+
   function useRemove() {
     const uid = useCurrentUid();
     const qc = useQueryClient();
@@ -114,5 +150,5 @@ export function createEntityHooks<T extends BaseDoc>(
     });
   }
 
-  return { useList, useCreate, useUpdate, useRemove };
+  return { useList, useCreate, useUpdate, useUpsert, useRemove };
 }

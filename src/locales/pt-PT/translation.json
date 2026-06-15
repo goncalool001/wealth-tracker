@@ -181,5 +181,76 @@
     "deleted": "Transação eliminada",
     "saveError": "Não foi possível guardar a transação. Tenta novamente.",
     "deleteError": "Não foi possível eliminar a transação. Tenta novamente."
+  },
+  "goalStatus": {
+    "on_track": "No bom caminho",
+    "behind": "Atrasado",
+    "achieved": "Concluído",
+    "no_target": "Sem prazo"
+  },
+  "goals": {
+    "add": "Adicionar objetivo",
+    "new": "Novo objetivo",
+    "edit": "Editar objetivo",
+    "empty": "Ainda não há objetivos",
+    "emptyBody": "Define um objetivo de poupança e prevemos quando o vais atingir.",
+    "remaining": "Faltam {{amount}}",
+    "target": "Meta",
+    "saved": "Poupado",
+    "forecast": "Conclusão est.",
+    "forecastNone": "Adiciona meses para prever",
+    "byDate": "Meta {{date}}",
+    "deleteTitle": "Eliminar objetivo",
+    "deleteMessage": "Eliminar \"{{name}}\"? Esta ação não pode ser anulada.",
+    "namePlaceholder": "ex. Fundo de Emergência",
+    "fields": {
+      "name": "Nome",
+      "targetAmount": "Valor da meta",
+      "currentAmount": "Valor atual",
+      "currency": "Moeda",
+      "targetDate": "Data alvo",
+      "notes": "Notas"
+    },
+    "created": "Objetivo adicionado",
+    "updated": "Objetivo atualizado",
+    "deleted": "Objetivo eliminado",
+    "saveError": "Não foi possível guardar o objetivo. Tenta novamente.",
+    "deleteError": "Não foi possível eliminar o objetivo. Tenta novamente."
+  },
+  "monthly": {
+    "add": "Adicionar mês",
+    "new": "Novo mês",
+    "edit": "Editar mês",
+    "empty": "Ainda não há registos mensais",
+    "emptyBody": "Regista o teu rendimento, despesas e poupança mensais para acompanhares as finanças ao longo do tempo.",
+    "savingsRate": "Taxa de Poupança",
+    "surplus": "Excedente Mensal",
+    "investmentRate": "Taxa de Investimento",
+    "avgSavingsRate": "Taxa média de poupança",
+    "history": "Histórico",
+    "charts": {
+      "savingsRate": "Evolução da taxa de poupança",
+      "incomeExpense": "Rendimento vs despesas"
+    },
+    "income": "Rendimento",
+    "expenses": "Despesas",
+    "saved": "Poupado",
+    "invested": "Investido",
+    "deleteTitle": "Eliminar registo",
+    "deleteMessage": "Eliminar o registo de {{month}}? Esta ação não pode ser anulada.",
+    "fields": {
+      "month": "Mês",
+      "salary": "Salário / rendimento",
+      "expenses": "Despesas",
+      "saved": "Poupado",
+      "invested": "Investido",
+      "currency": "Moeda",
+      "notes": "Notas"
+    },
+    "created": "Mês guardado",
+    "updated": "Mês atualizado",
+    "deleted": "Registo eliminado",
+    "saveError": "Não foi possível guardar o registo. Tenta novamente.",
+    "deleteError": "Não foi possível eliminar o registo. Tenta novamente."
   }
 }

@@ -34,7 +34,7 @@ interface TextFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  type?: 'text' | 'number' | 'date';
+  type?: 'text' | 'number' | 'date' | 'month';
   placeholder?: string;
   error?: string;
   required?: boolean;

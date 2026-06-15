@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import { useUiStore } from '@/store/uiStore';
+import { useEnsureSnapshot } from '@/hooks/useEnsureSnapshot';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
 
@@ -9,6 +10,9 @@ export function AppLayout() {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen);
   const location = useLocation();
+
+  // Write today's wealth snapshot once per day (idempotent).
+  useEnsureSnapshot();
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => {
