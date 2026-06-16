@@ -57,9 +57,12 @@ renders with no console errors.
 - [x] Reusable TrendChart + extracted SavingsRate/IncomeExpense charts; welcome empty state
 - [x] Green checks (tsc 0 · build clean · lint · 12 tests · dev no console errors) + commit; verified KPIs + charts in browser
 
-### Phase 7 — Import/Export + Quick Actions + PWA + polish
-- [ ] SheetJS export/import (templates, preview, validation, confirm)
-- [ ] FAB quick actions, PWA (manifest + service worker), design pass
+### Phase 7 — Import/Export + Quick Actions + PWA + polish ✅ done
+- [x] SheetJS import/export for Accounts/Transactions/Goals/Monthly — schema-driven engine, templates, preview, per-row validation + error reporting, confirm-before-write (xlsx lazy-loaded)
+- [x] FAB quick actions (Add Transaction/Goal/Account/Month) — global quick-add modals
+- [x] PWA: manifest + service worker (vite-plugin-pwa, autoUpdate, offline precache), SVG + maskable icons
+- [x] Polish: FAB mobile clearance, consistent spacing
+- [x] Green checks (tsc 0 · build clean · lint · 12 tests · dev no console errors) + commit; verified FAB, import preview/validate/confirm in browser
 
 ### Phase 8 — Deliverables
 - [ ] README (Firebase + Vercel setup, run, deploy), `.env.example`, security rules

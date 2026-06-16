@@ -268,5 +268,42 @@
     "noHistory": "History appears as daily snapshots accumulate.",
     "thisMonth": "This month",
     "ofGoals": "across {{count}} goals"
+  },
+  "quickActions": {
+    "label": "Quick actions",
+    "transaction": "Add transaction",
+    "goal": "Add goal",
+    "account": "Add account",
+    "monthly": "Add month"
+  },
+  "importExport": {
+    "title": "Import / Export",
+    "subtitle": "Back up your data or bring it in from a spreadsheet.",
+    "open": "Import / Export",
+    "export": "Export",
+    "template": "Template",
+    "import": "Import",
+    "preview": "Import preview",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "validRows_one": "{{count}} valid row",
+    "validRows_other": "{{count}} valid rows",
+    "errorRows_one": "{{count}} error",
+    "errorRows_other": "{{count}} errors",
+    "confirmImport": "Import {{count}} rows",
+    "noValidRows": "No valid rows found in this file.",
+    "imported_one": "Imported {{count}} row",
+    "imported_other": "Imported {{count}} rows",
+    "importError": "Import failed. Please check the file and try again.",
+    "exportEmpty": "Nothing to export yet.",
+    "rowLabel": "Row {{row}}",
+    "errors": {
+      "required": "{{column}} is required",
+      "number": "{{column}} must be a number",
+      "enum": "{{column}} must be one of: {{values}}",
+      "date": "{{column}} must be a date (YYYY-MM-DD)",
+      "month": "{{column}} must be a month (YYYY-MM)",
+      "invalid": "Row could not be read"
+    }
   }
 }

@@ -268,5 +268,42 @@
     "noHistory": "O histórico aparece à medida que os registos diários se acumulam.",
     "thisMonth": "Este mês",
     "ofGoals": "em {{count}} objetivos"
+  },
+  "quickActions": {
+    "label": "Ações rápidas",
+    "transaction": "Adicionar transação",
+    "goal": "Adicionar objetivo",
+    "account": "Adicionar conta",
+    "monthly": "Adicionar mês"
+  },
+  "importExport": {
+    "title": "Importar / Exportar",
+    "subtitle": "Faz uma cópia dos teus dados ou importa-os de uma folha de cálculo.",
+    "open": "Importar / Exportar",
+    "export": "Exportar",
+    "template": "Modelo",
+    "import": "Importar",
+    "preview": "Pré-visualização da importação",
+    "rows_one": "{{count}} linha",
+    "rows_other": "{{count}} linhas",
+    "validRows_one": "{{count}} linha válida",
+    "validRows_other": "{{count}} linhas válidas",
+    "errorRows_one": "{{count}} erro",
+    "errorRows_other": "{{count}} erros",
+    "confirmImport": "Importar {{count}} linhas",
+    "noValidRows": "Não foram encontradas linhas válidas neste ficheiro.",
+    "imported_one": "{{count}} linha importada",
+    "imported_other": "{{count}} linhas importadas",
+    "importError": "A importação falhou. Verifica o ficheiro e tenta novamente.",
+    "exportEmpty": "Ainda não há nada para exportar.",
+    "rowLabel": "Linha {{row}}",
+    "errors": {
+      "required": "{{column}} é obrigatório",
+      "number": "{{column}} tem de ser um número",
+      "enum": "{{column}} tem de ser um de: {{values}}",
+      "date": "{{column}} tem de ser uma data (AAAA-MM-DD)",
+      "month": "{{column}} tem de ser um mês (AAAA-MM)",
+      "invalid": "Não foi possível ler a linha"
+    }
   }
 }

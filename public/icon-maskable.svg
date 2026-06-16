@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Full-bleed background so the maskable safe-zone crop still shows brand colour. -->
+  <rect width="512" height="512" fill="#4f46e5" />
+  <!-- Glyph kept within the central 80% safe zone. -->
+  <path
+    d="M150 320 224 246l56 56 96-96"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="30"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="376" cy="206" r="28" fill="#ffffff" />
+</svg>

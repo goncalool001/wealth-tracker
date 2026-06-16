@@ -5,6 +5,9 @@ import { useUiStore } from '@/store/uiStore';
 import { useEnsureSnapshot } from '@/hooks/useEnsureSnapshot';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
+import { QuickActionsFab } from '@/components/layout/QuickActionsFab';
+import { QuickAddModals } from '@/components/layout/QuickAddModals';
+import { ImportExportModal } from '@/components/importExport/ImportExportModal';
 
 export function AppLayout() {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
@@ -57,11 +60,15 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-7xl px-4 py-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 lg:px-8 lg:py-8">
             <Outlet />
           </div>
         </main>
       </div>
+
+      <QuickActionsFab />
+      <QuickAddModals />
+      <ImportExportModal />
     </div>
   );
 }
