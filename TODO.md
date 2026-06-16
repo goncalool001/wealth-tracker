@@ -76,6 +76,19 @@ renders with no console errors.
 - Market upstream behind `/api`: Finnhub (stocks/ETFs) + CoinGecko (crypto). App fully usable on mock provider with zero keys.
 - Tailwind v3 chosen (mature, explicit config + `darkMode: 'class'`).
 
+## Planning page — FIRE + Investment calculators (extension)
+
+### Phase A — calc layer ✅ done
+- [x] `services/calc/planning.ts` types (contribution schedule, projection, solver, FIRE)
+- [x] `projection.ts` — monthly engine (nominal + real, schedule, begin/end timing, crossover) + `validateSchedule`
+- [x] `solver.ts` — bisection solve-for (end/start/return/length/contribution); no-solution + unsupported states
+- [x] `fire.ts` — FIRE number, time-to-FI, progress, Coast FIRE (reuses the engine in real terms)
+- [x] Vitest: hand-checked projection (1000@12%→1120; €100/mo→1200), solver, FIRE (567 months to FI) — 15 new tests
+- [x] Green checks (tsc 0 · build · lint · 27 tests) + commit
+
+### Phase B — UI
+- [ ] `/planning` route + nav, segmented FIRE/Investment page, prefill hooks, schedule editor, solve-for, result cards + table, gauge, 2 charts, i18n, persistence, states
+
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.
 - Lazy-load the Firebase SDK so demo mode never downloads it (vendor-firebase is ~459 kB). Revisit in Phase 7 polish.
