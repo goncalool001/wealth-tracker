@@ -64,9 +64,12 @@ renders with no console errors.
 - [x] Polish: FAB mobile clearance, consistent spacing
 - [x] Green checks (tsc 0 · build clean · lint · 12 tests · dev no console errors) + commit; verified FAB, import preview/validate/confirm in browser
 
-### Phase 8 — Deliverables
-- [ ] README (Firebase + Vercel setup, run, deploy), `.env.example`, security rules
-- [ ] Seed/demo data + mock provider verified, final green checks
+### Phase 8 — Deliverables ✅ done
+- [x] README (features, run, ordered Firebase + Vercel setup/deploy, env table, architecture)
+- [x] `.env.example` (client + server vars), `firestore.rules`, `firestore.indexes.json`
+- [x] `firebase.json` (rules/indexes deploy) + `vercel.json` (SPA rewrites excluding /api)
+- [x] Seed/demo data + mock provider verified usable with zero keys
+- [x] Final green checks: tsc 0 · build clean · lint · 12 tests · dev no console errors
 
 ## Decisions / notes
 - Toolchain: Node v24 + pnpm via corepack (shim in `%AppData%\npm`). Spec pinned Node 20; using installed v24.
