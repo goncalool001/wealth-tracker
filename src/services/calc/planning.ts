@@ -80,10 +80,13 @@ export interface FireInput {
   swr: number;
   /** Expected real return as a decimal. */
   realReturn: number;
-  /** Annual amount saved in today's money (real). */
-  annualContribution: number;
   currentAge: number;
   targetFiAge: number;
+  /** Real-terms (today's money) savings schedule. */
+  schedule: ContributionPhase[];
+  /** Monthly salary for percentOfSalary phases. */
+  monthlySalary?: number;
+  annualSalaryGrowth?: number;
 }
 
 export interface FireResult {

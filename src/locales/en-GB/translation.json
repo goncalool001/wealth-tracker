@@ -8,7 +8,8 @@
     "portfolio": "Portfolio",
     "accounts": "Accounts",
     "goals": "Goals",
-    "monthly": "Monthly Finance"
+    "monthly": "Monthly Finance",
+    "planning": "Planning"
   },
   "common": {
     "loading": "Loading…",
@@ -75,6 +76,10 @@
     "monthly": {
       "title": "Monthly Finance",
       "subtitle": "Income, expenses and how much you keep."
+    },
+    "planning": {
+      "title": "Planning",
+      "subtitle": "Project your investments and plan financial independence."
     }
   },
   "placeholder": {
@@ -305,5 +310,83 @@
       "month": "{{column}} must be a month (YYYY-MM)",
       "invalid": "Row could not be read"
     }
+  },
+  "planning": {
+    "tabs": { "fire": "FIRE", "investment": "Investment" },
+    "inputs": "Inputs",
+    "results": "Results",
+    "resetToData": "Reset to my data",
+    "fromDataHint": "Prefilled from your net worth and latest monthly entry.",
+    "defaultsHint": "Using sample defaults — add accounts and a monthly entry to prefill.",
+    "fire": {
+      "currentInvested": "Current invested",
+      "annualExpenses": "Annual expenses (today's money)",
+      "swr": "Safe withdrawal rate",
+      "realReturn": "Expected real return",
+      "currentAge": "Current age",
+      "targetFiAge": "Target FI age",
+      "monthlySalary": "Monthly salary",
+      "fireNumber": "FIRE number",
+      "progress": "Progress to FIRE",
+      "yearsToFi": "Years to FI",
+      "fiAge": "FI age",
+      "fiDate": "FI date",
+      "coast": "Coast FIRE number",
+      "coastReached": "Coast FIRE reached ✓",
+      "coastNotReached": "Not yet at Coast FIRE",
+      "alreadyFi": "You're already financially independent.",
+      "neverFi": "Not reached in range — increase savings or returns.",
+      "fi": "FI"
+    },
+    "investment": {
+      "startingAmount": "Starting amount",
+      "return": "Annual return",
+      "inflation": "Inflation",
+      "years": "Investment length",
+      "salaryGrowth": "Salary growth",
+      "monthlySalary": "Monthly salary",
+      "solveFor": "Solve for",
+      "targetEnd": "Target end balance",
+      "endBalance": "End balance",
+      "totalStarting": "Starting amount",
+      "totalContributions": "Total contributions",
+      "totalGrowth": "Total growth",
+      "nominal": "Nominal",
+      "real": "Real",
+      "result": "Result",
+      "noSolution": "No solution in this range — adjust the other inputs.",
+      "contributionMultiPhase": "Simplify to one schedule phase to solve for contribution.",
+      "breakdown": "Year-by-year breakdown"
+    },
+    "solve": {
+      "endAmount": "End amount",
+      "startingAmount": "Starting amount",
+      "returnRate": "Return rate",
+      "years": "Length",
+      "contribution": "Contribution"
+    },
+    "schedule": {
+      "title": "Contribution schedule",
+      "add": "Add phase",
+      "remove": "Remove phase",
+      "fromYear": "From year",
+      "toYear": "To year",
+      "mode": "Mode",
+      "value": "Value",
+      "frequency": "Frequency",
+      "timing": "Timing",
+      "modes": { "amount": "Fixed amount (€)", "percentOfSalary": "% of salary" },
+      "frequencies": { "monthly": "Monthly", "annual": "Annual" },
+      "timings": { "begin": "Start of period", "end": "End of period" },
+      "errors": {
+        "range": "Phase {{n}}: end year must be ≥ start year",
+        "overlap": "Phase {{n}} overlaps the previous phase",
+        "gap": "Phase {{n}} leaves a gap in the timeline",
+        "coverage": "Schedule doesn't cover the full investment length"
+      }
+    },
+    "chart": { "year": "Year" },
+    "series": { "principal": "Principal", "contributions": "Contributions", "growth": "Growth" },
+    "table": { "year": "Year", "contributions": "Contributions", "balance": "Balance", "real": "Real" }
   }
 }

@@ -7,9 +7,9 @@ const base: FireInput = {
   annualExpenses: 40_000,
   swr: 0.04,
   realReturn: 0.05,
-  annualContribution: 0,
   currentAge: 30,
   targetFiAge: 60,
+  schedule: [], // no contributions for the hand-checked example
 };
 
 describe('computeFire', () => {

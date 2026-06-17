@@ -4,6 +4,7 @@ export const ROUTES = {
   accounts: '/accounts',
   goals: '/goals',
   monthly: '/monthly',
+  planning: '/planning',
   login: '/login',
 } as const;
 

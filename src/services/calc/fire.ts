@@ -1,6 +1,6 @@
 import { runProjection } from '@/services/calc/projection';
 import { addMonths, todayIso } from '@/utils/date';
-import type { ContributionPhase, FireInput, FireResult } from '@/services/calc/planning';
+import type { FireInput, FireResult } from '@/services/calc/planning';
 
 /**
  * FIRE math in real (today's-money) terms, reusing the projection engine.
@@ -13,9 +13,11 @@ export function computeFire(input: FireInput): FireResult {
     annualExpenses,
     swr,
     realReturn,
-    annualContribution,
     currentAge,
     targetFiAge,
+    schedule,
+    monthlySalary = 0,
+    annualSalaryGrowth = 0,
   } = input;
 
   const fireNumber = swr > 0 ? annualExpenses / swr : Number.POSITIVE_INFINITY;
@@ -24,20 +26,13 @@ export function computeFire(input: FireInput): FireResult {
   const alreadyFi = currentInvested >= fireNumber;
 
   const horizonYears = Math.max(1, Math.min(100, Math.round(100 - currentAge)));
-  const savingsPhase: ContributionPhase = {
-    fromYear: 1,
-    toYear: horizonYears,
-    mode: 'amount',
-    value: annualContribution / 12,
-    frequency: 'monthly',
-    timing: 'begin',
-  };
-
   const projection = runProjection({
     startingAmount: currentInvested,
     annualReturn: realReturn,
     years: horizonYears,
-    schedule: [savingsPhase],
+    schedule,
+    monthlySalary,
+    annualSalaryGrowth,
     annualInflation: 0,
     crossoverTarget: hasFiniteTarget ? fireNumber : undefined,
   });

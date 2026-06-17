@@ -7,6 +7,7 @@ import { PortfolioPage } from '@/pages/PortfolioPage';
 import { AccountsPage } from '@/pages/AccountsPage';
 import { GoalsPage } from '@/pages/GoalsPage';
 import { MonthlyPage } from '@/pages/MonthlyPage';
+import { PlanningPage } from '@/pages/PlanningPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ROUTES } from '@/constants/routes';
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.accounts, element: <AccountsPage /> },
           { path: ROUTES.goals, element: <GoalsPage /> },
           { path: ROUTES.monthly, element: <MonthlyPage /> },
+          { path: ROUTES.planning, element: <PlanningPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

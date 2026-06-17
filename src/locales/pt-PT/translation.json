@@ -8,7 +8,8 @@
     "portfolio": "Carteira",
     "accounts": "Contas",
     "goals": "Objetivos",
-    "monthly": "Finanças Mensais"
+    "monthly": "Finanças Mensais",
+    "planning": "Planeamento"
   },
   "common": {
     "loading": "A carregar…",
@@ -75,6 +76,10 @@
     "monthly": {
       "title": "Finanças Mensais",
       "subtitle": "Rendimentos, despesas e quanto consegues guardar."
+    },
+    "planning": {
+      "title": "Planeamento",
+      "subtitle": "Projeta os teus investimentos e planeia a independência financeira."
     }
   },
   "placeholder": {
@@ -305,5 +310,83 @@
       "month": "{{column}} tem de ser um mês (AAAA-MM)",
       "invalid": "Não foi possível ler a linha"
     }
+  },
+  "planning": {
+    "tabs": { "fire": "FIRE", "investment": "Investimento" },
+    "inputs": "Dados",
+    "results": "Resultados",
+    "resetToData": "Repor com os meus dados",
+    "fromDataHint": "Pré-preenchido a partir do teu património e do último mês registado.",
+    "defaultsHint": "A usar valores de exemplo — adiciona contas e um registo mensal para pré-preencher.",
+    "fire": {
+      "currentInvested": "Investido atualmente",
+      "annualExpenses": "Despesas anuais (a preços de hoje)",
+      "swr": "Taxa de levantamento segura",
+      "realReturn": "Retorno real esperado",
+      "currentAge": "Idade atual",
+      "targetFiAge": "Idade-alvo de IF",
+      "monthlySalary": "Salário mensal",
+      "fireNumber": "Número FIRE",
+      "progress": "Progresso para FIRE",
+      "yearsToFi": "Anos até à IF",
+      "fiAge": "Idade de IF",
+      "fiDate": "Data de IF",
+      "coast": "Número Coast FIRE",
+      "coastReached": "Coast FIRE atingido ✓",
+      "coastNotReached": "Ainda sem Coast FIRE",
+      "alreadyFi": "Já és financeiramente independente.",
+      "neverFi": "Não atingido no intervalo — aumenta a poupança ou o retorno.",
+      "fi": "IF"
+    },
+    "investment": {
+      "startingAmount": "Montante inicial",
+      "return": "Retorno anual",
+      "inflation": "Inflação",
+      "years": "Duração do investimento",
+      "salaryGrowth": "Crescimento salarial",
+      "monthlySalary": "Salário mensal",
+      "solveFor": "Calcular",
+      "targetEnd": "Saldo final alvo",
+      "endBalance": "Saldo final",
+      "totalStarting": "Montante inicial",
+      "totalContributions": "Total de contribuições",
+      "totalGrowth": "Total de crescimento",
+      "nominal": "Nominal",
+      "real": "Real",
+      "result": "Resultado",
+      "noSolution": "Sem solução neste intervalo — ajusta os outros dados.",
+      "contributionMultiPhase": "Simplifica para uma fase para calcular a contribuição.",
+      "breakdown": "Detalhe ano a ano"
+    },
+    "solve": {
+      "endAmount": "Saldo final",
+      "startingAmount": "Montante inicial",
+      "returnRate": "Taxa de retorno",
+      "years": "Duração",
+      "contribution": "Contribuição"
+    },
+    "schedule": {
+      "title": "Plano de contribuições",
+      "add": "Adicionar fase",
+      "remove": "Remover fase",
+      "fromYear": "Do ano",
+      "toYear": "Até ao ano",
+      "mode": "Modo",
+      "value": "Valor",
+      "frequency": "Frequência",
+      "timing": "Momento",
+      "modes": { "amount": "Montante fixo (€)", "percentOfSalary": "% do salário" },
+      "frequencies": { "monthly": "Mensal", "annual": "Anual" },
+      "timings": { "begin": "Início do período", "end": "Fim do período" },
+      "errors": {
+        "range": "Fase {{n}}: o ano final tem de ser ≥ ao inicial",
+        "overlap": "A fase {{n}} sobrepõe-se à anterior",
+        "gap": "A fase {{n}} deixa uma lacuna na linha temporal",
+        "coverage": "O plano não cobre toda a duração do investimento"
+      }
+    },
+    "chart": { "year": "Ano" },
+    "series": { "principal": "Capital", "contributions": "Contribuições", "growth": "Crescimento" },
+    "table": { "year": "Ano", "contributions": "Contribuições", "balance": "Saldo", "real": "Real" }
   }
 }
