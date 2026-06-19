@@ -3,8 +3,6 @@ import type {
   ProjectionInput,
   ProjectionPoint,
   ProjectionResult,
-  ScheduleIssue,
-  ContributionPhase,
 } from '@/services/calc/planning';
 
 /**
@@ -103,41 +101,4 @@ export function runProjection(input: ProjectionInput): ProjectionResult {
     totalGrowthNominal: endBalanceNominal - startingAmount - contributionsCumulative,
     crossoverMonth,
   };
-}
-
-/**
- * Validates that a schedule is contiguous, ordered and covers the horizon.
- * Returns structured issues (the UI maps codes to localized messages).
- */
-export function validateSchedule(
-  phases: ContributionPhase[],
-  horizonYears: number,
-): ScheduleIssue[] {
-  const issues: ScheduleIssue[] = [];
-  if (phases.length === 0) return issues;
-
-  phases.forEach((phase, index) => {
-    if (phase.toYear < phase.fromYear) issues.push({ code: 'range', phaseIndex: index });
-  });
-
-  const ordered = phases
-    .map((phase, index) => ({ phase, index }))
-    .sort((a, b) => a.phase.fromYear - b.phase.fromYear);
-
-  for (let i = 1; i < ordered.length; i += 1) {
-    const prev = ordered[i - 1].phase;
-    const curr = ordered[i];
-    if (curr.phase.fromYear <= prev.toYear) {
-      issues.push({ code: 'overlap', phaseIndex: curr.index });
-    } else if (curr.phase.fromYear > prev.toYear + 1) {
-      issues.push({ code: 'gap', phaseIndex: curr.index });
-    }
-  }
-
-  const last = ordered[ordered.length - 1];
-  if (last.phase.toYear < horizonYears) {
-    issues.push({ code: 'coverage', phaseIndex: last.index });
-  }
-
-  return issues;
 }

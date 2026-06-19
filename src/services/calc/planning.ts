@@ -56,11 +56,6 @@ export interface ProjectionResult {
   crossoverMonth: number | null;
 }
 
-export interface ScheduleIssue {
-  code: 'range' | 'overlap' | 'gap' | 'coverage';
-  phaseIndex: number;
-}
-
 export type SolveTarget =
   | 'endAmount'
   | 'startingAmount'
@@ -69,8 +64,8 @@ export type SolveTarget =
   | 'contribution';
 
 export type SolveResult =
-  | { ok: true; value: number; projection: ProjectionResult }
-  | { ok: false; reason: 'noSolution' | 'unsupported' };
+  | { ok: true; value: number; projection: ProjectionResult; clamped: boolean }
+  | { ok: false; reason: 'unsupported' };
 
 export interface FireInput {
   currentInvested: number;

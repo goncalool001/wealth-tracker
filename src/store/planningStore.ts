@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { ContributionPhase, SolveTarget } from '@/services/calc/planning';
 
 export type PlanTab = 'fire' | 'investment';
+export type PlanMode = 'simple' | 'advanced';
 
 export interface PlanningDefaults {
   currentInvested: number;
@@ -43,6 +44,11 @@ const monthlyPhase = (value: number, toYear: number): ContributionPhase => ({
   timing: 'end',
 });
 
+/** Collapse any schedule to a single fixed monthly phase (used by simple mode). */
+const collapseSchedule = (schedule: ContributionPhase[], toYear: number): ContributionPhase[] => [
+  monthlyPhase(schedule[0]?.value ?? 0, schedule[0]?.toYear ?? toYear),
+];
+
 const INITIAL_FIRE: FireInputsUi = {
   currentInvested: 10_000,
   annualExpenses: 24_000,
@@ -68,10 +74,12 @@ const INITIAL_INVESTMENT: InvestmentInputsUi = {
 
 interface PlanningState {
   activeTab: PlanTab;
+  mode: PlanMode;
   prefilledFromData: boolean;
   fire: FireInputsUi;
   investment: InvestmentInputsUi;
   setActiveTab: (tab: PlanTab) => void;
+  setMode: (mode: PlanMode) => void;
   setFire: (patch: Partial<FireInputsUi>) => void;
   setInvestment: (patch: Partial<InvestmentInputsUi>) => void;
   resetFireToData: (defaults: PlanningDefaults) => void;
@@ -84,10 +92,25 @@ export const usePlanningStore = create<PlanningState>()(
   persist(
     (set, get) => ({
       activeTab: 'fire',
+      mode: 'simple',
       prefilledFromData: false,
       fire: INITIAL_FIRE,
       investment: INITIAL_INVESTMENT,
       setActiveTab: (activeTab) => set({ activeTab }),
+      setMode: (mode) =>
+        set((s) =>
+          mode === 'simple'
+            ? {
+                mode,
+                fire: { ...s.fire, schedule: collapseSchedule(s.fire.schedule, 60) },
+                investment: {
+                  ...s.investment,
+                  solveFor: 'endAmount',
+                  schedule: collapseSchedule(s.investment.schedule, s.investment.years),
+                },
+              }
+            : { mode },
+        ),
       setFire: (patch) => set((s) => ({ fire: { ...s.fire, ...patch } })),
       setInvestment: (patch) => set((s) => ({ investment: { ...s.investment, ...patch } })),
       resetFireToData: (d) =>
@@ -122,6 +145,7 @@ export const usePlanningStore = create<PlanningState>()(
       name: 'wt-planning',
       partialize: (state) => ({
         activeTab: state.activeTab,
+        mode: state.mode,
         prefilledFromData: state.prefilledFromData,
         fire: state.fire,
         investment: state.investment,

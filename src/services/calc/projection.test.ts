@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runProjection, validateSchedule } from '@/services/calc/projection';
+import { runProjection } from '@/services/calc/projection';
 import type { ContributionPhase } from '@/services/calc/planning';
 
 const phase = (over: Partial<ContributionPhase>): ContributionPhase => ({
@@ -57,30 +57,5 @@ describe('runProjection', () => {
     });
     // 100 start + 100/mo, 0% → reaches 1000 at month 9 (100 + 9×100).
     expect(r.crossoverMonth).toBe(9);
-  });
-});
-
-describe('validateSchedule', () => {
-  it('accepts a contiguous schedule covering the horizon', () => {
-    expect(
-      validateSchedule([phase({ fromYear: 1, toYear: 3 }), phase({ fromYear: 4, toYear: 10 })], 10),
-    ).toEqual([]);
-  });
-
-  it('flags gaps, overlaps, bad ranges and short coverage', () => {
-    expect(
-      validateSchedule([phase({ fromYear: 1, toYear: 3 }), phase({ fromYear: 5, toYear: 10 })], 10),
-    ).toContainEqual({ code: 'gap', phaseIndex: 1 });
-    expect(
-      validateSchedule([phase({ fromYear: 1, toYear: 5 }), phase({ fromYear: 4, toYear: 10 })], 10),
-    ).toContainEqual({ code: 'overlap', phaseIndex: 1 });
-    expect(validateSchedule([phase({ fromYear: 5, toYear: 3 })], 10)).toContainEqual({
-      code: 'range',
-      phaseIndex: 0,
-    });
-    expect(validateSchedule([phase({ fromYear: 1, toYear: 3 })], 10)).toContainEqual({
-      code: 'coverage',
-      phaseIndex: 0,
-    });
   });
 });

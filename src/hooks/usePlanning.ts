@@ -2,18 +2,11 @@ import { useMemo } from 'react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { computeFire } from '@/services/calc/fire';
 import { solveProjection } from '@/services/calc/solver';
-import { validateSchedule } from '@/services/calc/projection';
-import type {
-  FireInput,
-  FireResult,
-  ProjectionInput,
-  ScheduleIssue,
-  SolveResult,
-} from '@/services/calc/planning';
+import type { FireInput, FireResult, ProjectionInput, SolveResult } from '@/services/calc/planning';
 import type { FireInputsUi, InvestmentInputsUi } from '@/store/planningStore';
 
-/** Live, debounced FIRE computation + schedule validation. */
-export function useFirePlan(fire: FireInputsUi): { result: FireResult; issues: ScheduleIssue[] } {
+/** Live, debounced FIRE computation. */
+export function useFirePlan(fire: FireInputsUi): FireResult {
   const debounced = useDebouncedValue(fire);
   return useMemo(() => {
     const input: FireInput = {
@@ -26,16 +19,12 @@ export function useFirePlan(fire: FireInputsUi): { result: FireResult; issues: S
       schedule: debounced.schedule,
       monthlySalary: debounced.monthlySalary,
     };
-    // FIRE has no fixed horizon, so only range/overlap/gap are validated.
-    return { result: computeFire(input), issues: validateSchedule(debounced.schedule, 0) };
+    return computeFire(input);
   }, [debounced]);
 }
 
-/** Live, debounced Investment projection/solve + schedule validation. */
-export function useInvestmentPlan(investment: InvestmentInputsUi): {
-  result: SolveResult;
-  issues: ScheduleIssue[];
-} {
+/** Live, debounced Investment projection / solve. */
+export function useInvestmentPlan(investment: InvestmentInputsUi): SolveResult {
   const debounced = useDebouncedValue(investment);
   return useMemo(() => {
     const base: ProjectionInput = {
@@ -47,9 +36,6 @@ export function useInvestmentPlan(investment: InvestmentInputsUi): {
       monthlySalary: debounced.monthlySalary,
       annualSalaryGrowth: debounced.salaryGrowthPct / 100,
     };
-    return {
-      result: solveProjection(debounced.solveFor, debounced.targetEnd, base),
-      issues: validateSchedule(debounced.schedule, Math.round(debounced.years)),
-    };
+    return solveProjection(debounced.solveFor, debounced.targetEnd, base);
   }, [debounced]);
 }

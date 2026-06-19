@@ -48,7 +48,7 @@ export function solveProjection(
 ): SolveResult {
   if (unknown === 'endAmount') {
     const projection = runProjection(base);
-    return { ok: true, value: projection.endBalanceNominal, projection };
+    return { ok: true, value: projection.endBalanceNominal, projection, clamped: false };
   }
 
   // Solving for a single uniform contribution only makes sense with one phase.
@@ -66,15 +66,20 @@ export function solveProjection(
   const flo = f(lo);
   const fhi = f(hi);
 
-  const finish = (x: number): SolveResult => ({
+  const finish = (x: number, clamped = false): SolveResult => ({
     ok: true,
     value: x,
     projection: runProjection(withUnknown(base, unknown, x)),
+    clamped,
   });
 
   if (Math.abs(flo) <= tol) return finish(lo);
   if (Math.abs(fhi) <= tol) return finish(hi);
-  if (Math.sign(flo) === Math.sign(fhi)) return { ok: false, reason: 'noSolution' };
+  // Target unreachable within bounds: return the closest achievable value rather
+  // than dead-ending, so the UI always shows a sensible (flagged) result.
+  if (Math.sign(flo) === Math.sign(fhi)) {
+    return Math.abs(flo) <= Math.abs(fhi) ? finish(lo, true) : finish(hi, true);
+  }
 
   // Bisect on the interval (not just the end-balance residual) so the solved
   // input itself is precise, not merely close in output terms.

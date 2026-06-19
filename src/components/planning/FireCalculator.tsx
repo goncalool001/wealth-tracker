@@ -4,13 +4,14 @@ import { Card } from '@/components/common/Card';
 import { StatCard } from '@/components/common/StatCard';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { Button } from '@/components/common/Button';
+import { SegmentedControl, type SegmentOption } from '@/components/common/SegmentedControl';
 import { TextField, SliderField } from '@/components/forms/fields';
 import { GoalGauge } from '@/components/goals/GoalGauge';
 import { FireProjectionChart } from '@/components/charts/FireProjectionChart';
 import { ContributionScheduleEditor } from '@/components/planning/ContributionScheduleEditor';
 import { useFirePlan } from '@/hooks/usePlanning';
 import { useFormatters } from '@/hooks/useFormatters';
-import { usePlanningStore, type PlanningDefaults } from '@/store/planningStore';
+import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
 
 interface FireCalculatorProps {
   defaults: PlanningDefaults;
@@ -19,16 +20,25 @@ interface FireCalculatorProps {
 export function FireCalculator({ defaults }: FireCalculatorProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
+  const mode = usePlanningStore((s) => s.mode);
+  const setMode = usePlanningStore((s) => s.setMode);
   const fire = usePlanningStore((s) => s.fire);
   const setFire = usePlanningStore((s) => s.setFire);
   const resetFireToData = usePlanningStore((s) => s.resetFireToData);
-  const { result, issues } = useFirePlan(fire);
+  const result = useFirePlan(fire);
+  const advanced = mode === 'advanced';
 
-  const money = (value: number) => (Number.isFinite(value) ? fmt.currency(value) : '—');
+  const compact = (value: number) => (Number.isFinite(value) ? fmt.currencyCompact(value) : '—');
+  const exact = (value: number) => (Number.isFinite(value) ? fmt.currency(value) : '—');
   const num = (value: string) => {
     const n = Number(value);
     return Number.isNaN(n) ? 0 : n;
   };
+
+  const modeOptions: SegmentOption<PlanMode>[] = [
+    { value: 'simple', label: t('planning.mode.simple') },
+    { value: 'advanced', label: t('planning.mode.advanced') },
+  ];
 
   const yearsToFiLabel = result.alreadyFi
     ? t('planning.fire.alreadyFi')
@@ -40,8 +50,8 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       {/* Inputs */}
       <Card className="space-y-4 p-5">
-        <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-content">{t('planning.inputs')}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SegmentedControl options={modeOptions} value={mode} onChange={setMode} />
           <Button type="button" variant="ghost" size="sm" onClick={() => resetFireToData(defaults)}>
             <RotateCcw className="h-4 w-4" />
             {t('planning.resetToData')}
@@ -82,7 +92,7 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
           id="fire-return"
           label={t('planning.fire.realReturn')}
           min={0}
-          max={10}
+          max={20}
           step={0.1}
           value={fire.realReturnPct}
           onChange={(v) => setFire({ realReturnPct: v })}
@@ -99,32 +109,45 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
             onChange={(v) => setFire({ currentAge: v })}
             display={`${fire.currentAge}`}
           />
-          <SliderField
-            id="fire-target-age"
-            label={t('planning.fire.targetFiAge')}
-            min={Math.max(fire.currentAge + 1, 25)}
-            max={90}
-            value={fire.targetFiAge}
-            onChange={(v) => setFire({ targetFiAge: v })}
-            display={`${fire.targetFiAge}`}
-          />
+          {advanced && (
+            <SliderField
+              id="fire-target-age"
+              label={t('planning.fire.targetFiAge')}
+              min={Math.max(fire.currentAge + 1, 25)}
+              max={90}
+              value={fire.targetFiAge}
+              onChange={(v) => setFire({ targetFiAge: v })}
+              display={`${fire.targetFiAge}`}
+            />
+          )}
         </div>
 
-        <TextField
-          id="fire-salary"
-          label={t('planning.fire.monthlySalary')}
-          type="number"
-          inputMode="decimal"
-          value={String(fire.monthlySalary)}
-          onChange={(v) => setFire({ monthlySalary: num(v) })}
-        />
-
-        <ContributionScheduleEditor
-          idPrefix="fire-sched"
-          schedule={fire.schedule}
-          issues={issues}
-          onChange={(schedule) => setFire({ schedule })}
-        />
+        {advanced ? (
+          <>
+            <TextField
+              id="fire-salary"
+              label={t('planning.fire.monthlySalary')}
+              type="number"
+              inputMode="decimal"
+              value={String(fire.monthlySalary)}
+              onChange={(v) => setFire({ monthlySalary: num(v) })}
+            />
+            <ContributionScheduleEditor
+              idPrefix="fire-sched"
+              schedule={fire.schedule}
+              onChange={(schedule) => setFire({ schedule })}
+            />
+          </>
+        ) : (
+          <TextField
+            id="fire-monthly-savings"
+            label={t('planning.fire.monthlySavings')}
+            type="number"
+            inputMode="decimal"
+            value={String(fire.schedule[0]?.value ?? 0)}
+            onChange={(v) => setFire({ schedule: [{ ...fire.schedule[0], value: num(v) }] })}
+          />
+        )}
       </Card>
 
       {/* Results */}
@@ -139,8 +162,11 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
             </div>
             <div className="min-w-0 flex-1 text-center sm:text-left">
               <p className="text-sm text-content-muted">{t('planning.fire.fireNumber')}</p>
-              <p className="text-2xl font-bold tracking-tight text-content">
-                {money(result.fireNumber)}
+              <p
+                title={exact(result.fireNumber)}
+                className="truncate text-2xl font-bold tracking-tight text-content"
+              >
+                {compact(result.fireNumber)}
               </p>
               <p className="mt-1 text-sm text-content-muted">
                 {t('planning.fire.progress')}: {fmt.percent(result.progressPct)}
@@ -149,7 +175,7 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
           </div>
         </Card>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <StatCard
             label={t('planning.fire.yearsToFi')}
             value={yearsToFiLabel}
@@ -168,14 +194,20 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
             icon={CalendarClock}
             accent="bg-violet-500/15 text-violet-500"
           />
+        </div>
+
+        {advanced && (
           <StatCard
             label={t('planning.fire.coast')}
-            value={money(result.coastFireNumber)}
-            hint={result.coastReached ? t('planning.fire.coastReached') : t('planning.fire.coastNotReached')}
+            value={compact(result.coastFireNumber)}
+            valueTitle={exact(result.coastFireNumber)}
+            hint={
+              result.coastReached ? t('planning.fire.coastReached') : t('planning.fire.coastNotReached')
+            }
             icon={Flame}
             accent={result.coastReached ? 'bg-positive/15 text-positive' : 'bg-surface-2 text-content-muted'}
           />
-        </div>
+        )}
 
         <ChartCard title={t('pages.planning.title')}>
           <FireProjectionChart result={result} />

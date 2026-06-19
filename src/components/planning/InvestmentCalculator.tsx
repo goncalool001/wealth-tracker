@@ -1,4 +1,4 @@
-import { Wallet, PiggyBank, TrendingUp, Sparkles, RotateCcw, AlertCircle } from 'lucide-react';
+import { Wallet, PiggyBank, TrendingUp, Sparkles, RotateCcw, AlertCircle, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { StatCard } from '@/components/common/StatCard';
@@ -10,7 +10,7 @@ import { InvestmentAreaChart } from '@/components/charts/InvestmentAreaChart';
 import { ContributionScheduleEditor } from '@/components/planning/ContributionScheduleEditor';
 import { useInvestmentPlan } from '@/hooks/usePlanning';
 import { useFormatters } from '@/hooks/useFormatters';
-import { usePlanningStore, type PlanningDefaults } from '@/store/planningStore';
+import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
 import type { SolveTarget } from '@/services/calc/planning';
 
 interface InvestmentCalculatorProps {
@@ -30,39 +30,53 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
+  const mode = usePlanningStore((s) => s.mode);
+  const setMode = usePlanningStore((s) => s.setMode);
   const inv = usePlanningStore((s) => s.investment);
   const setInvestment = usePlanningStore((s) => s.setInvestment);
   const resetInvestmentToData = usePlanningStore((s) => s.resetInvestmentToData);
-  const { result, issues } = useInvestmentPlan(inv);
+  const result = useInvestmentPlan(inv);
+  const advanced = mode === 'advanced';
 
   const num = (value: string) => {
     const n = Number(value);
     return Number.isNaN(n) ? 0 : n;
   };
+  const compact = (value: number) => fmt.currencyCompact(value);
+  const exact = (value: number) => fmt.currency(value);
 
-  const solving = inv.solveFor !== 'endAmount';
+  const solving = advanced && inv.solveFor !== 'endAmount';
   const ok = result.ok;
   const projection = ok ? result.projection : null;
   const solvedValue = ok ? result.value : null;
+  const clamped = ok ? result.clamped : false;
 
+  const modeOptions: SegmentOption<PlanMode>[] = [
+    { value: 'simple', label: t('planning.mode.simple') },
+    { value: 'advanced', label: t('planning.mode.advanced') },
+  ];
   const solveOptions: SegmentOption<SolveTarget>[] = SOLVE_TARGETS.map((v) => ({
     value: v,
     label: t(`planning.solve.${v}`),
   }));
 
-  // The field being solved becomes a read-only display of the solved value.
   const startingShown =
-    inv.solveFor === 'startingAmount' && solvedValue !== null ? Math.round(solvedValue) : inv.startingAmount;
+    solving && inv.solveFor === 'startingAmount' && solvedValue !== null
+      ? Math.round(solvedValue)
+      : inv.startingAmount;
   const returnShown =
-    inv.solveFor === 'returnRate' && solvedValue !== null ? solvedValue * 100 : inv.returnPct;
+    solving && inv.solveFor === 'returnRate' && solvedValue !== null
+      ? solvedValue * 100
+      : inv.returnPct;
   const yearsShown =
-    inv.solveFor === 'years' && solvedValue !== null ? solvedValue : inv.years;
+    solving && inv.solveFor === 'years' && solvedValue !== null ? solvedValue : inv.years;
 
   const realFactor =
     projection && projection.endBalanceReal > 0
       ? projection.endBalanceNominal / projection.endBalanceReal
       : 1;
-  const real = (nominal: number) => nominal / realFactor;
+  const realHint = (nominal: number) =>
+    advanced ? `${t('planning.investment.real')}: ${compact(nominal / realFactor)}` : undefined;
 
   const solvedHeadline = (): string => {
     if (!ok || solvedValue === null) return '—';
@@ -72,7 +86,7 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
       case 'years':
         return `${fmt.number(solvedValue, 1)}y`;
       default:
-        return fmt.currency(solvedValue);
+        return compact(solvedValue);
     }
   };
 
@@ -80,8 +94,8 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       {/* Inputs */}
       <Card className="space-y-4 p-5">
-        <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-content">{t('planning.inputs')}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SegmentedControl options={modeOptions} value={mode} onChange={setMode} />
           <Button
             type="button"
             variant="ghost"
@@ -93,17 +107,21 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
           </Button>
         </div>
 
-        <div>
-          <p className="mb-1.5 text-sm font-medium text-content">{t('planning.investment.solveFor')}</p>
-          <div className="overflow-x-auto">
-            <SegmentedControl
-              options={solveOptions}
-              value={inv.solveFor}
-              onChange={(v) => setInvestment({ solveFor: v })}
-              ariaLabel={t('planning.investment.solveFor')}
-            />
+        {advanced && (
+          <div>
+            <p className="mb-1.5 text-sm font-medium text-content">
+              {t('planning.investment.solveFor')}
+            </p>
+            <div className="overflow-x-auto">
+              <SegmentedControl
+                options={solveOptions}
+                value={inv.solveFor}
+                onChange={(v) => setInvestment({ solveFor: v })}
+                ariaLabel={t('planning.investment.solveFor')}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {solving && (
           <TextField
@@ -124,41 +142,54 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
             inputMode="decimal"
             value={String(startingShown)}
             onChange={(v) => setInvestment({ startingAmount: num(v) })}
-            disabled={inv.solveFor === 'startingAmount'}
+            disabled={solving && inv.solveFor === 'startingAmount'}
             hint={t('planning.fromDataHint')}
           />
-          <TextField
-            id="inv-salary"
-            label={t('planning.investment.monthlySalary')}
-            type="number"
-            inputMode="decimal"
-            value={String(inv.monthlySalary)}
-            onChange={(v) => setInvestment({ monthlySalary: num(v) })}
-          />
+          {advanced ? (
+            <TextField
+              id="inv-salary"
+              label={t('planning.investment.monthlySalary')}
+              type="number"
+              inputMode="decimal"
+              value={String(inv.monthlySalary)}
+              onChange={(v) => setInvestment({ monthlySalary: num(v) })}
+            />
+          ) : (
+            <TextField
+              id="inv-monthly"
+              label={t('planning.investment.monthlyContribution')}
+              type="number"
+              inputMode="decimal"
+              value={String(inv.schedule[0]?.value ?? 0)}
+              onChange={(v) => setInvestment({ schedule: [{ ...inv.schedule[0], value: num(v) }] })}
+            />
+          )}
         </div>
 
         <SliderField
           id="inv-return"
           label={t('planning.investment.return')}
           min={0}
-          max={15}
+          max={20}
           step={0.1}
-          value={clamp(returnShown, 0, 15)}
+          value={clamp(returnShown, 0, 20)}
           onChange={(v) => setInvestment({ returnPct: v })}
           display={`${returnShown.toFixed(1)}%`}
-          disabled={inv.solveFor === 'returnRate'}
+          disabled={solving && inv.solveFor === 'returnRate'}
         />
         <div className="grid grid-cols-2 gap-4">
-          <SliderField
-            id="inv-inflation"
-            label={t('planning.investment.inflation')}
-            min={0}
-            max={8}
-            step={0.1}
-            value={inv.inflationPct}
-            onChange={(v) => setInvestment({ inflationPct: v })}
-            display={`${inv.inflationPct.toFixed(1)}%`}
-          />
+          {advanced && (
+            <SliderField
+              id="inv-inflation"
+              label={t('planning.investment.inflation')}
+              min={0}
+              max={8}
+              step={0.1}
+              value={inv.inflationPct}
+              onChange={(v) => setInvestment({ inflationPct: v })}
+              display={`${inv.inflationPct.toFixed(1)}%`}
+            />
+          )}
           <SliderField
             id="inv-years"
             label={t('planning.investment.years')}
@@ -167,27 +198,29 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
             value={clamp(Math.round(yearsShown), 1, 50)}
             onChange={(v) => setInvestment({ years: v })}
             display={`${Math.round(yearsShown)}y`}
-            disabled={inv.solveFor === 'years'}
+            disabled={solving && inv.solveFor === 'years'}
           />
         </div>
 
-        <SliderField
-          id="inv-salary-growth"
-          label={t('planning.investment.salaryGrowth')}
-          min={0}
-          max={10}
-          step={0.1}
-          value={inv.salaryGrowthPct}
-          onChange={(v) => setInvestment({ salaryGrowthPct: v })}
-          display={`${inv.salaryGrowthPct.toFixed(1)}%`}
-        />
-
-        <ContributionScheduleEditor
-          idPrefix="inv-sched"
-          schedule={inv.schedule}
-          issues={issues}
-          onChange={(schedule) => setInvestment({ schedule })}
-        />
+        {advanced && (
+          <>
+            <SliderField
+              id="inv-salary-growth"
+              label={t('planning.investment.salaryGrowth')}
+              min={0}
+              max={10}
+              step={0.1}
+              value={inv.salaryGrowthPct}
+              onChange={(v) => setInvestment({ salaryGrowthPct: v })}
+              display={`${inv.salaryGrowthPct.toFixed(1)}%`}
+            />
+            <ContributionScheduleEditor
+              idPrefix="inv-sched"
+              schedule={inv.schedule}
+              onChange={(schedule) => setInvestment({ schedule })}
+            />
+          </>
+        )}
       </Card>
 
       {/* Results */}
@@ -195,9 +228,7 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
         {!ok ? (
           <Card className="flex items-center gap-3 p-5 text-sm text-negative">
             <AlertCircle className="h-5 w-5 shrink-0" />
-            {result.reason === 'unsupported'
-              ? t('planning.investment.contributionMultiPhase')
-              : t('planning.investment.noSolution')}
+            {t('planning.investment.contributionMultiPhase')}
           </Card>
         ) : (
           <>
@@ -206,36 +237,48 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
                 <p className="text-sm text-content-muted">
                   {t('planning.investment.result')}: {t(`planning.solve.${inv.solveFor}`)}
                 </p>
-                <p className="mt-1 text-3xl font-bold tracking-tight text-primary">{solvedHeadline()}</p>
+                <p className="mt-1 truncate text-3xl font-bold tracking-tight text-primary">
+                  {solvedHeadline()}
+                </p>
+                {clamped && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-content-muted">
+                    <Info className="h-3.5 w-3.5 shrink-0" />
+                    {t('planning.investment.clamped')}
+                  </p>
+                )}
               </Card>
             )}
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <StatCard
                 label={t('planning.investment.endBalance')}
-                value={fmt.currency(projection!.endBalanceNominal)}
-                hint={`${t('planning.investment.real')}: ${fmt.currency(projection!.endBalanceReal)}`}
+                value={compact(projection!.endBalanceNominal)}
+                valueTitle={exact(projection!.endBalanceNominal)}
+                hint={realHint(projection!.endBalanceNominal)}
                 icon={Wallet}
                 accent="bg-primary/15 text-primary"
               />
               <StatCard
                 label={t('planning.investment.totalStarting')}
-                value={fmt.currency(projection!.startingAmount)}
-                hint={`${t('planning.investment.real')}: ${fmt.currency(real(projection!.startingAmount))}`}
+                value={compact(projection!.startingAmount)}
+                valueTitle={exact(projection!.startingAmount)}
+                hint={realHint(projection!.startingAmount)}
                 icon={PiggyBank}
                 accent="bg-teal-500/15 text-teal-500"
               />
               <StatCard
                 label={t('planning.investment.totalContributions')}
-                value={fmt.currency(projection!.totalContributions)}
-                hint={`${t('planning.investment.real')}: ${fmt.currency(real(projection!.totalContributions))}`}
+                value={compact(projection!.totalContributions)}
+                valueTitle={exact(projection!.totalContributions)}
+                hint={realHint(projection!.totalContributions)}
                 icon={Sparkles}
                 accent="bg-violet-500/15 text-violet-500"
               />
               <StatCard
                 label={t('planning.investment.totalGrowth')}
-                value={fmt.currency(projection!.totalGrowthNominal)}
-                hint={`${t('planning.investment.real')}: ${fmt.currency(real(projection!.totalGrowthNominal))}`}
+                value={compact(projection!.totalGrowthNominal)}
+                valueTitle={exact(projection!.totalGrowthNominal)}
+                hint={realHint(projection!.totalGrowthNominal)}
                 icon={TrendingUp}
                 accent="bg-positive/15 text-positive"
               />
@@ -245,45 +288,49 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
               <InvestmentAreaChart projection={projection!} />
             </ChartCard>
 
-            <Card className="overflow-hidden">
-              <div className="border-b border-border px-5 py-4">
-                <h3 className="font-semibold text-content">{t('planning.investment.breakdown')}</h3>
-              </div>
-              <div className="max-h-72 overflow-y-auto">
-                <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-surface">
-                    <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-content-subtle">
-                      <th className="px-5 py-2.5 font-semibold">{t('planning.table.year')}</th>
-                      <th className="px-5 py-2.5 text-right font-semibold">
-                        {t('planning.table.contributions')}
-                      </th>
-                      <th className="px-5 py-2.5 text-right font-semibold">
-                        {t('planning.table.balance')}
-                      </th>
-                      <th className="px-5 py-2.5 text-right font-semibold">
-                        {t('planning.table.real')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {projection!.series.map((p) => (
-                      <tr key={p.monthIndex} className="border-b border-border/60 last:border-0">
-                        <td className="px-5 py-2 text-content">{Math.round(p.year)}</td>
-                        <td className="px-5 py-2 text-right tabular-nums text-content-muted">
-                          {fmt.currency(p.contributionsCumulative)}
-                        </td>
-                        <td className="px-5 py-2 text-right font-semibold tabular-nums text-content">
-                          {fmt.currency(p.balanceNominal)}
-                        </td>
-                        <td className="px-5 py-2 text-right tabular-nums text-content-muted">
-                          {fmt.currency(p.balanceReal)}
-                        </td>
+            {advanced && (
+              <Card className="overflow-hidden">
+                <div className="border-b border-border px-5 py-4">
+                  <h3 className="font-semibold text-content">
+                    {t('planning.investment.breakdown')}
+                  </h3>
+                </div>
+                <div className="max-h-72 overflow-auto">
+                  <table className="w-full min-w-[460px] text-sm">
+                    <thead className="sticky top-0 bg-surface">
+                      <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-content-subtle">
+                        <th className="px-5 py-2.5 font-semibold">{t('planning.table.year')}</th>
+                        <th className="px-5 py-2.5 text-right font-semibold">
+                          {t('planning.table.contributions')}
+                        </th>
+                        <th className="px-5 py-2.5 text-right font-semibold">
+                          {t('planning.table.balance')}
+                        </th>
+                        <th className="px-5 py-2.5 text-right font-semibold">
+                          {t('planning.table.real')}
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
+                    </thead>
+                    <tbody>
+                      {projection!.series.map((p) => (
+                        <tr key={p.monthIndex} className="border-b border-border/60 last:border-0">
+                          <td className="px-5 py-2 text-content">{Math.round(p.year)}</td>
+                          <td className="px-5 py-2 text-right tabular-nums text-content-muted">
+                            {fmt.currency(p.contributionsCumulative)}
+                          </td>
+                          <td className="px-5 py-2 text-right font-semibold tabular-nums text-content">
+                            {fmt.currency(p.balanceNominal)}
+                          </td>
+                          <td className="px-5 py-2 text-right tabular-nums text-content-muted">
+                            {fmt.currency(p.balanceReal)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            )}
           </>
         )}
       </div>

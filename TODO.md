@@ -94,6 +94,7 @@ renders with no console errors.
 - [x] FIRE: gauge + result cards + projection chart (FIRE-number reference + FI marker); Investment: nominal/real cards + stacked-area chart + year table
 - [x] i18n (pt-PT/en-GB), debounced live recompute, persistence, empty/loading states
 - [x] Green checks (tsc 0 · build clean · lint · 27 tests) + browser-verified (prefill, solve-for, multi-phase, gap error, light/dark, pt-PT, mobile, reload) + commit
+- [x] Refinements (user feedback): **Simple/Advanced** mode toggle (simple = single contribution, fewer inputs); contiguous schedule (derived `fromYear` + clamped `toYear` → invalid ranges/gaps impossible, validation removed); return sliders to **20%**; solver **clamps to closest** value instead of "no solution"; StatCard overflow-proof (truncate + title) + compact values so large figures never spill
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.

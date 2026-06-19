@@ -46,11 +46,15 @@ describe('solveProjection', () => {
     if (result.ok) expect(result.value).toBeCloseTo(1120, 6);
   });
 
-  it('reports no solution when the target is unreachable in range', () => {
+  it('clamps to the closest achievable value when the target is out of range', () => {
     const base: ProjectionInput = { startingAmount: 1000, annualReturn: 0, years: 1, schedule: [] };
-    // Min achievable end (return -95%) is 50; 40 is unreachable.
+    // Min achievable end (return -95%) is 50; 40 is unreachable → clamp to the bound.
     const result = solveProjection('returnRate', 40, base);
-    expect(result).toEqual({ ok: false, reason: 'noSolution' });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.clamped).toBe(true);
+      expect(result.value).toBeCloseTo(-0.95, 2);
+    }
   });
 
   it('refuses to solve contribution for a multi-phase schedule', () => {
