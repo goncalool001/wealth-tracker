@@ -105,7 +105,12 @@ renders with no console errors.
 - [x] Full-width top KPI row (`PlanningKpiRow`) + headline answer line (`PlanningHeadline`)
 - [x] Hero-chart pass: full width, soft gradient fill, end-value `markLine` label; shared `hexAlpha` util
 - [x] Green checks (tsc 0 · build · lint · 25 tests · dev no console errors) + browser-verified + commit
-- [ ] R2 layout restructure · R3 required-contribution/FIRE · R4 scenarios · R5 milestones+insights · R6 polish
+
+### R2 — Results-first layout ✅ done
+- [x] `PlanningShell` (sticky input rail + mobile-collapsible "Adjust inputs"); both calculators refactored
+- [x] Extract shared `ProjectionChart` (multi-line, gradient, reference lines, milestone markPoints, end-label); FireProjectionChart now a thin caller
+- [x] Green checks + browser-verified (desktop sticky rail, mobile collapse, FIRE chart via ProjectionChart) + commit
+- [ ] R3 required-contribution/FIRE · R4 scenarios · R5 milestones+insights · R6 polish
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.

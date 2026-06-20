@@ -10,6 +10,7 @@ import { InvestmentAreaChart } from '@/components/charts/InvestmentAreaChart';
 import { ContributionScheduleEditor } from '@/components/planning/ContributionScheduleEditor';
 import { PlanningHeadline } from '@/components/planning/PlanningHeadline';
 import { PlanningKpiRow, type PlanningKpi } from '@/components/planning/PlanningKpiRow';
+import { PlanningShell } from '@/components/planning/PlanningShell';
 import { useInvestmentPlan } from '@/hooks/usePlanning';
 import { useFormatters } from '@/hooks/useFormatters';
 import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
@@ -147,9 +148,9 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
         </>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-        {/* Inputs */}
-        <Card className="space-y-4 self-start p-5">
+      <PlanningShell
+        inputs={
+          <Card className="space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SegmentedControl options={modeOptions} value={mode} onChange={setMode} />
             <Button
@@ -278,11 +279,10 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
               />
             </>
           )}
-        </Card>
-
-        {/* Results detail */}
-        <div className="space-y-4">
-          {!ok ? (
+          </Card>
+        }
+        results={
+          !ok ? (
             <Card className="flex items-center gap-3 p-5 text-sm text-negative">
               <AlertCircle className="h-5 w-5 shrink-0" />
               {t('planning.investment.contributionMultiPhase')}
@@ -354,9 +354,9 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
                 </Card>
               )}
             </>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
     </div>
   );
 }

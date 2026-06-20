@@ -12,6 +12,7 @@ import { FireProjectionChart } from '@/components/charts/FireProjectionChart';
 import { ContributionScheduleEditor } from '@/components/planning/ContributionScheduleEditor';
 import { PlanningHeadline } from '@/components/planning/PlanningHeadline';
 import { PlanningKpiRow, type PlanningKpi } from '@/components/planning/PlanningKpiRow';
+import { PlanningShell } from '@/components/planning/PlanningShell';
 import { useFirePlan } from '@/hooks/usePlanning';
 import { useFormatters } from '@/hooks/useFormatters';
 import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
@@ -83,9 +84,9 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
       <PlanningHeadline tab="fire" fire={result} />
       <PlanningKpiRow items={kpis} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-        {/* Inputs */}
-        <Card className="space-y-4 self-start p-5">
+      <PlanningShell
+        inputs={
+          <Card className="space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SegmentedControl options={modeOptions} value={mode} onChange={setMode} />
             <Button type="button" variant="ghost" size="sm" onClick={() => resetFireToData(defaults)}>
@@ -186,10 +187,10 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
               onChange={(v) => setFire({ schedule: [{ ...fire.schedule[0], value: num(v) }] })}
             />
           )}
-        </Card>
-
-        {/* Results detail */}
-        <div className="space-y-4">
+          </Card>
+        }
+        results={
+          <>
           <Card className="p-5">
             <div className="flex flex-col items-center gap-4 sm:flex-row">
               <div className="w-28 shrink-0">
@@ -230,8 +231,9 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
               }
             />
           )}
-        </div>
-      </div>
+          </>
+        }
+      />
     </div>
   );
 }

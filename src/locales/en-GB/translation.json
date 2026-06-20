@@ -322,6 +322,7 @@
     },
     "inputs": "Inputs",
     "results": "Results",
+    "adjustInputs": "Adjust inputs",
     "resetToData": "Reset to my data",
     "fromDataHint": "Prefilled from your net worth and latest monthly entry.",
     "defaultsHint": "Using sample defaults — add accounts and a monthly entry to prefill.",

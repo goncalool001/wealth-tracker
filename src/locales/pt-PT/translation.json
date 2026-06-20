@@ -322,6 +322,7 @@
     },
     "inputs": "Dados",
     "results": "Resultados",
+    "adjustInputs": "Ajustar dados",
     "resetToData": "Repor com os meus dados",
     "fromDataHint": "Pré-preenchido a partir do teu património e do último mês registado.",
     "defaultsHint": "A usar valores de exemplo — adiciona contas e um registo mensal para pré-preencher.",
