@@ -1,4 +1,4 @@
-import { Flame, TrendingUp, PartyPopper, Info, type LucideIcon } from 'lucide-react';
+import { Flame, TrendingUp, PartyPopper, Target, Info, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useFormatters } from '@/hooks/useFormatters';
 import { cn } from '@/utils/cn';
@@ -12,10 +12,18 @@ export interface InvestmentHeadline {
   endBalance: number;
 }
 
+export interface RequiredHeadline {
+  monthly: number;
+  target: number;
+  years: number;
+}
+
 interface PlanningHeadlineProps {
   tab: PlanTab;
   fire?: FireResult;
   investment?: InvestmentHeadline;
+  /** When solving for the required contribution, overrides the forward sentence. */
+  required?: RequiredHeadline;
 }
 
 const TONE: Record<string, string> = {
@@ -24,7 +32,7 @@ const TONE: Record<string, string> = {
   muted: 'bg-surface-2 text-content-muted',
 };
 
-export function PlanningHeadline({ tab, fire, investment }: PlanningHeadlineProps) {
+export function PlanningHeadline({ tab, fire, investment, required }: PlanningHeadlineProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
 
@@ -50,6 +58,14 @@ export function PlanningHeadline({ tab, fire, investment }: PlanningHeadlineProp
       tone = 'muted';
       text = t('planning.headline.fiNever');
     }
+  } else if (tab === 'investment' && required) {
+    icon = Target;
+    tone = 'primary';
+    text = t('planning.required.headline', {
+      monthly: fmt.currency(required.monthly, 'EUR', { maximumFractionDigits: 0 }),
+      years: required.years,
+      target: fmt.currencyCompact(required.target),
+    });
   } else if (tab === 'investment' && investment) {
     icon = TrendingUp;
     tone = 'primary';

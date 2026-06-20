@@ -110,7 +110,13 @@ renders with no console errors.
 - [x] `PlanningShell` (sticky input rail + mobile-collapsible "Adjust inputs"); both calculators refactored
 - [x] Extract shared `ProjectionChart` (multi-line, gradient, reference lines, milestone markPoints, end-label); FireProjectionChart now a thin caller
 - [x] Green checks + browser-verified (desktop sticky rail, mobile collapse, FIRE chart via ProjectionChart) + commit
-- [ ] R3 required-contribution/FIRE · R4 scenarios · R5 milestones+insights · R6 polish
+
+### R3 — Required-contribution + FIRE motivational ✅ done
+- [x] Investment Simple "Project forward / Reach a goal" toggle → solves for the **required monthly contribution** (no "Solve for" jargon); monthly input hidden, target shown
+- [x] Required-contribution hero: Target-icon headline ("Invest €793/mo for 30y to reach €1m") + highlighted "Required monthly investment €793/mo · to reach …" card; whole-euro monthly formatting
+- [x] FIRE Coast card redesigned (number + reached/not status + inline plain-language Coast FIRE explanation)
+- [x] Green checks (tsc 0 · build · lint · 25 tests · dev no console errors) + browser-verified (reach-goal solve, both themes) + commit
+- [ ] R4 scenarios · R5 milestones+insights · R6 polish
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.

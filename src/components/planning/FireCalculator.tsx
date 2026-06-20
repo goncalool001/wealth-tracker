@@ -1,7 +1,6 @@
 import { Flame, CalendarClock, TrendingUp, Target, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
-import { StatCard } from '@/components/common/StatCard';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { Button } from '@/components/common/Button';
 import { SegmentedControl, type SegmentOption } from '@/components/common/SegmentedControl';
@@ -16,6 +15,7 @@ import { PlanningShell } from '@/components/planning/PlanningShell';
 import { useFirePlan } from '@/hooks/usePlanning';
 import { useFormatters } from '@/hooks/useFormatters';
 import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
+import { cn } from '@/utils/cn';
 
 interface FireCalculatorProps {
   defaults: PlanningDefaults;
@@ -216,20 +216,42 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
           </ChartCard>
 
           {advanced && (
-            <StatCard
-              label={t('planning.fire.coast')}
-              value={compact(result.coastFireNumber)}
-              valueTitle={exact(result.coastFireNumber)}
-              hint={
-                result.coastReached
-                  ? t('planning.fire.coastReached')
-                  : t('planning.fire.coastNotReached')
-              }
-              icon={Flame}
-              accent={
-                result.coastReached ? 'bg-positive/15 text-positive' : 'bg-surface-2 text-content-muted'
-              }
-            />
+            <Card className="space-y-3 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-content-muted">{t('planning.fire.coast')}</p>
+                  <p
+                    title={exact(result.coastFireNumber)}
+                    className="mt-1 truncate text-2xl font-bold tracking-tight text-content"
+                  >
+                    {compact(result.coastFireNumber)}
+                  </p>
+                  <p
+                    className={cn(
+                      'mt-1 text-sm font-medium',
+                      result.coastReached ? 'text-positive' : 'text-content-muted',
+                    )}
+                  >
+                    {result.coastReached
+                      ? t('planning.fire.coastReached')
+                      : t('planning.fire.coastNotReached')}
+                  </p>
+                </div>
+                <span
+                  className={cn(
+                    'grid h-9 w-9 shrink-0 place-items-center rounded-xl',
+                    result.coastReached
+                      ? 'bg-positive/15 text-positive'
+                      : 'bg-surface-2 text-content-muted',
+                  )}
+                >
+                  <Flame className="h-[18px] w-[18px]" aria-hidden />
+                </span>
+              </div>
+              <p className="border-t border-border pt-3 text-sm leading-relaxed text-content-muted">
+                {t('planning.fire.coastExplain')}
+              </p>
+            </Card>
           )}
           </>
         }

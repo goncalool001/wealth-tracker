@@ -320,6 +320,13 @@
       "fiNever": "Adjust your plan to reach financial independence",
       "investment": "{{starting}} + {{monthly}}/mo for {{years}}y → {{end}}"
     },
+    "simpleMode": { "project": "Project forward", "reachGoal": "Reach a goal" },
+    "required": {
+      "headline": "Invest {{monthly}}/mo for {{years}}y to reach {{target}}",
+      "label": "Required monthly investment",
+      "sub": "to reach {{target}} in {{years}}y",
+      "perMonth": "/mo"
+    },
     "inputs": "Inputs",
     "results": "Results",
     "adjustInputs": "Adjust inputs",
@@ -343,6 +350,7 @@
       "coast": "Coast FIRE number",
       "coastReached": "Coast FIRE reached ✓",
       "coastNotReached": "Not yet at Coast FIRE",
+      "coastExplain": "Coast FIRE is the amount that, with no further saving, grows to your FIRE number by your target age. Reach it and you could stop investing and still retire on time.",
       "alreadyFi": "You're already financially independent.",
       "neverFi": "Not reached in range — increase savings or returns.",
       "fi": "FI"

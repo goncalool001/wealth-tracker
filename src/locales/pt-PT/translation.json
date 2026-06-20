@@ -320,6 +320,13 @@
       "fiNever": "Ajusta o teu plano para atingir a independência financeira",
       "investment": "{{starting}} + {{monthly}}/mês durante {{years}}a → {{end}}"
     },
+    "simpleMode": { "project": "Projetar", "reachGoal": "Atingir objetivo" },
+    "required": {
+      "headline": "Investe {{monthly}}/mês durante {{years}}a para atingir {{target}}",
+      "label": "Investimento mensal necessário",
+      "sub": "para atingir {{target}} em {{years}}a",
+      "perMonth": "/mês"
+    },
     "inputs": "Dados",
     "results": "Resultados",
     "adjustInputs": "Ajustar dados",
@@ -343,6 +350,7 @@
       "coast": "Número Coast FIRE",
       "coastReached": "Coast FIRE atingido ✓",
       "coastNotReached": "Ainda sem Coast FIRE",
+      "coastExplain": "O Coast FIRE é o montante que, sem mais poupanças, cresce até ao teu número FIRE na idade-alvo. Ao atingi-lo podes parar de investir e ainda assim reformar-te a tempo.",
       "alreadyFi": "Já és financeiramente independente.",
       "neverFi": "Não atingido no intervalo — aumenta a poupança ou o retorno.",
       "fi": "IF"

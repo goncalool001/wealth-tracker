@@ -1,4 +1,13 @@
-import { Wallet, PiggyBank, TrendingUp, Sparkles, RotateCcw, AlertCircle, Info } from 'lucide-react';
+import {
+  Wallet,
+  PiggyBank,
+  TrendingUp,
+  Sparkles,
+  Target,
+  RotateCcw,
+  AlertCircle,
+  Info,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { ChartCard } from '@/components/charts/ChartCard';
@@ -15,6 +24,7 @@ import { useInvestmentPlan } from '@/hooks/usePlanning';
 import { useFormatters } from '@/hooks/useFormatters';
 import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
 import type { SolveTarget } from '@/services/calc/planning';
+import { cn } from '@/utils/cn';
 
 interface InvestmentCalculatorProps {
   defaults: PlanningDefaults;
@@ -46,16 +56,24 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
   };
   const compact = (value: number) => fmt.currencyCompact(value);
   const exact = (value: number) => fmt.currency(value);
+  /** Whole-euro figure for monthly contributions (no awkward "€792.8"). */
+  const monthly = (value: number) => fmt.currency(value, 'EUR', { maximumFractionDigits: 0 });
 
-  const solving = advanced && inv.solveFor !== 'endAmount';
+  const solving = inv.solveFor !== 'endAmount';
+  const goalMode = inv.solveFor === 'contribution';
   const ok = result.ok;
   const projection = ok ? result.projection : null;
   const solvedValue = ok ? result.value : null;
   const clamped = ok ? result.clamped : false;
+  const requiredMode = goalMode && ok && solvedValue !== null;
 
   const modeOptions: SegmentOption<PlanMode>[] = [
     { value: 'simple', label: t('planning.mode.simple') },
     { value: 'advanced', label: t('planning.mode.advanced') },
+  ];
+  const goalOptions: SegmentOption<'project' | 'reachGoal'>[] = [
+    { value: 'project', label: t('planning.simpleMode.project') },
+    { value: 'reachGoal', label: t('planning.simpleMode.reachGoal') },
   ];
   const solveOptions: SegmentOption<SolveTarget>[] = SOLVE_TARGETS.map((v) => ({
     value: v,
@@ -89,6 +107,8 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
         return fmt.percent(solvedValue * 100);
       case 'years':
         return `${fmt.number(solvedValue, 1)}y`;
+      case 'contribution':
+        return `${monthly(solvedValue)}${t('planning.required.perMonth')}`;
       default:
         return compact(solvedValue);
     }
@@ -143,6 +163,11 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
               years: inv.years,
               endBalance: projection.endBalanceNominal,
             }}
+            required={
+              requiredMode
+                ? { monthly: solvedValue!, target: inv.targetEnd, years: inv.years }
+                : undefined
+            }
           />
           <PlanningKpiRow items={kpis} />
         </>
@@ -163,6 +188,17 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
               {t('planning.resetToData')}
             </Button>
           </div>
+
+          {!advanced && (
+            <SegmentedControl
+              options={goalOptions}
+              value={goalMode ? 'reachGoal' : 'project'}
+              onChange={(v) =>
+                setInvestment({ solveFor: v === 'reachGoal' ? 'contribution' : 'endAmount' })
+              }
+              ariaLabel={t('planning.simpleMode.reachGoal')}
+            />
+          )}
 
           {advanced && (
             <div>
@@ -202,7 +238,7 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
               disabled={solving && inv.solveFor === 'startingAmount'}
               hint={t('planning.fromDataHint')}
             />
-            {!advanced && (
+            {!advanced && !goalMode && (
               <TextField
                 id="inv-monthly"
                 label={t('planning.investment.monthlyContribution')}
@@ -290,13 +326,31 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
           ) : (
             <>
               {solving && (
-                <Card className="p-5">
-                  <p className="text-sm text-content-muted">
-                    {t('planning.investment.result')}: {t(`planning.solve.${inv.solveFor}`)}
-                  </p>
+                <Card
+                  className={cn(
+                    'p-5',
+                    goalMode && 'border-primary/30 bg-primary/[0.04]',
+                  )}
+                >
+                  <div className="flex items-center gap-2 text-sm text-content-muted">
+                    {goalMode && <Target className="h-4 w-4 shrink-0 text-primary" />}
+                    <span>
+                      {goalMode
+                        ? t('planning.required.label')
+                        : `${t('planning.investment.result')}: ${t(`planning.solve.${inv.solveFor}`)}`}
+                    </span>
+                  </div>
                   <p className="mt-1 truncate text-3xl font-bold tracking-tight text-primary">
                     {solvedHeadline()}
                   </p>
+                  {goalMode && (
+                    <p className="mt-1 text-sm text-content-muted">
+                      {t('planning.required.sub', {
+                        target: compact(inv.targetEnd),
+                        years: inv.years,
+                      })}
+                    </p>
+                  )}
                   {clamped && (
                     <p className="mt-2 flex items-center gap-1.5 text-xs text-content-muted">
                       <Info className="h-3.5 w-3.5 shrink-0" />
