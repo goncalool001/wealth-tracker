@@ -3,6 +3,7 @@ import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
+import { hexAlpha } from '@/utils/color';
 import type { ProjectionResult } from '@/services/calc/planning';
 
 interface InvestmentAreaChartProps {
@@ -12,27 +13,61 @@ interface InvestmentAreaChartProps {
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
-export function InvestmentAreaChart({ projection, height = 300 }: InvestmentAreaChartProps) {
+export function InvestmentAreaChart({ projection, height = 360 }: InvestmentAreaChartProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
   const fmt = useFormatters();
 
   const years = projection.series.map((p) => Math.round(p.year));
-  const layer = (name: string, pick: (i: number) => number, colorIndex: number) => ({
-    name,
-    type: 'line' as const,
-    stack: 'total',
-    smooth: true,
-    showSymbol: false,
-    areaStyle: { opacity: 0.85 },
-    lineStyle: { width: 1 },
-    emphasis: { focus: 'series' as const },
-    itemStyle: { color: theme.palette[colorIndex] },
-    data: projection.series.map((_, i) => round2(pick(i))),
+  const gradient = (color: string) => ({
+    type: 'linear' as const,
+    x: 0,
+    y: 0,
+    x2: 0,
+    y2: 1,
+    colorStops: [
+      { offset: 0, color: hexAlpha(color, 0.55) },
+      { offset: 1, color: hexAlpha(color, 0.12) },
+    ],
   });
 
+  const layer = (name: string, pick: (i: number) => number, colorIndex: number, top = false) => {
+    const color = theme.palette[colorIndex];
+    return {
+      name,
+      type: 'line' as const,
+      stack: 'total',
+      smooth: true,
+      showSymbol: false,
+      areaStyle: { color: gradient(color) },
+      lineStyle: { width: 1.5, color },
+      emphasis: { focus: 'series' as const },
+      itemStyle: { color },
+      data: projection.series.map((_, i) => round2(pick(i))),
+      ...(top
+        ? {
+            markLine: {
+              silent: true,
+              symbol: 'none',
+              lineStyle: { color: theme.textMuted, type: 'dashed' as const },
+              data: [
+                {
+                  yAxis: round2(projection.endBalanceNominal),
+                  label: {
+                    formatter: fmt.currencyCompact(projection.endBalanceNominal),
+                    position: 'insideEndTop' as const,
+                    color: theme.text,
+                  },
+                },
+              ],
+            },
+          }
+        : {}),
+    };
+  };
+
   const option: EChartsOption = {
-    grid: { left: 8, right: 16, top: 30, bottom: 8, containLabel: true },
+    grid: { left: 4, right: 12, top: 36, bottom: 4, containLabel: true },
     legend: { top: 0, icon: 'circle', textStyle: { color: theme.textMuted } },
     tooltip: {
       trigger: 'axis',
@@ -67,7 +102,7 @@ export function InvestmentAreaChart({ projection, height = 300 }: InvestmentArea
     series: [
       layer(t('planning.series.principal'), (i) => projection.series[i].startingPrincipal, 4),
       layer(t('planning.series.contributions'), (i) => projection.series[i].contributionsCumulative, 0),
-      layer(t('planning.series.growth'), (i) => Math.max(0, projection.series[i].growthCumulative), 1),
+      layer(t('planning.series.growth'), (i) => Math.max(0, projection.series[i].growthCumulative), 1, true),
     ],
   };
 

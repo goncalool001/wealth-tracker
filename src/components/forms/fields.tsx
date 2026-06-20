@@ -131,54 +131,6 @@ export function SelectField({
   );
 }
 
-interface SliderFieldProps {
-  id: string;
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-  min: number;
-  max: number;
-  step?: number;
-  /** Formatted current value shown beside the slider. Defaults to the raw value. */
-  display?: string;
-  hint?: string;
-  disabled?: boolean;
-}
-
-export function SliderField({
-  id,
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step = 1,
-  display,
-  hint,
-  disabled,
-}: SliderFieldProps) {
-  return (
-    <FieldShell label={label} htmlFor={id} hint={hint}>
-      <div className={cn('flex items-center gap-3', disabled && 'opacity-60')}>
-        <input
-          id={id}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-surface-2 accent-primary disabled:cursor-not-allowed"
-        />
-        <span className="w-20 shrink-0 text-right text-sm font-semibold tabular-nums text-content">
-          {display ?? value}
-        </span>
-      </div>
-    </FieldShell>
-  );
-}
-
 interface TextAreaFieldProps {
   id: string;
   label: string;

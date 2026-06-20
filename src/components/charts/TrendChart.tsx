@@ -2,6 +2,7 @@ import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
+import { hexAlpha } from '@/utils/color';
 
 export interface TrendPoint {
   /** YYYY-MM-DD */
@@ -15,14 +16,6 @@ interface TrendChartProps {
   /** Index into the chart palette. */
   colorIndex?: number;
   height?: number;
-}
-
-/** Append a 0–1 alpha to a #rrggbb hex colour. */
-function withAlpha(hex: string, alpha: number): string {
-  const a = Math.round(Math.min(1, Math.max(0, alpha)) * 255)
-    .toString(16)
-    .padStart(2, '0');
-  return `${hex}${a}`;
 }
 
 export function TrendChart({ points, area = false, colorIndex = 0, height = 280 }: TrendChartProps) {
@@ -80,8 +73,8 @@ export function TrendChart({ points, area = false, colorIndex = 0, height = 280 
                 x2: 0,
                 y2: 1,
                 colorStops: [
-                  { offset: 0, color: withAlpha(color, 0.35) },
-                  { offset: 1, color: withAlpha(color, 0.02) },
+                  { offset: 0, color: hexAlpha(color, 0.35) },
+                  { offset: 1, color: hexAlpha(color, 0.02) },
                 ],
               },
             }

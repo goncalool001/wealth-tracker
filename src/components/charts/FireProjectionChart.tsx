@@ -3,6 +3,7 @@ import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
+import { hexAlpha } from '@/utils/color';
 import type { FireResult } from '@/services/calc/planning';
 
 interface FireProjectionChartProps {
@@ -12,25 +13,45 @@ interface FireProjectionChartProps {
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
-export function FireProjectionChart({ result, height = 300 }: FireProjectionChartProps) {
+export function FireProjectionChart({ result, height = 360 }: FireProjectionChartProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
   const fmt = useFormatters();
+  const color = theme.palette[0];
 
   const fiYear = result.yearsToFi !== null ? Math.round(result.yearsToFi) : null;
-  // Show a window a little past FI (or up to 50y when FI isn't reached) for readability.
   const capYear = Math.min(50, fiYear !== null ? fiYear + 6 : 50);
   const points = result.projection.series.filter((p) => p.year <= capYear);
+  const endValue = points.length > 0 ? points[points.length - 1].balanceReal : 0;
 
   const markLineData = [
-    { yAxis: round2(result.fireNumber), label: { formatter: 'FIRE', color: theme.textMuted } },
+    {
+      yAxis: round2(result.fireNumber),
+      label: { formatter: `FIRE · ${fmt.currencyCompact(result.fireNumber)}`, color: theme.textMuted },
+      lineStyle: { color: theme.palette[1], type: 'dashed' as const },
+    },
     ...(fiYear !== null
-      ? [{ xAxis: fiYear, label: { formatter: t('planning.fire.fi'), color: theme.textMuted } }]
+      ? [
+          {
+            xAxis: fiYear,
+            label: { formatter: t('planning.fire.fi'), color: theme.textMuted },
+            lineStyle: { color: theme.textMuted, type: 'dashed' as const },
+          },
+        ]
       : []),
+    {
+      yAxis: round2(endValue),
+      label: {
+        formatter: fmt.currencyCompact(endValue),
+        position: 'insideEndTop' as const,
+        color: theme.text,
+      },
+      lineStyle: { color: 'transparent' },
+    },
   ];
 
   const option: EChartsOption = {
-    grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
+    grid: { left: 4, right: 12, top: 24, bottom: 4, containLabel: true },
     tooltip: {
       trigger: 'axis',
       backgroundColor: theme.tooltipBg,
@@ -63,15 +84,22 @@ export function FireProjectionChart({ result, height = 300 }: FireProjectionChar
         smooth: true,
         showSymbol: false,
         data: points.map((p) => round2(p.balanceReal)),
-        lineStyle: { color: theme.palette[0], width: 2.5 },
-        itemStyle: { color: theme.palette[0] },
-        areaStyle: { opacity: 0.12, color: theme.palette[0] },
-        markLine: {
-          silent: true,
-          symbol: 'none',
-          lineStyle: { color: theme.textMuted, type: 'dashed' },
-          data: markLineData,
+        lineStyle: { color, width: 3 },
+        itemStyle: { color },
+        areaStyle: {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: hexAlpha(color, 0.3) },
+              { offset: 1, color: hexAlpha(color, 0) },
+            ],
+          },
         },
+        markLine: { silent: true, symbol: 'none', data: markLineData },
       },
     ],
   };

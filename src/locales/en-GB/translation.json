@@ -314,6 +314,12 @@
   "planning": {
     "tabs": { "fire": "FIRE", "investment": "Investment" },
     "mode": { "simple": "Simple", "advanced": "Advanced" },
+    "headline": {
+      "alreadyFi": "You're financially independent 🎉",
+      "fiIn": "Financially independent in {{years}} years — age {{age}} · {{date}}",
+      "fiNever": "Adjust your plan to reach financial independence",
+      "investment": "{{starting}} + {{monthly}}/mo for {{years}}y → {{end}}"
+    },
     "inputs": "Inputs",
     "results": "Results",
     "resetToData": "Reset to my data",
@@ -389,7 +395,7 @@
         "coverage": "Schedule doesn't cover the full investment length"
       }
     },
-    "chart": { "year": "Year" },
+    "chart": { "year": "Year", "endValue": "End value" },
     "series": { "principal": "Principal", "contributions": "Contributions", "growth": "Growth" },
     "table": { "year": "Year", "contributions": "Contributions", "balance": "Balance", "real": "Real" }
   }

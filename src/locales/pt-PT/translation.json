@@ -314,6 +314,12 @@
   "planning": {
     "tabs": { "fire": "FIRE", "investment": "Investimento" },
     "mode": { "simple": "Simples", "advanced": "Avançado" },
+    "headline": {
+      "alreadyFi": "Já és financeiramente independente 🎉",
+      "fiIn": "Independência financeira em {{years}} anos — aos {{age}} · {{date}}",
+      "fiNever": "Ajusta o teu plano para atingir a independência financeira",
+      "investment": "{{starting}} + {{monthly}}/mês durante {{years}}a → {{end}}"
+    },
     "inputs": "Dados",
     "results": "Resultados",
     "resetToData": "Repor com os meus dados",
@@ -389,7 +395,7 @@
         "coverage": "O plano não cobre toda a duração do investimento"
       }
     },
-    "chart": { "year": "Ano" },
+    "chart": { "year": "Ano", "endValue": "Valor final" },
     "series": { "principal": "Capital", "contributions": "Contribuições", "growth": "Crescimento" },
     "table": { "year": "Ano", "contributions": "Contribuições", "balance": "Saldo", "real": "Real" }
   }

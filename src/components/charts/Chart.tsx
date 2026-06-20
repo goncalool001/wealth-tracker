@@ -5,13 +5,17 @@ import {
   GraphicComponent,
   GridComponent,
   LegendComponent,
+  MarkLineComponent,
+  MarkPointComponent,
+  MarkAreaComponent,
   TooltipComponent,
 } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
 import type { EChartsOption } from 'echarts';
 
 // Register only the chart types and components the app uses, so the bundle stays
-// small (instead of importing all of ECharts).
+// small (instead of importing all of ECharts). MarkLine/MarkPoint/MarkArea are
+// required for reference lines and milestone markers in the projection charts.
 echarts.use([
   BarChart,
   LineChart,
@@ -21,6 +25,9 @@ echarts.use([
   GridComponent,
   LegendComponent,
   GraphicComponent,
+  MarkLineComponent,
+  MarkPointComponent,
+  MarkAreaComponent,
   SVGRenderer,
 ]);
 

@@ -96,6 +96,17 @@ renders with no console errors.
 - [x] Green checks (tsc 0 · build clean · lint · 27 tests) + browser-verified (prefill, solve-for, multi-phase, gap error, light/dark, pt-PT, mobile, reload) + commit
 - [x] Refinements (user feedback): **Simple/Advanced** mode toggle (simple = single contribution, fewer inputs); contiguous schedule (derived `fromYear` + clamped `toYear` → invalid ranges/gaps impossible, validation removed); return sliders to **20%**; solver **clamps to closest** value instead of "no solution"; StatCard overflow-proof (truncate + title) + compact values so large figures never spill
 
+## Planning redesign (UX audit → premium decision tool)
+
+### R1 — Quick wins (5 non-negotiables) ✅ done
+- [x] Register MarkLine/MarkPoint/MarkArea in `Chart.tsx` (FIRE/end-value reference lines now actually render)
+- [x] `NumberStepper` (typed input + −/+ steppers, suffix, clamp, keyboard) replaces `SliderField` everywhere; `SliderField` removed
+- [x] Conditional salary + salary-growth (shown only when a phase uses % of salary)
+- [x] Full-width top KPI row (`PlanningKpiRow`) + headline answer line (`PlanningHeadline`)
+- [x] Hero-chart pass: full width, soft gradient fill, end-value `markLine` label; shared `hexAlpha` util
+- [x] Green checks (tsc 0 · build · lint · 25 tests · dev no console errors) + browser-verified + commit
+- [ ] R2 layout restructure · R3 required-contribution/FIRE · R4 scenarios · R5 milestones+insights · R6 polish
+
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.
 - Lazy-load the Firebase SDK so demo mode never downloads it (vendor-firebase is ~459 kB). Revisit in Phase 7 polish.
