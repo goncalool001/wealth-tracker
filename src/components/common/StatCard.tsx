@@ -18,6 +18,8 @@ interface StatCardProps {
   /** When set with `format`, the value animates (count-up) toward this number. */
   countTo?: number;
   format?: (n: number) => string;
+  /** 0–100; renders a thin progress bar under the value. */
+  progress?: number;
   loading?: boolean;
 }
 
@@ -31,6 +33,7 @@ export function StatCard({
   valueClassName,
   countTo,
   format,
+  progress,
   loading,
 }: StatCardProps) {
   return (
@@ -60,6 +63,14 @@ export function StatCard({
         >
           {countTo !== undefined && format ? <CountUp value={countTo} format={format} /> : value}
         </p>
+      )}
+      {progress !== undefined && !loading && (
+        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface-2">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-500"
+            style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+          />
+        </div>
       )}
       {hint && !loading && <p className="mt-1 truncate text-xs text-content-muted">{hint}</p>}
     </Card>

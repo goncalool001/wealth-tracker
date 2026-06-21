@@ -15,12 +15,12 @@ import { Button } from '@/components/common/Button';
 import { SegmentedControl, type SegmentOption } from '@/components/common/SegmentedControl';
 import { TextField } from '@/components/forms/fields';
 import { NumberStepper } from '@/components/forms/NumberStepper';
-import { InvestmentAreaChart } from '@/components/charts/InvestmentAreaChart';
 import { ProjectionChart, type ProjectionLine } from '@/components/charts/ProjectionChart';
 import { ContributionScheduleEditor } from '@/components/planning/ContributionScheduleEditor';
 import { PlanningHeadline } from '@/components/planning/PlanningHeadline';
 import { PlanningKpiRow, type PlanningKpi } from '@/components/planning/PlanningKpiRow';
 import { PlanningShell } from '@/components/planning/PlanningShell';
+import { RailSummaryInvestment } from '@/components/planning/RailSummary';
 import { ScenarioBar } from '@/components/planning/ScenarioBar';
 import { ScenarioDeltas } from '@/components/planning/ScenarioDeltas';
 import { MilestoneLadder } from '@/components/planning/MilestoneLadder';
@@ -83,24 +83,37 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
   // Scenarios only apply to a forward projection (not while solving).
   const scen = useInvestmentScenarios(inv, solving ? [] : activeScenarios);
   const scenColors = scenarioColors(theme.palette, scen.scenarios.length);
-  const scenCompareLines: ProjectionLine[] = [
-    {
-      name: t('planning.scenarios.current'),
-      color: theme.palette[0],
-      points: scen.base.points,
-      area: true,
-      endLabel: compact(scen.base.endValue),
-    },
-    ...scen.scenarios.map((s, i) => ({
-      name: t(`planning.scenarios.${s.key}`),
-      color: scenColors[i],
-      points: s.points,
-      dashed: true,
-    })),
-  ];
 
   // Insights + milestones apply to a forward projection (not while solving).
   const showExtras = !solving && projection !== null;
+
+  // Hero chart: balance area (primary) + contributions line (teal) + scenario overlays.
+  const heroCategories = projection ? projection.series.map((p) => Math.round(p.year)) : [];
+  const heroLines: ProjectionLine[] = projection
+    ? [
+        {
+          name: t('planning.series.balance'),
+          color: theme.palette[0],
+          points: projection.series.map((p) => p.balanceNominal),
+          area: true,
+          endLabel: compact(projection.endBalanceNominal),
+        },
+        {
+          name: t('planning.series.contributions'),
+          color: theme.palette[4],
+          points: projection.series.map((p) => p.startingPrincipal + p.contributionsCumulative),
+          dashed: true,
+        },
+        ...(showExtras
+          ? scen.scenarios.map((s, i) => ({
+              name: t(`planning.scenarios.${s.key}`),
+              color: scenColors[i],
+              points: s.points,
+              dashed: true,
+            }))
+          : []),
+      ]
+    : [];
   const invInput: ProjectionInput = {
     startingAmount: inv.startingAmount,
     annualReturn: inv.returnPct / 100,
@@ -376,20 +389,53 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
           )}
           </Card>
         }
-        results={
+        railSummary={
+          projection ? (
+            <RailSummaryInvestment
+              endValue={projection.endBalanceNominal}
+              moneyIn={projection.startingAmount + projection.totalContributions}
+              growth={projection.totalGrowthNominal}
+            />
+          ) : undefined
+        }
+        chart={
           !ok ? (
             <Card className="flex items-center gap-3 p-5 text-sm text-negative">
               <AlertCircle className="h-5 w-5 shrink-0" />
               {t('planning.investment.contributionMultiPhase')}
             </Card>
           ) : (
+            <ChartCard
+              fill
+              title={t('planning.chart.investTitle')}
+              subtitle={t('planning.chart.investSub')}
+              action={
+                !solving ? (
+                  <ScenarioBar
+                    tab="investment"
+                    active={activeScenarios}
+                    onToggle={toggleScenario}
+                    compact
+                  />
+                ) : undefined
+              }
+            >
+              <ProjectionChart
+                categories={heroCategories}
+                lines={heroLines}
+                milestones={milestoneMarkers}
+                showLegend
+                height="100%"
+              />
+            </ChartCard>
+          )
+        }
+        below={
+          !ok ? undefined : (
             <>
               {solving && (
                 <Card
-                  className={cn(
-                    'p-5',
-                    goalMode && 'border-primary/30 bg-primary/[0.04]',
-                  )}
+                  className={cn('p-5', goalMode && 'border-primary/30 bg-primary/[0.04]')}
                 >
                   <div className="flex items-center gap-2 text-sm text-content-muted">
                     {goalMode && <Target className="h-4 w-4 shrink-0 text-primary" />}
@@ -419,30 +465,10 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
                 </Card>
               )}
 
-              <ChartCard title={t('pages.planning.title')}>
-                <InvestmentAreaChart projection={projection!} milestones={milestoneMarkers} />
-              </ChartCard>
-
               {!solving && (
                 <>
                   <InsightCards insights={insights} />
-
                   <MilestoneLadder milestones={milestones} />
-
-                  <ScenarioBar
-                    tab="investment"
-                    active={activeScenarios}
-                    onToggle={toggleScenario}
-                  />
-                  {scen.scenarios.length > 0 && (
-                    <ChartCard title={t('planning.scenarios.comparison')}>
-                      <ProjectionChart
-                        categories={scen.categories}
-                        lines={scenCompareLines}
-                        showLegend
-                      />
-                    </ChartCard>
-                  )}
                   <ScenarioDeltas
                     tab="investment"
                     base={scen.base}

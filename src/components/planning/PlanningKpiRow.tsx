@@ -12,6 +12,8 @@ export interface PlanningKpi {
   /** When set with `format`, the value animates (count-up) toward this number. */
   countTo?: number;
   format?: (n: number) => string;
+  /** 0–100; renders a thin progress bar under the value. */
+  progress?: number;
 }
 
 interface PlanningKpiRowProps {
@@ -34,6 +36,7 @@ export function PlanningKpiRow({ items }: PlanningKpiRowProps) {
           valueClassName={item.valueClassName}
           countTo={item.countTo}
           format={item.format}
+          progress={item.progress}
         />
       ))}
     </div>

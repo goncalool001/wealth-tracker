@@ -6,12 +6,12 @@ import { Button } from '@/components/common/Button';
 import { SegmentedControl, type SegmentOption } from '@/components/common/SegmentedControl';
 import { TextField } from '@/components/forms/fields';
 import { NumberStepper } from '@/components/forms/NumberStepper';
-import { GoalGauge } from '@/components/goals/GoalGauge';
 import { FireProjectionChart } from '@/components/charts/FireProjectionChart';
 import { ContributionScheduleEditor } from '@/components/planning/ContributionScheduleEditor';
 import { PlanningHeadline } from '@/components/planning/PlanningHeadline';
 import { PlanningKpiRow, type PlanningKpi } from '@/components/planning/PlanningKpiRow';
 import { PlanningShell } from '@/components/planning/PlanningShell';
+import { RailSummaryFire } from '@/components/planning/RailSummary';
 import { ScenarioBar } from '@/components/planning/ScenarioBar';
 import { ScenarioDeltas } from '@/components/planning/ScenarioDeltas';
 import { MilestoneLadder } from '@/components/planning/MilestoneLadder';
@@ -108,6 +108,7 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
       value: fmt.percent(result.progressPct),
       countTo: result.progressPct,
       format: (n: number) => fmt.percent(n),
+      progress: result.progressPct,
       icon: Target,
       accent: 'bg-primary/15 text-primary',
     },
@@ -237,87 +238,79 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
           )}
           </Card>
         }
-        results={
-          <>
-          <Card className="p-5">
-            <div className="flex flex-col items-center gap-4 sm:flex-row">
-              <div className="w-28 shrink-0">
-                <GoalGauge
-                  progressPct={Math.min(100, result.progressPct)}
-                  status={result.progressPct >= 100 ? 'achieved' : 'on_track'}
-                />
-              </div>
-              <div className="min-w-0 flex-1 text-center sm:text-left">
-                <p className="text-sm text-content-muted">{t('planning.fire.progress')}</p>
-                <p className="text-2xl font-bold tracking-tight text-content">
-                  {fmt.percent(result.progressPct)}
-                </p>
-                <p className="mt-1 truncate text-sm text-content-muted">
-                  {compact(fire.currentInvested)} / {compact(result.fireNumber)}
-                </p>
-              </div>
-            </div>
-          </Card>
-
-          <ScenarioBar tab="fire" active={activeScenarios} onToggle={toggleScenario} />
-
-          <ChartCard title={t('pages.planning.title')}>
+        railSummary={
+          <RailSummaryFire
+            progressPct={result.progressPct}
+            invested={fire.currentInvested}
+            fireNumber={result.fireNumber}
+          />
+        }
+        chart={
+          <ChartCard
+            fill
+            title={t('planning.chart.fireTitle')}
+            subtitle={t('planning.chart.fireSub')}
+            action={<ScenarioBar tab="fire" active={activeScenarios} onToggle={toggleScenario} compact />}
+          >
             <FireProjectionChart
               result={result}
               scenarios={scenarioLines}
               milestones={milestoneMarkers}
+              height="100%"
             />
           </ChartCard>
-
-          <InsightCards insights={insights} />
-
-          <MilestoneLadder milestones={milestones} />
-
-          <ScenarioDeltas
-            tab="fire"
-            base={scen.base}
-            scenarios={scen.scenarios}
-            colors={scenColors}
-          />
-
-          {advanced && (
-            <Card className="space-y-3 p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-content-muted">{t('planning.fire.coast')}</p>
-                  <p
-                    title={exact(result.coastFireNumber)}
-                    className="mt-1 truncate text-2xl font-bold tracking-tight text-content"
-                  >
-                    {compact(result.coastFireNumber)}
-                  </p>
-                  <p
+        }
+        below={
+          <>
+            {advanced && (
+              <Card className="space-y-3 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-content-muted">{t('planning.fire.coast')}</p>
+                    <p
+                      title={exact(result.coastFireNumber)}
+                      className="mt-1 truncate text-2xl font-bold tracking-tight text-content"
+                    >
+                      {compact(result.coastFireNumber)}
+                    </p>
+                    <p
+                      className={cn(
+                        'mt-1 text-sm font-medium',
+                        result.coastReached ? 'text-positive' : 'text-content-muted',
+                      )}
+                    >
+                      {result.coastReached
+                        ? t('planning.fire.coastReached')
+                        : t('planning.fire.coastNotReached')}
+                    </p>
+                  </div>
+                  <span
                     className={cn(
-                      'mt-1 text-sm font-medium',
-                      result.coastReached ? 'text-positive' : 'text-content-muted',
+                      'grid h-9 w-9 shrink-0 place-items-center rounded-xl',
+                      result.coastReached
+                        ? 'bg-positive/15 text-positive'
+                        : 'bg-surface-2 text-content-muted',
                     )}
                   >
-                    {result.coastReached
-                      ? t('planning.fire.coastReached')
-                      : t('planning.fire.coastNotReached')}
-                  </p>
+                    <Flame className="h-[18px] w-[18px]" aria-hidden />
+                  </span>
                 </div>
-                <span
-                  className={cn(
-                    'grid h-9 w-9 shrink-0 place-items-center rounded-xl',
-                    result.coastReached
-                      ? 'bg-positive/15 text-positive'
-                      : 'bg-surface-2 text-content-muted',
-                  )}
-                >
-                  <Flame className="h-[18px] w-[18px]" aria-hidden />
-                </span>
-              </div>
-              <p className="border-t border-border pt-3 text-sm leading-relaxed text-content-muted">
-                {t('planning.fire.coastExplain')}
-              </p>
-            </Card>
-          )}
+                <p className="border-t border-border pt-3 text-sm leading-relaxed text-content-muted">
+                  {t('planning.fire.coastExplain')}
+                </p>
+              </Card>
+            )}
+
+            <InsightCards insights={insights} />
+
+            <MilestoneLadder milestones={milestones} />
+
+            <ScenarioDeltas
+              tab="fire"
+              base={scen.base}
+              scenarios={scen.scenarios}
+              colors={scenColors}
+            />
           </>
         }
       />

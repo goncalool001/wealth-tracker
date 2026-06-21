@@ -137,6 +137,16 @@ renders with no console errors.
 
 **Planning redesign complete** — all 6 phases (R1–R6) shipped: results-first premium decision tool with steppers, hero charts, required-contribution framing, scenarios, milestones, insights, and count-up polish.
 
+## Planning "Input rail" handoff redesign ✅ done
+
+Implemented `design_handoff_planning_redesign/` (Option 1 — input rail + hero chart), recomposing the existing components.
+- [x] `PlanningShell` rebuilt: `inputs` + `railSummary` + hero `chart` + full-width `below`; rail and chart columns stretch to equal height; mobile collapse retained
+- [x] **Rail summary** (the new piece) `RailSummary.tsx`: FIRE progress ring (`rgb(var(--c-*))` tokens) + invested/target; Investment contributions-vs-growth stacked bar + legend — sits flush at the rail bottom, no dead space
+- [x] Hero chart fills the column height: `ChartCard` `fill` mode (absolute-positioned chart breaks the echarts %-height feedback loop, `min-h-[340px]` floor for mobile) + `Chart` ResizeObserver so echarts tracks the container
+- [x] Scenario chips moved into the chart-card header (`ScenarioBar` `compact`); Investment hero is now a balance-area + dashed-contributions `ProjectionChart` (stacked-area `InvestmentAreaChart` removed — its breakdown lives in the rail summary)
+- [x] `StatCard` progress bar (FIRE Progress KPI); per-tab page subtitle; `chart.*`/`rail.*`/`subtitle.*`/`series.balance` i18n (en-GB + pt-PT)
+- [x] Green checks (tsc 0 · build · lint · 37 tests · dev no console errors) + browser-verified all four states (FIRE/Investment × Simple/Advanced), light + dark, mobile rail-collapse; Dashboard/Portfolio charts unaffected by the `Chart` change
+
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.
 - Lazy-load the Firebase SDK so demo mode never downloads it (vendor-firebase is ~459 kB). Revisit in Phase 7 polish.

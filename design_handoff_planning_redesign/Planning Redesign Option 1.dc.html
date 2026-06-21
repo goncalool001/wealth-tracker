@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>body{margin:0}</style>
+</helmet>
+
+<div style="min-width:100%; width:max-content; min-height:100vh; box-sizing:border-box; padding:48px; background:#e7e5df; font-family:Inter,system-ui,sans-serif;">
+
+  <svg width="0" height="0" style="position:absolute;"><defs>
+    <linearGradient id="gradPrimary" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#817cff" stop-opacity="0.32"/><stop offset="1" stop-color="#817cff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gradTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity="0.28"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0.01"/></linearGradient>
+  </defs></svg>
+
+  <div style="margin-bottom:14px; max-width:860px;">
+    <div style="font:800 24px Inter; letter-spacing:-.02em; color:#1a1922;">Planning redesign — Input rail layout</div>
+    <div style="margin-top:8px; font:400 14px/1.6 Inter; color:#6b6760;">The chosen direction, shown across all four states (FIRE / Investment × Simple / Advanced). FIRE and Investment share the exact same shell — header, headline, KPI row, input column, hero chart, insights. Only the field set, the four KPIs, and the chart's meaning change between tabs. Simple → Advanced reveals more inputs (schedule, inflation, solve-for) and one extra result block (Coast FIRE / year-by-year breakdown).</div>
+  </div>
+
+  <!-- =================== INPUT RAIL LAYOUT =================== -->
+  <div style="display:flex; gap:56px; align-items:flex-start;">
+    <sc-for list="{{ screens }}" as="s" hint-placeholder-count="4">
+      <div style="flex:none; width:1180px;">
+        <div style="font:600 12px Inter; letter-spacing:.06em; text-transform:uppercase; color:#8a857b; margin-bottom:12px;">{{ s.crumb }}</div>
+        <div style="--bg:#08090f;--surface:#11141c;--s2:#191e29;--border:#262c39;--text:#edf0f5;--muted:#9ca4b2;--subtle:#6e7684;--primary:#817cff;--pos:#34d399;--accent:#c084fc;--amber:#fbbf24;--teal:#2dd4bf;--neg:#f87171;--sh:0 1px 2px rgba(0,0,0,.4),0 14px 34px -18px rgba(0,0,0,.7); background:var(--bg); border-radius:20px; padding:28px 30px 32px; color:var(--text); box-shadow:0 36px 70px -36px rgba(0,0,0,.55);">
+
+          <!-- header -->
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+            <div><div style="font:700 26px Inter; letter-spacing:-.02em;">Planning</div><div style="margin-top:4px; font:400 14px Inter; color:var(--muted);">{{ s.subtitle }}</div></div>
+            <div style="display:inline-flex; gap:4px; border:1px solid var(--border); background:rgba(25,30,41,.55); padding:4px; border-radius:12px;"><div style="{{ s.tabFireStyle }}">FIRE</div><div style="{{ s.tabInvStyle }}">Investment</div></div>
+          </div>
+
+          <!-- headline -->
+          <div style="display:flex; align-items:center; gap:12px; margin-top:22px;">
+            <span style="display:grid; place-items:center; height:40px; width:40px; border-radius:12px; background:rgba(129,124,255,.16); color:var(--primary); flex:none;">{{ s.headlineIcon }}</span>
+            <div style="font:700 18px Inter; letter-spacing:-.01em; text-wrap:balance;">{{ s.headline }}</div>
+          </div>
+
+          <!-- KPI row -->
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:20px;">
+            <sc-for list="{{ s.kpis }}" as="k" hint-placeholder-count="4">
+              <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--sh);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                  <span style="font:500 13px Inter; color:var(--muted);">{{ k.label }}</span>
+                  <span style="display:grid; place-items:center; height:32px; width:32px; border-radius:10px; background:{{ k.bg }}; color:{{ k.col }}; flex:none;">{{ k.icon }}</span>
+                </div>
+                <div style="margin-top:12px; font:700 26px Inter; letter-spacing:-.02em;">{{ k.value }}</div>
+                <sc-if value="{{ k.hasBar }}" hint-placeholder-val="{{ false }}"><div style="margin-top:9px; height:6px; border-radius:99px; background:var(--s2); overflow:hidden;"><div style="width:{{ k.barW }}; height:100%; border-radius:99px; background:var(--primary);"></div></div></sc-if>
+                <sc-if value="{{ k.sub }}" hint-placeholder-val="{{ false }}"><div style="margin-top:4px; font:400 12px Inter; color:var(--subtle);">{{ k.sub }}</div></sc-if>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- shell -->
+          <div style="display:grid; grid-template-columns:328px 1fr; gap:20px; margin-top:20px; align-items:stretch;">
+
+            <!-- input column -->
+            <div style="display:flex; flex-direction:column; gap:20px;">
+            <!-- input panel -->
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; box-shadow:var(--sh);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="display:inline-flex; gap:4px; border:1px solid var(--border); background:rgba(25,30,41,.55); padding:3px; border-radius:10px;"><div style="{{ s.simpleStyle }}">Simple</div><div style="{{ s.advStyle }}">Advanced</div></div>
+                <button style="display:inline-flex; align-items:center; gap:6px; border:0; background:transparent; color:var(--muted); font:600 12px Inter; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+              </div>
+
+              <sc-if value="{{ s.invSimple }}" hint-placeholder-val="{{ false }}"><div style="margin-top:14px; display:flex; gap:4px; border:1px solid var(--border); background:var(--bg); padding:3px; border-radius:10px;"><div style="flex:1; text-align:center; border-radius:7px; padding:6px 0; font:600 12px Inter; background:var(--s2); color:var(--text);">Project</div><div style="flex:1; text-align:center; border-radius:7px; padding:6px 0; font:600 12px Inter; color:var(--muted);">Reach goal</div></div></sc-if>
+
+              <sc-if value="{{ s.invAdv }}" hint-placeholder-val="{{ false }}"><div style="margin-top:14px;"><div style="font:500 12px Inter; color:var(--muted); margin-bottom:8px;">Solve for</div><div style="display:flex; flex-wrap:wrap; gap:6px;"><span style="border:1px solid var(--primary); background:rgba(129,124,255,.15); color:var(--primary); border-radius:99px; padding:5px 11px; font:600 12px Inter;">End amount</span><span style="border:1px solid var(--border); background:var(--bg); color:var(--muted); border-radius:99px; padding:5px 11px; font:600 12px Inter;">Starting</span><span style="border:1px solid var(--border); background:var(--bg); color:var(--muted); border-radius:99px; padding:5px 11px; font:600 12px Inter;">Return</span><span style="border:1px solid var(--border); background:var(--bg); color:var(--muted); border-radius:99px; padding:5px 11px; font:600 12px Inter;">Years</span><span style="border:1px solid var(--border); background:var(--bg); color:var(--muted); border-radius:99px; padding:5px 11px; font:600 12px Inter;">Contribution</span></div></div></sc-if>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px;">
+                <sc-for list="{{ s.fields }}" as="k" hint-placeholder-count="6">
+                  <div>
+                    <span style="display:block; font:500 12px Inter; color:var(--muted); margin-bottom:6px;">{{ k.label }}</span>
+                    <sc-if value="{{ k.isText }}" hint-placeholder-val="{{ false }}"><div style="border:1px solid var(--border); background:var(--bg); border-radius:11px; padding:9px 12px; font:600 14px Inter;">{{ k.value }}</div></sc-if>
+                    <sc-if value="{{ k.isStepper }}" hint-placeholder-val="{{ false }}"><div style="display:flex; border:1px solid var(--border); border-radius:11px; overflow:hidden; background:var(--bg);"><button style="width:34px; border:0; border-right:1px solid var(--border); background:transparent; color:var(--muted); font-size:16px; cursor:pointer;">−</button><div style="flex:1; display:flex; align-items:center; justify-content:center; gap:3px; font:600 14px Inter;">{{ k.value }}<span style="color:var(--muted); font-weight:500;">{{ k.suffix }}</span></div><button style="width:34px; border:0; border-left:1px solid var(--border); background:transparent; color:var(--muted); font-size:16px; cursor:pointer;">+</button></div></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+
+              <sc-if value="{{ s.advanced }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+                  <div style="font:500 12px Inter; color:var(--muted); margin-bottom:10px;">Contribution schedule</div>
+                  <div style="display:flex; flex-direction:column; gap:8px;">
+                    <sc-for list="{{ s.schedule }}" as="p" hint-placeholder-count="3">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--border); background:var(--bg); border-radius:10px; padding:8px 11px;"><span style="font:500 12px Inter; color:var(--muted);">{{ p.range }}</span><span style="font:600 13px Inter;">{{ p.amount }}</span></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+
+            <!-- rail summary — fills remaining height, completes the shell -->
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; box-shadow:var(--sh); flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px;">
+              <sc-if value="{{ s.tabFire }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; align-items:center; gap:16px;">
+                  <div style="position:relative; width:74px; height:74px; flex:none;">
+                    <svg width="74" height="74" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#191e29" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--primary)" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{ s.railDash }}" transform="rotate(-90 60 60)"/></svg>
+                    <div style="position:absolute; inset:0; display:grid; place-items:center; font:700 16px Inter;">{{ s.railProg }}</div>
+                  </div>
+                  <div style="min-width:0;">
+                    <div style="font:500 12px Inter; color:var(--muted);">Toward your number</div>
+                    <div style="margin-top:3px; font:600 15px Inter;">{{ s.railInvested }} <span style="color:var(--subtle); font-weight:500;">/ {{ s.railTarget }}</span></div>
+                    <div style="margin-top:6px; font:400 12px/1.45 Inter; color:var(--subtle); text-wrap:pretty;">{{ s.railNote }}</div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ s.tabInv }}" hint-placeholder-val="{{ false }}">
+                <div>
+                  <div style="display:flex; align-items:baseline; justify-content:space-between;"><span style="font:500 12px Inter; color:var(--muted);">What builds the balance</span><span style="font:700 15px Inter;">{{ s.railEnd }}</span></div>
+                  <div style="margin-top:12px; display:flex; height:12px; border-radius:99px; overflow:hidden; background:var(--s2);"><div style="width:{{ s.railContribPct }}; background:var(--teal);"></div><div style="width:{{ s.railGrowthPct }}; background:var(--primary);"></div></div>
+                  <div style="margin-top:14px; display:flex; flex-direction:column; gap:9px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between;"><span style="display:inline-flex; align-items:center; gap:7px; font:500 12px Inter; color:var(--muted);"><span style="width:9px; height:9px; border-radius:99px; background:var(--teal);"></span>Contributions</span><span style="font:600 13px Inter;">{{ s.railContrib }}</span></div>
+                    <div style="display:flex; align-items:center; justify-content:space-between;"><span style="display:inline-flex; align-items:center; gap:7px; font:500 12px Inter; color:var(--muted);"><span style="width:9px; height:9px; border-radius:99px; background:var(--primary);"></span>Growth</span><span style="font:600 13px Inter;">{{ s.railGrowth }}</span></div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+            </div>
+
+            <!-- hero chart -->
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:20px 22px; box-shadow:var(--sh);">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                <div><div style="font:600 15px Inter;">{{ s.chartTitle }}</div><div style="margin-top:2px; font:400 12px Inter; color:var(--muted);">{{ s.chartSub }}</div></div>
+                <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+                  <span style="display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:var(--bg); border-radius:99px; padding:5px 11px; font:500 12px Inter; color:var(--muted);"><span style="width:8px; height:8px; border-radius:99px; background:var(--primary);"></span>Current</span>
+                  <span style="display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(52,211,153,.4); background:rgba(52,211,153,.1); border-radius:99px; padding:5px 11px; font:500 12px Inter; color:var(--pos);">Optimistic</span>
+                  <span style="display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:var(--bg); border-radius:99px; padding:5px 11px; font:500 12px Inter; color:var(--muted);">Pessimistic</span>
+                </div>
+              </div>
+              <div style="position:relative; margin-top:16px;">
+                <sc-if value="{{ s.tabFire }}" hint-placeholder-val="{{ false }}">
+                  <svg viewBox="0 0 700 250" preserveAspectRatio="none" style="width:100%; height:278px; display:block;">
+                    <line x1="0" y1="62" x2="700" y2="62" stroke="#1c212c" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                    <line x1="0" y1="125" x2="700" y2="125" stroke="#1c212c" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                    <line x1="0" y1="188" x2="700" y2="188" stroke="#1c212c" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                    <line x1="0" x2="700" y1="{{ s.chart.fireY }}" y2="{{ s.chart.fireY }}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.75" vector-effect="non-scaling-stroke"/>
+                    <sc-if value="{{ s.showScen }}" hint-placeholder-val="{{ false }}"><path d="{{ s.chart.pessLine }}" fill="none" stroke="#f87171" stroke-width="1.6" opacity="0.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><path d="{{ s.chart.optLine }}" fill="none" stroke="#34d399" stroke-width="1.6" opacity="0.6" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/></sc-if>
+                    <path d="{{ s.chart.area }}" fill="url(#gradPrimary)"/>
+                    <path d="{{ s.chart.line }}" fill="none" stroke="{{ s.accent }}" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+                    <sc-if value="{{ s.chart.hasFi }}" hint-placeholder-val="{{ false }}"><line x1="{{ s.chart.fiX }}" x2="{{ s.chart.fiX }}" y1="{{ s.chart.fiY }}" y2="242" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="3 4" opacity="0.6" vector-effect="non-scaling-stroke"/><circle cx="{{ s.chart.fiX }}" cy="{{ s.chart.fiY }}" r="5.5" fill="#08090f" stroke="#fbbf24" stroke-width="2.6" vector-effect="non-scaling-stroke"/></sc-if>
+                  </svg>
+                </sc-if>
+                <sc-if value="{{ s.tabInv }}" hint-placeholder-val="{{ false }}">
+                  <svg viewBox="0 0 700 250" preserveAspectRatio="none" style="width:100%; height:278px; display:block;">
+                    <line x1="0" y1="62" x2="700" y2="62" stroke="#1c212c" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                    <line x1="0" y1="125" x2="700" y2="125" stroke="#1c212c" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                    <line x1="0" y1="188" x2="700" y2="188" stroke="#1c212c" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                    <path d="{{ s.chart.balArea }}" fill="url(#gradPrimary)"/>
+                    <path d="{{ s.chart.conArea }}" fill="url(#gradTeal)"/>
+                    <path d="{{ s.chart.conLine }}" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 5" opacity="0.85" vector-effect="non-scaling-stroke"/>
+                    <path d="{{ s.chart.balLine }}" fill="none" stroke="{{ s.accent }}" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+                  </svg>
+                </sc-if>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-top:8px; font:500 11px Inter; color:var(--subtle);"><sc-for list="{{ s.axis }}" as="a" hint-placeholder-count="5"><span>{{ a }}</span></sc-for></div>
+            </div>
+          </div>
+
+          <!-- advanced extras -->
+          <sc-if value="{{ s.advFire }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:20px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--sh); display:flex; align-items:flex-start; justify-content:space-between; gap:16px;">
+              <div><div style="font:500 13px Inter; color:var(--muted);">Coast FIRE number</div><div style="margin-top:6px; font:700 24px Inter; letter-spacing:-.02em;">{{ s.coastNum }}</div><div style="margin-top:4px; font:600 13px Inter; color:var(--amber);">{{ s.coastStatus }}</div><div style="margin-top:10px; border-top:1px solid var(--border); padding-top:10px; font:400 12px/1.5 Inter; color:var(--muted); max-width:560px;">Once your invested assets pass this line, growth alone reaches the FIRE number by 65 — you could stop contributing and still retire on time.</div></div>
+              <span style="display:grid; place-items:center; height:36px; width:36px; border-radius:11px; background:rgba(251,191,36,.15); color:var(--amber); flex:none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ s.advInv }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:20px; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:var(--sh);">
+              <div style="border-bottom:1px solid var(--border); padding:14px 18px; font:600 14px Inter;">Year-by-year breakdown</div>
+              <table style="width:100%; border-collapse:collapse;">
+                <thead><tr style="border-bottom:1px solid var(--border);"><th style="text-align:left; padding:10px 18px; font:600 11px Inter; letter-spacing:.05em; text-transform:uppercase; color:var(--subtle);">Year</th><th style="text-align:right; padding:10px 18px; font:600 11px Inter; letter-spacing:.05em; text-transform:uppercase; color:var(--subtle);">Contributions</th><th style="text-align:right; padding:10px 18px; font:600 11px Inter; letter-spacing:.05em; text-transform:uppercase; color:var(--subtle);">Balance</th><th style="text-align:right; padding:10px 18px; font:600 11px Inter; letter-spacing:.05em; text-transform:uppercase; color:var(--subtle);">Real</th></tr></thead>
+                <tbody><sc-for list="{{ s.tableRows }}" as="r" hint-placeholder-count="5"><tr style="border-bottom:1px solid rgba(38,44,57,.6);"><td style="padding:9px 18px; font:500 13px Inter; color:var(--text);">{{ r.year }}</td><td style="padding:9px 18px; text-align:right; font:400 13px Inter; color:var(--muted); font-variant-numeric:tabular-nums;">{{ r.contrib }}</td><td style="padding:9px 18px; text-align:right; font:600 13px Inter; color:var(--text); font-variant-numeric:tabular-nums;">{{ r.balance }}</td><td style="padding:9px 18px; text-align:right; font:400 13px Inter; color:var(--muted); font-variant-numeric:tabular-nums;">{{ r.real }}</td></tr></sc-for></tbody>
+              </table>
+            </div>
+          </sc-if>
+
+          <!-- insights -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px;">
+            <sc-for list="{{ s.insights }}" as="n" hint-placeholder-count="2">
+              <div style="display:flex; gap:12px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; box-shadow:var(--sh);">
+                <span style="display:grid; place-items:center; height:34px; width:34px; border-radius:11px; background:{{ n.bg }}; color:{{ n.col }}; flex:none;">{{ n.icon }}</span>
+                <p style="margin:0; font:400 13px/1.55 Inter; color:var(--text);">{{ n.a }}<b>{{ n.b }}</b>{{ n.c }}</p>
+              </div>
+            </sc-for>
+          </div>
+
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:1000},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#817cff&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;liveScenarios&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  PATHS = {
+    flame: [['path', { d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' }]],
+    target: [['circle', { cx: 12, cy: 12, r: 9 }], ['circle', { cx: 12, cy: 12, r: 5 }], ['circle', { cx: 12, cy: 12, r: 1 }]],
+    trending: [['polyline', { points: '22 7 13.5 15.5 8.5 10.5 2 17' }], ['polyline', { points: '16 7 22 7 22 13' }]],
+    calendar: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4M8 2v4M3 10h18' }]],
+    wallet: [['path', { d: 'M21 12V7H5a2 2 0 0 1 0-4h14v4' }], ['path', { d: 'M3 5v14a2 2 0 0 0 2 2h16v-5' }], ['path', { d: 'M18 12a2 2 0 0 0 0 4h4v-4Z' }]],
+    piggy: [['ellipse', { cx: 12, cy: 6, rx: 8, ry: 3 }], ['path', { d: 'M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6' }], ['path', { d: 'M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6' }]],
+    sparkles: [['path', { d: 'M9.94 14.34A6 6 0 1 1 12 2' }], ['path', { d: 'M12 8l2 2-2 2' }]],
+  };
+  icon(name) {
+    const p = this.PATHS[name] || [];
+    return React.createElement('svg', { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }, p.map((c, i) => React.createElement(c[0], { ...c[1], key: i })));
+  }
+
+  compact(n) {
+    if (!isFinite(n)) return '—';
+    const a = Math.abs(n);
+    if (a >= 1e6) return '€' + (n / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M';
+    if (a >= 1e3) return '€' + Math.round(n / 1e3) + 'K';
+    return '€' + Math.round(n).toLocaleString('en-GB');
+  }
+  pct(n) { return (Math.round(n * 10) / 10) + '%'; }
+  fiDate(years) { const d = new Date(2026, 5, 21); d.setMonth(d.getMonth() + Math.round(years * 12)); return d.toLocaleString('en-GB', { month: 'short', year: 'numeric' }); }
+
+  projectFire(p) {
+    const fireNumber = p.expenses / (p.swr / 100);
+    const rm = p.ret / 100 / 12;
+    let bal = p.invested; const pts = [{ age: p.age, bal }]; let fiAge = null; const endAge = 72;
+    for (let m = 1; m <= (endAge - p.age) * 12; m++) { bal = bal * (1 + rm) + p.savings; const age = p.age + m / 12; if (fiAge === null && bal >= fireNumber) fiAge = age; if (m % 12 === 0) pts.push({ age, bal }); }
+    return { fireNumber, pts, fiAge, endAge, progress: (p.invested / fireNumber) * 100, yearsToFi: fiAge ? fiAge - p.age : null };
+  }
+  projectInvest(p) {
+    const rm = p.ret / 100 / 12; let bal = p.start, contrib = p.start; const pts = [{ y: 0, bal, contrib }];
+    for (let m = 1; m <= p.years * 12; m++) { bal = bal * (1 + rm) + p.monthly; contrib += p.monthly; if (m % 12 === 0) pts.push({ y: m / 12, bal, contrib }); }
+    return { pts, end: bal, contrib, growth: bal - contrib, start: p.start, real: bal / Math.pow(1 + (p.infl || 0) / 100, p.years) };
+  }
+  smooth(c) {
+    if (c.length < 2) return '';
+    let d = 'M ' + c[0].x.toFixed(1) + ' ' + c[0].y.toFixed(1) + ' ';
+    for (let i = 1; i < c.length; i++) { const a = c[i - 1], b = c[i], mx = (a.x + b.x) / 2; d += 'C ' + mx.toFixed(1) + ' ' + a.y.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + b.y.toFixed(1) + ' ' + b.x.toFixed(1) + ' ' + b.y.toFixed(1) + ' '; }
+    return d;
+  }
+  fireChart(p, w, h, pad) {
+    const base = this.projectFire(p), opt = this.projectFire({ ...p, ret: p.ret + 2 }), pess = this.projectFire({ ...p, ret: Math.max(0.5, p.ret - 2) });
+    const span = base.endAge - p.age;
+    const yMax = Math.max(base.fireNumber * 1.1, base.pts[base.pts.length - 1].bal, opt.pts[opt.pts.length - 1].bal) * 1.04;
+    const X = (age) => pad.l + ((age - p.age) / span) * (w - pad.l - pad.r);
+    const Y = (v) => h - pad.b - (v / yMax) * (h - pad.t - pad.b);
+    const toC = (proj) => proj.pts.map((pt) => ({ x: X(pt.age), y: Y(pt.bal) }));
+    const line = this.smooth(toC(base));
+    const area = line + 'L ' + X(base.endAge).toFixed(1) + ' ' + (h - pad.b).toFixed(1) + ' L ' + X(p.age).toFixed(1) + ' ' + (h - pad.b).toFixed(1) + ' Z';
+    const fireY = Y(base.fireNumber);
+    return { line, area, fireY: fireY.toFixed(1), optLine: this.smooth(toC(opt)), pessLine: this.smooth(toC(pess)), fiX: base.fiAge ? X(base.fiAge).toFixed(1) : '0', fiY: fireY.toFixed(1), hasFi: base.fiAge !== null };
+  }
+  investChart(p, w, h, pad) {
+    const r = this.projectInvest(p);
+    const yMax = r.pts[r.pts.length - 1].bal * 1.06;
+    const X = (y) => pad.l + (y / p.years) * (w - pad.l - pad.r);
+    const Y = (v) => h - pad.b - (v / yMax) * (h - pad.t - pad.b);
+    const balLine = this.smooth(r.pts.map((pt) => ({ x: X(pt.y), y: Y(pt.bal) })));
+    const conLine = this.smooth(r.pts.map((pt) => ({ x: X(pt.y), y: Y(pt.contrib) })));
+    const close = 'L ' + X(p.years).toFixed(1) + ' ' + (h - pad.b).toFixed(1) + ' L ' + pad.l.toFixed(1) + ' ' + (h - pad.b).toFixed(1) + ' Z';
+    return { balLine, balArea: balLine + close, conLine, conArea: conLine + close, endTop: ((Y(r.end) / h) * 100).toFixed(1) };
+  }
+
+  field(label, value, opts) { opts = opts || {}; return { label, value, suffix: opts.suffix || '', isStepper: !!opts.stepper, isText: !opts.stepper }; }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#817cff';
+    const showScen = this.props.liveScenarios ?? true;
+    const ic = (n) => this.icon(n);
+
+    const ON = 'border-radius:8px;padding:7px 16px;font:600 13px Inter;background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.4);cursor:pointer;';
+    const OFF = 'border-radius:8px;padding:7px 16px;font:600 13px Inter;background:transparent;color:var(--muted);cursor:pointer;';
+    const MON = 'border-radius:7px;padding:5px 13px;font:600 12px Inter;background:var(--bg);color:var(--text);cursor:pointer;';
+    const MOFF = 'border-radius:7px;padding:5px 13px;font:600 12px Inter;background:transparent;color:var(--muted);cursor:pointer;';
+
+    const fireParams = { invested: 182400, expenses: 38000, swr: 4, ret: 5, age: 32, savings: 1850 };
+    const invParams = { start: 64000, monthly: 1500, ret: 7, years: 25, infl: 2.5 };
+
+    const fp = this.projectFire(fireParams);
+    const ip = this.projectInvest(invParams);
+    const fFire = this.compact(fp.fireNumber), fProg = this.pct(fp.progress), fYears = fp.yearsToFi.toFixed(1), fAge = Math.round(fp.fiAge), fDate = this.fiDate(fp.yearsToFi);
+    const iEnd = this.compact(ip.end), iStart = this.compact(ip.start), iContrib = this.compact(ip.contrib), iGrowth = this.compact(ip.growth), iReal = this.compact(ip.real);
+    const iGrowthPct = Math.round((ip.growth / ip.end) * 100) + '%';
+    const iExtra = this.compact(this.projectInvest({ ...invParams, monthly: 1750 }).end - ip.end);
+    const coastNum = this.compact(fp.fireNumber / Math.pow(1.05, 65 - fireParams.age));
+    const fireCirc = (2 * Math.PI * 52).toFixed(1);
+    const tableRows = [5, 10, 15, 20, 25].map((y) => { const pt = ip.pts.find((q) => Math.round(q.y) === y); return { year: 'Year ' + y, contrib: this.compact(pt.contrib), balance: this.compact(pt.bal), real: this.compact(pt.bal / Math.pow(1.025, y)) }; });
+
+    const makeFire = (adv) => {
+      const fields = [this.field('Current invested', '€182,400'), this.field('Annual expenses', '€38,000'), this.field('Withdrawal rate', '4.0', { stepper: 1, suffix: '%' }), this.field('Real return', '5.0', { stepper: 1, suffix: '%' }), this.field('Current age', '32', { stepper: 1 })];
+      if (!adv) fields.push(this.field('Monthly savings', '€1,850'));
+      else { fields.push(this.field('Target FI age', '50', { stepper: 1 })); fields.push(this.field('Monthly salary', '€4,200')); }
+      const kpis = [
+        { label: 'FIRE number', value: fFire, sub: 'at 4.0% withdrawal', icon: ic('flame'), bg: 'rgba(251,191,36,.15)', col: 'var(--amber)' },
+        { label: 'Progress', value: fProg, sub: '', hasBar: true, barW: Math.round(fp.progress) + '%', icon: ic('target'), bg: 'rgba(129,124,255,.16)', col: 'var(--primary)' },
+        { label: 'Years to FI', value: fYears + ' yrs', sub: 'reach at age ' + fAge, icon: ic('trending'), bg: 'rgba(52,211,153,.15)', col: 'var(--pos)' },
+        { label: 'FI date', value: fDate, sub: 'if nothing changes', icon: ic('calendar'), bg: 'rgba(192,132,252,.15)', col: 'var(--accent)' },
+      ];
+      const insights = [
+        { a: 'At €1,850/mo your savings alone reach the number in ~21 years — compounding pulls that to ', b: fYears + ' years', c: '.', icon: ic('trending'), bg: 'rgba(52,211,153,.15)', col: 'var(--pos)' },
+        { a: 'A ', b: '1% higher', c: ' real return brings the FI date forward by about 2.4 years.', icon: ic('sparkles'), bg: 'rgba(129,124,255,.16)', col: 'var(--primary)' },
+      ];
+      return {
+        tab: 'fire', tabFire: true, tabInv: false, advanced: adv, invSimple: false, invAdv: false, advFire: adv, advInv: false,
+        accent, showScen,
+        crumb: 'FIRE · ' + (adv ? 'Advanced' : 'Simple'),
+        subtitle: 'Model your path to financial independence.',
+        headline: 'On track to reach financial independence in ' + fYears + ' years — at age ' + fAge + ', in ' + fDate + '.',
+        headlineIcon: ic('flame'),
+        chartTitle: 'Projected net worth', chartSub: 'Real terms, until age 72',
+        axis: ['Age 32', '42', '52', '62', '72'],
+        kpis, fields, insights,
+        schedule: [{ range: 'Now → Year 5', amount: '€1,850/mo' }, { range: 'Year 5 → 12', amount: '8% of salary' }, { range: 'Year 12 →', amount: '€2,600/mo' }],
+        coastNum, coastStatus: 'Almost there — €9K to go',
+        primaryLabel: 'Financial independence', primaryValue: 'Age ' + fAge, primaryChip: fProg + ' there', primarySub: fYears + ' yrs · ' + fDate,
+        secondary: [{ label: 'FIRE number', value: fFire }, { label: 'Progress', value: fProg }, { label: 'Years to FI', value: fYears }],
+        tabFireStyle: ON, tabInvStyle: OFF, simpleStyle: adv ? MOFF : MON, advStyle: adv ? MON : MOFF,
+        railProg: Math.round(fp.progress) + '%', railDash: (fp.progress / 100 * fireCirc).toFixed(1) + ' ' + fireCirc,
+        railInvested: this.compact(fireParams.invested), railTarget: fFire,
+        railNote: 'Invested assets today — future savings close the rest of the gap.',
+        params: fireParams,
+      };
+    };
+    const makeInv = (adv) => {
+      const fields = [this.field('Starting amount', '€64,000')];
+      if (!adv) { fields.push(this.field('Monthly', '€1,500')); fields.push(this.field('Return', '7.0', { stepper: 1, suffix: '%' })); fields.push(this.field('Years', '25', { stepper: 1, suffix: 'y' })); }
+      else { fields.push(this.field('Return', '7.0', { stepper: 1, suffix: '%' })); fields.push(this.field('Years', '25', { stepper: 1, suffix: 'y' })); fields.push(this.field('Inflation', '2.5', { stepper: 1, suffix: '%' })); fields.push(this.field('Salary growth', '2.0', { stepper: 1, suffix: '%' })); }
+      const kpis = [
+        { label: 'End balance', value: iEnd, sub: adv ? 'real ' + iReal : 'after 25 yrs', icon: ic('wallet'), bg: 'rgba(129,124,255,.16)', col: 'var(--primary)' },
+        { label: 'Total invested', value: iStart, sub: 'starting capital', icon: ic('piggy'), bg: 'rgba(45,212,191,.15)', col: 'var(--teal)' },
+        { label: 'Contributions', value: iContrib, sub: 'over 25 yrs', icon: ic('sparkles'), bg: 'rgba(192,132,252,.15)', col: 'var(--accent)' },
+        { label: 'Growth', value: iGrowth, sub: iGrowthPct + ' of total', icon: ic('trending'), bg: 'rgba(52,211,153,.15)', col: 'var(--pos)' },
+      ];
+      const insights = [
+        { a: 'Growth makes up ', b: iGrowthPct, c: ' of the final balance — it overtakes contributions near year 14.', icon: ic('trending'), bg: 'rgba(52,211,153,.15)', col: 'var(--pos)' },
+        { a: 'Adding ', b: '€250/mo', c: ' more would lift the end balance by ~' + iExtra + ' over 25 years.', icon: ic('sparkles'), bg: 'rgba(129,124,255,.16)', col: 'var(--primary)' },
+      ];
+      return {
+        tab: 'investment', tabFire: false, tabInv: true, advanced: adv, invSimple: !adv, invAdv: adv, advFire: false, advInv: adv,
+        accent, showScen,
+        crumb: 'Investment · ' + (adv ? 'Advanced' : 'Simple'),
+        subtitle: 'See what steady investing compounds into.',
+        headline: '€64K plus €1,500/mo for 25 years grows to ≈ ' + iEnd + '.',
+        headlineIcon: ic('trending'),
+        chartTitle: 'Projected balance', chartSub: 'Contributions vs. growth, nominal',
+        axis: ['Now', 'Year 5', '10', '15', '20', '25'],
+        kpis, fields, insights,
+        schedule: [{ range: 'Now → Year 5', amount: '€1,500/mo' }, { range: 'Year 5 → 15', amount: '8% of salary' }, { range: 'Year 15 →', amount: '€2,200/mo' }],
+        tableRows,
+        primaryLabel: 'Projected in 25 years', primaryValue: iEnd, primaryChip: iGrowth + ' growth', primarySub: iStart + ' invested · ' + iContrib + ' contributed',
+        secondary: [{ label: 'Contributions', value: iContrib }, { label: 'Growth', value: iGrowth }, { label: 'Invested', value: iStart }],
+        tabFireStyle: OFF, tabInvStyle: ON, simpleStyle: adv ? MOFF : MON, advStyle: adv ? MON : MOFF,
+        railEnd: iEnd, railContrib: iContrib, railGrowth: iGrowth,
+        railContribPct: Math.round((ip.contrib / ip.end) * 100) + '%', railGrowthPct: Math.round((ip.growth / ip.end) * 100) + '%',
+        params: invParams,
+      };
+    };
+
+    const base = [makeFire(false), makeFire(true), makeInv(false), makeInv(true)];
+    const screens = base.map((s) => {
+      const chart = s.tabFire ? this.fireChart(s.params, 700, 250, { l: 4, r: 4, t: 14, b: 8 }) : this.investChart(s.params, 700, 250, { l: 4, r: 4, t: 14, b: 8 });
+      const heroChart = s.tabFire ? this.fireChart(s.params, 1080, 300, { l: 6, r: 6, t: 18, b: 10 }) : this.investChart(s.params, 1080, 300, { l: 6, r: 6, t: 18, b: 10 });
+      return { ...s, chart, heroChart };
+    });
+
+    return { screens };
+  }
+}
+</script>
+</body>
+</html>

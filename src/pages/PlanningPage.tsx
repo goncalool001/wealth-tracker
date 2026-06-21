@@ -30,7 +30,7 @@ export function PlanningPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.planning.title')}
-        subtitle={t('pages.planning.subtitle')}
+        subtitle={t(`planning.subtitle.${activeTab}`)}
         actions={
           <SegmentedControl
             options={tabs}

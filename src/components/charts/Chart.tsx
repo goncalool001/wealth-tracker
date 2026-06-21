@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
 import * as echarts from 'echarts/core';
 import { BarChart, GaugeChart, LineChart, PieChart } from 'echarts/charts';
@@ -33,7 +34,8 @@ echarts.use([
 
 interface ChartProps {
   option: EChartsOption;
-  height?: number;
+  /** Pixel height, or a CSS height like '100%' to fill a flex parent. */
+  height?: number | string;
   className?: string;
 }
 
@@ -42,15 +44,30 @@ interface ChartProps {
  * with useChartTheme, so toggling light/dark rebuilds the option and re-renders.
  */
 export function Chart({ option, height = 280, className }: ChartProps) {
+  const chartRef = useRef<ReactEChartsCore>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // Keep ECharts sized to its container (it only listens to window resize on its
+  // own) so the hero chart can grow to fill a flex column via height '100%'.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const ro = new ResizeObserver(() => chartRef.current?.getEchartsInstance()?.resize());
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
+
   return (
-    <ReactEChartsCore
-      echarts={echarts}
-      option={option}
-      notMerge
-      lazyUpdate
-      style={{ height, width: '100%' }}
-      opts={{ renderer: 'svg' }}
-      className={className}
-    />
+    <div ref={boxRef} style={{ height, width: '100%' }} className={className}>
+      <ReactEChartsCore
+        ref={chartRef}
+        echarts={echarts}
+        option={option}
+        notMerge
+        lazyUpdate
+        style={{ height: '100%', width: '100%' }}
+        opts={{ renderer: 'svg' }}
+      />
+    </div>
   );
 }

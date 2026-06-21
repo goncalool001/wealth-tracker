@@ -432,8 +432,29 @@
         "coverage": "O plano não cobre toda a duração do investimento"
       }
     },
-    "chart": { "year": "Ano", "endValue": "Valor final" },
-    "series": { "principal": "Capital", "contributions": "Contribuições", "growth": "Crescimento" },
+    "chart": {
+      "year": "Ano",
+      "endValue": "Valor final",
+      "fireTitle": "Património projetado",
+      "fireSub": "A preços de hoje, até à idade-alvo",
+      "investTitle": "Saldo projetado",
+      "investSub": "Contribuições vs. crescimento, nominal"
+    },
+    "series": {
+      "principal": "Capital",
+      "contributions": "Contribuições",
+      "growth": "Crescimento",
+      "balance": "Saldo"
+    },
+    "rail": {
+      "towardNumber": "Rumo ao teu número",
+      "fireNote": "Ativos investidos hoje — a poupança futura fecha o resto.",
+      "builds": "O que constrói o saldo"
+    },
+    "subtitle": {
+      "fire": "Traça o teu caminho para a independência financeira.",
+      "investment": "Vê no que se transforma o investimento constante."
+    },
     "table": { "year": "Ano", "contributions": "Contribuições", "balance": "Saldo", "real": "Real" }
   }
 }

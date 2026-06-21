@@ -37,7 +37,7 @@ interface ProjectionChartProps {
   lines: ProjectionLine[];
   references?: ReferenceLine[];
   milestones?: MilestoneMarker[];
-  height?: number;
+  height?: number | string;
   showLegend?: boolean;
 }
 

@@ -4,19 +4,33 @@ import { cn } from '@/utils/cn';
 
 interface ChartCardProps {
   title: string;
+  subtitle?: string;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Stretch to the column height and let the chart grow (height '100%') to fill. */
+  fill?: boolean;
 }
 
-export function ChartCard({ title, action, children, className }: ChartCardProps) {
+export function ChartCard({ title, subtitle, action, children, className, fill }: ChartCardProps) {
   return (
-    <Card className={cn('p-5', className)}>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="font-semibold text-content">{title}</h3>
+    <Card className={cn('p-5', fill && 'flex h-full flex-col', className)}>
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-semibold text-content">{title}</h3>
+          {subtitle && <p className="mt-0.5 text-xs text-content-muted">{subtitle}</p>}
+        </div>
         {action}
       </div>
-      {children}
+      {fill ? (
+        // The chart fills the column via absolute positioning so its own height
+        // never feeds back into the flex layout (echarts + percentage height trap).
+        <div className="relative min-h-[340px] flex-1">
+          <div className="absolute inset-0">{children}</div>
+        </div>
+      ) : (
+        children
+      )}
     </Card>
   );
 }

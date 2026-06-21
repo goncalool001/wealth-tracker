@@ -432,8 +432,29 @@
         "coverage": "Schedule doesn't cover the full investment length"
       }
     },
-    "chart": { "year": "Year", "endValue": "End value" },
-    "series": { "principal": "Principal", "contributions": "Contributions", "growth": "Growth" },
+    "chart": {
+      "year": "Year",
+      "endValue": "End value",
+      "fireTitle": "Projected net worth",
+      "fireSub": "Real terms, until your target age",
+      "investTitle": "Projected balance",
+      "investSub": "Contributions vs. growth, nominal"
+    },
+    "series": {
+      "principal": "Principal",
+      "contributions": "Contributions",
+      "growth": "Growth",
+      "balance": "Balance"
+    },
+    "rail": {
+      "towardNumber": "Toward your number",
+      "fireNote": "Invested assets today — future savings close the rest of the gap.",
+      "builds": "What builds the balance"
+    },
+    "subtitle": {
+      "fire": "Model your path to financial independence.",
+      "investment": "See what steady investing compounds into."
+    },
     "table": { "year": "Year", "contributions": "Contributions", "balance": "Balance", "real": "Real" }
   }
 }

@@ -18,7 +18,7 @@ export interface ScenarioLine {
 
 interface FireProjectionChartProps {
   result: FireResult;
-  height?: number;
+  height?: number | string;
   milestones?: MilestoneMarker[];
   scenarios?: ScenarioLine[];
 }
