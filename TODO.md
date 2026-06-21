@@ -123,7 +123,13 @@ renders with no console errors.
 - [x] `ScenarioBar` what-if chips + `ScenarioDeltas` Δ table (FIRE → years-to-FI; Investment → end balance); shared `scenarioColors` so dots match chart lines
 - [x] FIRE chart overlays dashed scenario lines (+legend); Investment adds a "Scenario comparison" ProjectionChart (forward mode only)
 - [x] Green checks (tsc 0 · build · lint · 30 tests · dev no console errors) + browser-verified (both tabs, Δ table, both themes) + commit
-- [ ] R5 milestones+insights · R6 polish
+
+### R5 — Milestones + insight engine ✅ done
+- [x] Pure `services/calc/milestones.ts` (`deriveMilestones` interpolated crossings + `visibleMilestones`) + 3 unit tests; `MilestoneLadder` (reached ✓ + year / next goal) on both tabs
+- [x] Milestone pins on the charts: FIRE via ProjectionChart markPoints, Investment via `InvestmentAreaChart` markPoints
+- [x] Pure `services/calc/insights.ts` (`deriveInvestmentInsights`/`deriveFireInsights` → growth split, crossover, +€100/mo impact, progress, Coast status) + 4 unit tests; `InsightCards` with worked numbers
+- [x] Green checks (tsc 0 · build · lint · 37 tests · dev no console errors) + browser-verified (both tabs, insights + ladder + pins) + commit
+- [ ] R6 polish
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.

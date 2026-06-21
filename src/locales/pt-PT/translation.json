@@ -398,6 +398,20 @@
       "deltaEnd": "Δ valor final",
       "deltaYears": "Δ anos até IF"
     },
+    "milestones": {
+      "title": "Marcos",
+      "reached": "Ano {{year}}",
+      "beyond": "Fora do alcance"
+    },
+    "insights": {
+      "growthSplit": "O crescimento composto representa {{growthPct}} do saldo final — {{growth}} de {{end}}.",
+      "crossover": "Os teus rendimentos ultrapassam as contribuições no ano {{year}} — a partir daí o dinheiro cresce sobretudo sozinho.",
+      "contribInvest": "Investir mais 100€/mês acrescentaria {{delta}} até ao ano {{years}}.",
+      "progress": "Estás a {{progressPct}} do teu número FIRE de {{fireNumber}}.",
+      "contribFire": "Poupar mais 100€/mês traria a independência financeira {{months}} meses mais cedo.",
+      "coastReached": "Atingiste o Coast FIRE — mesmo que parasses de poupar hoje, atingirias o teu número aos {{age}} anos.",
+      "coastPending": "Investe {{coastNumber}} e poderás fazer coast — parar de poupar e ainda assim reformar-te aos {{age}} anos."
+    },
     "schedule": {
       "title": "Plano de contribuições",
       "add": "Adicionar fase",

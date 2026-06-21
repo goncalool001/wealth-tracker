@@ -23,12 +23,16 @@ import { PlanningKpiRow, type PlanningKpi } from '@/components/planning/Planning
 import { PlanningShell } from '@/components/planning/PlanningShell';
 import { ScenarioBar } from '@/components/planning/ScenarioBar';
 import { ScenarioDeltas } from '@/components/planning/ScenarioDeltas';
+import { MilestoneLadder } from '@/components/planning/MilestoneLadder';
+import { InsightCards } from '@/components/planning/InsightCards';
 import { useInvestmentPlan } from '@/hooks/usePlanning';
 import { useInvestmentScenarios } from '@/hooks/useScenarios';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useChartTheme } from '@/hooks/useChartTheme';
+import { deriveMilestones, visibleMilestones } from '@/services/calc/milestones';
+import { deriveInvestmentInsights } from '@/services/calc/insights';
 import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
-import type { SolveTarget } from '@/services/calc/planning';
+import type { ProjectionInput, SolveTarget } from '@/services/calc/planning';
 import { cn } from '@/utils/cn';
 import { scenarioColors } from '@/utils/color';
 
@@ -94,6 +98,25 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
       dashed: true,
     })),
   ];
+
+  // Insights + milestones apply to a forward projection (not while solving).
+  const showExtras = !solving && projection !== null;
+  const invInput: ProjectionInput = {
+    startingAmount: inv.startingAmount,
+    annualReturn: inv.returnPct / 100,
+    years: inv.years,
+    schedule: inv.schedule,
+    annualInflation: inv.inflationPct / 100,
+    monthlySalary: inv.monthlySalary,
+    annualSalaryGrowth: inv.salaryGrowthPct / 100,
+  };
+  const insights = showExtras ? deriveInvestmentInsights(invInput, projection!) : [];
+  const milestones = showExtras
+    ? visibleMilestones(deriveMilestones(projection!.series, undefined, (p) => p.balanceNominal))
+    : [];
+  const milestoneMarkers = milestones
+    .filter((m) => m.reachedYear !== null)
+    .map((m) => ({ x: Math.round(m.reachedYear as number), y: m.value, label: compact(m.value) }));
 
   const modeOptions: SegmentOption<PlanMode>[] = [
     { value: 'simple', label: t('planning.mode.simple') },
@@ -389,11 +412,15 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
               )}
 
               <ChartCard title={t('pages.planning.title')}>
-                <InvestmentAreaChart projection={projection!} />
+                <InvestmentAreaChart projection={projection!} milestones={milestoneMarkers} />
               </ChartCard>
 
               {!solving && (
                 <>
+                  <InsightCards insights={insights} />
+
+                  <MilestoneLadder milestones={milestones} />
+
                   <ScenarioBar
                     tab="investment"
                     active={activeScenarios}

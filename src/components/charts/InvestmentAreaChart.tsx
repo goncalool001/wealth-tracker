@@ -6,14 +6,26 @@ import { useFormatters } from '@/hooks/useFormatters';
 import { hexAlpha } from '@/utils/color';
 import type { ProjectionResult } from '@/services/calc/planning';
 
+/** A milestone pin placed at (year, balance). */
+export interface AreaMilestone {
+  x: number;
+  y: number;
+  label: string;
+}
+
 interface InvestmentAreaChartProps {
   projection: ProjectionResult;
   height?: number;
+  milestones?: AreaMilestone[];
 }
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
-export function InvestmentAreaChart({ projection, height = 360 }: InvestmentAreaChartProps) {
+export function InvestmentAreaChart({
+  projection,
+  height = 360,
+  milestones = [],
+}: InvestmentAreaChartProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
   const fmt = useFormatters();
@@ -60,6 +72,18 @@ export function InvestmentAreaChart({ projection, height = 360 }: InvestmentArea
                   },
                 },
               ],
+            },
+            markPoint: {
+              silent: true,
+              symbol: 'pin',
+              symbolSize: 36,
+              data: milestones.map((m) => ({
+                name: m.label,
+                coord: [m.x, round2(m.y)] as [number, number],
+                value: m.label,
+                label: { color: '#ffffff', fontSize: 10, fontWeight: 'bold' as const },
+                itemStyle: { color: theme.palette[3] },
+              })),
             },
           }
         : {}),

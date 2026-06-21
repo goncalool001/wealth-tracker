@@ -14,10 +14,15 @@ import { PlanningKpiRow, type PlanningKpi } from '@/components/planning/Planning
 import { PlanningShell } from '@/components/planning/PlanningShell';
 import { ScenarioBar } from '@/components/planning/ScenarioBar';
 import { ScenarioDeltas } from '@/components/planning/ScenarioDeltas';
+import { MilestoneLadder } from '@/components/planning/MilestoneLadder';
+import { InsightCards } from '@/components/planning/InsightCards';
 import { useFirePlan } from '@/hooks/usePlanning';
 import { useFireScenarios } from '@/hooks/useScenarios';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useChartTheme } from '@/hooks/useChartTheme';
+import { deriveMilestones, visibleMilestones } from '@/services/calc/milestones';
+import { deriveFireInsights } from '@/services/calc/insights';
+import type { FireInput } from '@/services/calc/planning';
 import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
 import { cn } from '@/utils/cn';
 import { scenarioColors } from '@/utils/color';
@@ -47,6 +52,28 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
   }));
   const advanced = mode === 'advanced';
   const salaryVisible = fire.schedule.some((p) => p.mode === 'percentOfSalary');
+
+  const fireInput: FireInput = {
+    currentInvested: fire.currentInvested,
+    annualExpenses: fire.annualExpenses,
+    swr: fire.swrPct / 100,
+    realReturn: fire.realReturnPct / 100,
+    currentAge: fire.currentAge,
+    targetFiAge: fire.targetFiAge,
+    schedule: fire.schedule,
+    monthlySalary: fire.monthlySalary,
+  };
+  const insights = deriveFireInsights(fireInput, result);
+  const milestones = visibleMilestones(
+    deriveMilestones(result.projection.series, undefined, (p) => p.balanceReal),
+  );
+  const milestoneMarkers = milestones
+    .filter((m) => m.reachedYear !== null)
+    .map((m) => ({
+      x: Math.round(m.reachedYear as number),
+      y: m.value,
+      label: fmt.currencyCompact(m.value),
+    }));
 
   const compact = (value: number) => (Number.isFinite(value) ? fmt.currencyCompact(value) : '—');
   const exact = (value: number) => (Number.isFinite(value) ? fmt.currency(value) : '—');
@@ -229,8 +256,16 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
           <ScenarioBar tab="fire" active={activeScenarios} onToggle={toggleScenario} />
 
           <ChartCard title={t('pages.planning.title')}>
-            <FireProjectionChart result={result} scenarios={scenarioLines} />
+            <FireProjectionChart
+              result={result}
+              scenarios={scenarioLines}
+              milestones={milestoneMarkers}
+            />
           </ChartCard>
+
+          <InsightCards insights={insights} />
+
+          <MilestoneLadder milestones={milestones} />
 
           <ScenarioDeltas
             tab="fire"

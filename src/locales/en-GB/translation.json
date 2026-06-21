@@ -398,6 +398,20 @@
       "deltaEnd": "Δ end value",
       "deltaYears": "Δ years to FI"
     },
+    "milestones": {
+      "title": "Milestones",
+      "reached": "Year {{year}}",
+      "beyond": "Out of range"
+    },
+    "insights": {
+      "growthSplit": "Compound growth makes up {{growthPct}} of your end balance — {{growth}} of {{end}}.",
+      "crossover": "Your returns overtake your contributions in year {{year}} — after that your money mostly grows itself.",
+      "contribInvest": "Investing €100/mo more would add {{delta}} by year {{years}}.",
+      "progress": "You're {{progressPct}} of the way to your {{fireNumber}} FIRE number.",
+      "contribFire": "Saving €100/mo more would bring financial independence {{months}} months closer.",
+      "coastReached": "You've reached Coast FIRE — even if you stopped saving today, you'd hit your number by age {{age}}.",
+      "coastPending": "Invest {{coastNumber}} and you could coast — stop saving and still retire by age {{age}}."
+    },
     "schedule": {
       "title": "Contribution schedule",
       "add": "Add phase",
