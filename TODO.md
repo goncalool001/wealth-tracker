@@ -116,7 +116,14 @@ renders with no console errors.
 - [x] Required-contribution hero: Target-icon headline ("Invest €793/mo for 30y to reach €1m") + highlighted "Required monthly investment €793/mo · to reach …" card; whole-euro monthly formatting
 - [x] FIRE Coast card redesigned (number + reached/not status + inline plain-language Coast FIRE explanation)
 - [x] Green checks (tsc 0 · build · lint · 25 tests · dev no console errors) + browser-verified (reach-goal solve, both themes) + commit
-- [ ] R4 scenarios · R5 milestones+insights · R6 polish
+
+### R4 — Scenario analysis ✅ done
+- [x] Pure `services/calc/scenarios.ts` (delta defs: +€100/mo, +€500/mo, +1% return, −10% expenses; per-tab applicability) + 5 unit tests
+- [x] `useScenarios` (`useInvestmentScenarios`/`useFireScenarios`) runs the engine per active scenario; `activeScenarios` persisted in the store with `toggleScenario`
+- [x] `ScenarioBar` what-if chips + `ScenarioDeltas` Δ table (FIRE → years-to-FI; Investment → end balance); shared `scenarioColors` so dots match chart lines
+- [x] FIRE chart overlays dashed scenario lines (+legend); Investment adds a "Scenario comparison" ProjectionChart (forward mode only)
+- [x] Green checks (tsc 0 · build · lint · 30 tests · dev no console errors) + browser-verified (both tabs, Δ table, both themes) + commit
+- [ ] R5 milestones+insights · R6 polish
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.

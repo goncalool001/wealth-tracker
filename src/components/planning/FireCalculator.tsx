@@ -12,10 +12,15 @@ import { ContributionScheduleEditor } from '@/components/planning/ContributionSc
 import { PlanningHeadline } from '@/components/planning/PlanningHeadline';
 import { PlanningKpiRow, type PlanningKpi } from '@/components/planning/PlanningKpiRow';
 import { PlanningShell } from '@/components/planning/PlanningShell';
+import { ScenarioBar } from '@/components/planning/ScenarioBar';
+import { ScenarioDeltas } from '@/components/planning/ScenarioDeltas';
 import { useFirePlan } from '@/hooks/usePlanning';
+import { useFireScenarios } from '@/hooks/useScenarios';
 import { useFormatters } from '@/hooks/useFormatters';
+import { useChartTheme } from '@/hooks/useChartTheme';
 import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
 import { cn } from '@/utils/cn';
+import { scenarioColors } from '@/utils/color';
 
 interface FireCalculatorProps {
   defaults: PlanningDefaults;
@@ -29,7 +34,17 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
   const fire = usePlanningStore((s) => s.fire);
   const setFire = usePlanningStore((s) => s.setFire);
   const resetFireToData = usePlanningStore((s) => s.resetFireToData);
+  const activeScenarios = usePlanningStore((s) => s.activeScenarios);
+  const toggleScenario = usePlanningStore((s) => s.toggleScenario);
   const result = useFirePlan(fire);
+  const theme = useChartTheme();
+  const scen = useFireScenarios(fire, activeScenarios);
+  const scenColors = scenarioColors(theme.palette, scen.scenarios.length);
+  const scenarioLines = scen.scenarios.map((s, i) => ({
+    label: t(`planning.scenarios.${s.key}`),
+    color: scenColors[i],
+    points: s.points,
+  }));
   const advanced = mode === 'advanced';
   const salaryVisible = fire.schedule.some((p) => p.mode === 'percentOfSalary');
 
@@ -211,9 +226,18 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
             </div>
           </Card>
 
+          <ScenarioBar tab="fire" active={activeScenarios} onToggle={toggleScenario} />
+
           <ChartCard title={t('pages.planning.title')}>
-            <FireProjectionChart result={result} />
+            <FireProjectionChart result={result} scenarios={scenarioLines} />
           </ChartCard>
+
+          <ScenarioDeltas
+            tab="fire"
+            base={scen.base}
+            scenarios={scen.scenarios}
+            colors={scenColors}
+          />
 
           {advanced && (
             <Card className="space-y-3 p-5">

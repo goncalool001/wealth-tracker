@@ -16,15 +16,21 @@ import { SegmentedControl, type SegmentOption } from '@/components/common/Segmen
 import { TextField } from '@/components/forms/fields';
 import { NumberStepper } from '@/components/forms/NumberStepper';
 import { InvestmentAreaChart } from '@/components/charts/InvestmentAreaChart';
+import { ProjectionChart, type ProjectionLine } from '@/components/charts/ProjectionChart';
 import { ContributionScheduleEditor } from '@/components/planning/ContributionScheduleEditor';
 import { PlanningHeadline } from '@/components/planning/PlanningHeadline';
 import { PlanningKpiRow, type PlanningKpi } from '@/components/planning/PlanningKpiRow';
 import { PlanningShell } from '@/components/planning/PlanningShell';
+import { ScenarioBar } from '@/components/planning/ScenarioBar';
+import { ScenarioDeltas } from '@/components/planning/ScenarioDeltas';
 import { useInvestmentPlan } from '@/hooks/usePlanning';
+import { useInvestmentScenarios } from '@/hooks/useScenarios';
 import { useFormatters } from '@/hooks/useFormatters';
+import { useChartTheme } from '@/hooks/useChartTheme';
 import { usePlanningStore, type PlanMode, type PlanningDefaults } from '@/store/planningStore';
 import type { SolveTarget } from '@/services/calc/planning';
 import { cn } from '@/utils/cn';
+import { scenarioColors } from '@/utils/color';
 
 interface InvestmentCalculatorProps {
   defaults: PlanningDefaults;
@@ -46,7 +52,10 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
   const inv = usePlanningStore((s) => s.investment);
   const setInvestment = usePlanningStore((s) => s.setInvestment);
   const resetInvestmentToData = usePlanningStore((s) => s.resetInvestmentToData);
+  const activeScenarios = usePlanningStore((s) => s.activeScenarios);
+  const toggleScenario = usePlanningStore((s) => s.toggleScenario);
   const result = useInvestmentPlan(inv);
+  const theme = useChartTheme();
   const advanced = mode === 'advanced';
   const salaryVisible = inv.schedule.some((p) => p.mode === 'percentOfSalary');
 
@@ -66,6 +75,25 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
   const solvedValue = ok ? result.value : null;
   const clamped = ok ? result.clamped : false;
   const requiredMode = goalMode && ok && solvedValue !== null;
+
+  // Scenarios only apply to a forward projection (not while solving).
+  const scen = useInvestmentScenarios(inv, solving ? [] : activeScenarios);
+  const scenColors = scenarioColors(theme.palette, scen.scenarios.length);
+  const scenCompareLines: ProjectionLine[] = [
+    {
+      name: t('planning.scenarios.current'),
+      color: theme.palette[0],
+      points: scen.base.points,
+      area: true,
+      endLabel: compact(scen.base.endValue),
+    },
+    ...scen.scenarios.map((s, i) => ({
+      name: t(`planning.scenarios.${s.key}`),
+      color: scenColors[i],
+      points: s.points,
+      dashed: true,
+    })),
+  ];
 
   const modeOptions: SegmentOption<PlanMode>[] = [
     { value: 'simple', label: t('planning.mode.simple') },
@@ -363,6 +391,31 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
               <ChartCard title={t('pages.planning.title')}>
                 <InvestmentAreaChart projection={projection!} />
               </ChartCard>
+
+              {!solving && (
+                <>
+                  <ScenarioBar
+                    tab="investment"
+                    active={activeScenarios}
+                    onToggle={toggleScenario}
+                  />
+                  {scen.scenarios.length > 0 && (
+                    <ChartCard title={t('planning.scenarios.comparison')}>
+                      <ProjectionChart
+                        categories={scen.categories}
+                        lines={scenCompareLines}
+                        showLegend
+                      />
+                    </ChartCard>
+                  )}
+                  <ScenarioDeltas
+                    tab="investment"
+                    base={scen.base}
+                    scenarios={scen.scenarios}
+                    colors={scenColors}
+                  />
+                </>
+              )}
 
               {advanced && (
                 <Card className="overflow-hidden">

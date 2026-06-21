@@ -9,13 +9,26 @@ import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import type { FireResult } from '@/services/calc/planning';
 
+/** A what-if line overlaid on the base projection (full yearly series). */
+export interface ScenarioLine {
+  label: string;
+  color: string;
+  points: number[];
+}
+
 interface FireProjectionChartProps {
   result: FireResult;
   height?: number;
   milestones?: MilestoneMarker[];
+  scenarios?: ScenarioLine[];
 }
 
-export function FireProjectionChart({ result, height = 360, milestones = [] }: FireProjectionChartProps) {
+export function FireProjectionChart({
+  result,
+  height = 360,
+  milestones = [],
+  scenarios = [],
+}: FireProjectionChartProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
   const fmt = useFormatters();
@@ -27,12 +40,18 @@ export function FireProjectionChart({ result, height = 360, milestones = [] }: F
 
   const lines: ProjectionLine[] = [
     {
-      name: t('pages.planning.title'),
+      name: t('planning.scenarios.current'),
       color: theme.palette[0],
       points: points.map((p) => p.balanceReal),
       area: true,
       endLabel: fmt.currencyCompact(endValue),
     },
+    ...scenarios.map((s) => ({
+      name: s.label,
+      color: s.color,
+      points: s.points.filter((_, i) => i <= capYear),
+      dashed: true,
+    })),
   ];
 
   const references: ReferenceLine[] = [
@@ -54,6 +73,7 @@ export function FireProjectionChart({ result, height = 360, milestones = [] }: F
       references={references}
       milestones={milestones}
       height={height}
+      showLegend={scenarios.length > 0}
     />
   );
 }

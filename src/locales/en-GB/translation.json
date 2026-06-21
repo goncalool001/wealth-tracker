@@ -384,6 +384,20 @@
       "years": "Length",
       "contribution": "Contribution"
     },
+    "scenarios": {
+      "title": "What if…",
+      "current": "Current",
+      "plus100": "+€100/mo",
+      "plus500": "+€500/mo",
+      "higherReturn": "+1% return",
+      "lowerExpenses": "−10% expenses",
+      "comparison": "Scenario comparison",
+      "deltaTitle": "What-if impact",
+      "scenario": "Scenario",
+      "endValue": "End value",
+      "deltaEnd": "Δ end value",
+      "deltaYears": "Δ years to FI"
+    },
     "schedule": {
       "title": "Contribution schedule",
       "add": "Add phase",

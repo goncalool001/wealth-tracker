@@ -384,6 +384,20 @@
       "years": "Duração",
       "contribution": "Contribuição"
     },
+    "scenarios": {
+      "title": "E se…",
+      "current": "Atual",
+      "plus100": "+100€/mês",
+      "plus500": "+500€/mês",
+      "higherReturn": "+1% retorno",
+      "lowerExpenses": "−10% despesas",
+      "comparison": "Comparação de cenários",
+      "deltaTitle": "Impacto dos cenários",
+      "scenario": "Cenário",
+      "endValue": "Valor final",
+      "deltaEnd": "Δ valor final",
+      "deltaYears": "Δ anos até IF"
+    },
     "schedule": {
       "title": "Plano de contribuições",
       "add": "Adicionar fase",
