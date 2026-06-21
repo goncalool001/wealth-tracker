@@ -8,13 +8,17 @@ interface ChartCardProps {
   action?: ReactNode;
   children: ReactNode;
   className?: string;
-  /** Stretch to the column height and let the chart grow (height '100%') to fill. */
+  /**
+   * Stretch to the column height and let the chart grow to fill — but cap the
+   * height so a tall input rail (Advanced + schedule phases) doesn't keep
+   * stretching the hero chart.
+   */
   fill?: boolean;
 }
 
 export function ChartCard({ title, subtitle, action, children, className, fill }: ChartCardProps) {
   return (
-    <Card className={cn('p-5', fill && 'flex h-full flex-col', className)}>
+    <Card className={cn('p-5', fill && 'flex h-full max-h-[520px] flex-col', className)}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-semibold text-content">{title}</h3>
