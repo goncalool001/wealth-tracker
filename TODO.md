@@ -129,7 +129,13 @@ renders with no console errors.
 - [x] Milestone pins on the charts: FIRE via ProjectionChart markPoints, Investment via `InvestmentAreaChart` markPoints
 - [x] Pure `services/calc/insights.ts` (`deriveInvestmentInsights`/`deriveFireInsights` → growth split, crossover, +€100/mo impact, progress, Coast status) + 4 unit tests; `InsightCards` with worked numbers
 - [x] Green checks (tsc 0 · build · lint · 37 tests · dev no console errors) + browser-verified (both tabs, insights + ladder + pins) + commit
-- [ ] R6 polish
+
+### R6 — Premium polish ✅ done
+- [x] `useCountUp` (easeOutCubic, reduced-motion aware) + `CountUp`; KPI values animate (count-up) on change — wired through `StatCard`/`PlanningKpi` on both tabs
+- [x] Entrance animations (`animate-slide-up` KPI row, `animate-fade-in` headline); insight cards lift + border highlight on hover; smoother chart easing (`cubicOut`, 700ms)
+- [x] Green checks (tsc 0 · build · lint · 37 tests · dev no console errors) + browser-verified (count-up rolls €546k→€532.7k on SWR change, no console errors) + commit
+
+**Planning redesign complete** — all 6 phases (R1–R6) shipped: results-first premium decision tool with steppers, hero charts, required-contribution framing, scenarios, milestones, insights, and count-up polish.
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.

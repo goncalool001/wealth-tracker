@@ -9,6 +9,9 @@ export interface PlanningKpi {
   icon?: LucideIcon;
   accent?: string;
   valueClassName?: string;
+  /** When set with `format`, the value animates (count-up) toward this number. */
+  countTo?: number;
+  format?: (n: number) => string;
 }
 
 interface PlanningKpiRowProps {
@@ -18,7 +21,7 @@ interface PlanningKpiRowProps {
 /** Full-width KPI row at the top of the planning results. */
 export function PlanningKpiRow({ items }: PlanningKpiRowProps) {
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div className="grid animate-slide-up grid-cols-2 gap-4 md:grid-cols-4">
       {items.map((item) => (
         <StatCard
           key={item.label}
@@ -29,6 +32,8 @@ export function PlanningKpiRow({ items }: PlanningKpiRowProps) {
           icon={item.icon}
           accent={item.accent}
           valueClassName={item.valueClassName}
+          countTo={item.countTo}
+          format={item.format}
         />
       ))}
     </div>

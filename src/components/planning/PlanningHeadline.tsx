@@ -79,7 +79,7 @@ export function PlanningHeadline({ tab, fire, investment, required }: PlanningHe
 
   const Icon = icon;
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex animate-fade-in items-center gap-3">
       <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', TONE[tone])}>
         <Icon className="h-5 w-5" aria-hidden />
       </span>

@@ -91,6 +91,8 @@ export function InvestmentAreaChart({
   };
 
   const option: EChartsOption = {
+    animationDuration: 700,
+    animationEasing: 'cubicOut',
     grid: { left: 4, right: 12, top: 36, bottom: 4, containLabel: true },
     legend: { top: 0, icon: 'circle', textStyle: { color: theme.textMuted } },
     tooltip: {

@@ -127,6 +127,8 @@ export function ProjectionChart({
   }));
 
   const option: EChartsOption = {
+    animationDuration: 700,
+    animationEasing: 'cubicOut',
     grid: { left: 4, right: 56, top: showLegend ? 32 : 16, bottom: 4, containLabel: true },
     legend: showLegend ? { top: 0, icon: 'circle', textStyle: { color: theme.textMuted } } : undefined,
     tooltip: {

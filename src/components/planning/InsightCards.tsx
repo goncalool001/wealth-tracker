@@ -52,7 +52,10 @@ export function InsightCards({ insights }: InsightCardsProps) {
         const tone = TONE[insight.tone];
         const Icon = tone.icon;
         return (
-          <Card key={insight.key} className="flex items-start gap-3 p-4">
+          <Card
+            key={insight.key}
+            className="flex items-start gap-3 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary/30"
+          >
             <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl', tone.chip)}>
               <Icon className="h-[18px] w-[18px]" aria-hidden />
             </span>

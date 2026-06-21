@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { Card } from '@/components/common/Card';
 import { Skeleton } from '@/components/common/Skeleton';
+import { CountUp } from '@/components/common/CountUp';
 import { cn } from '@/utils/cn';
 
 interface StatCardProps {
@@ -14,6 +15,9 @@ interface StatCardProps {
   valueTitle?: string;
   /** Tailwind classes applied to the value (e.g. for positive/negative P/L). */
   valueClassName?: string;
+  /** When set with `format`, the value animates (count-up) toward this number. */
+  countTo?: number;
+  format?: (n: number) => string;
   loading?: boolean;
 }
 
@@ -25,6 +29,8 @@ export function StatCard({
   hint,
   valueTitle,
   valueClassName,
+  countTo,
+  format,
   loading,
 }: StatCardProps) {
   return (
@@ -52,7 +58,7 @@ export function StatCard({
             valueClassName,
           )}
         >
-          {value}
+          {countTo !== undefined && format ? <CountUp value={countTo} format={format} /> : value}
         </p>
       )}
       {hint && !loading && <p className="mt-1 truncate text-xs text-content-muted">{hint}</p>}
