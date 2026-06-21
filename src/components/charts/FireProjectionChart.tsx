@@ -3,13 +3,12 @@ import {
   ProjectionChart,
   type ProjectionLine,
   type ReferenceLine,
-  type MilestoneMarker,
 } from '@/components/charts/ProjectionChart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import type { FireResult } from '@/services/calc/planning';
 
-/** A what-if line overlaid on the base projection (full yearly series). */
+/** An optimistic/pessimistic band overlaid on the projection (full yearly series). */
 export interface ScenarioLine {
   label: string;
   color: string;
@@ -18,24 +17,28 @@ export interface ScenarioLine {
 
 interface FireProjectionChartProps {
   result: FireResult;
+  /** Used to label the x-axis by age. */
+  currentAge: number;
   height?: number | string;
-  milestones?: MilestoneMarker[];
   scenarios?: ScenarioLine[];
 }
 
 export function FireProjectionChart({
   result,
+  currentAge,
   height = 360,
-  milestones = [],
   scenarios = [],
 }: FireProjectionChartProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
   const fmt = useFormatters();
 
+  const series = result.projection.series;
+  const lastYear = series.length > 0 ? Math.round(series[series.length - 1].year) : 40;
   const fiYear = result.yearsToFi !== null ? Math.round(result.yearsToFi) : null;
-  const capYear = Math.min(50, fiYear !== null ? fiYear + 6 : 50);
-  const points = result.projection.series.filter((p) => p.year <= capYear);
+  // Show through age ~72 (like the design), but always past the FI crossover.
+  const capYear = Math.min(Math.max(72 - currentAge, (fiYear ?? 20) + 8, 30), lastYear);
+  const points = series.filter((p) => p.year <= capYear);
   const endValue = points.length > 0 ? points[points.length - 1].balanceReal : 0;
 
   const lines: ProjectionLine[] = [
@@ -59,21 +62,22 @@ export function FireProjectionChart({
       axis: 'y',
       value: result.fireNumber,
       label: `FIRE · ${fmt.currencyCompact(result.fireNumber)}`,
-      color: theme.palette[1],
+      color: theme.palette[3], // amber
     },
     ...(fiYear !== null
-      ? [{ axis: 'x' as const, value: fiYear, label: t('planning.fire.fi') }]
+      ? [{ axis: 'x' as const, value: currentAge + fiYear, label: t('planning.fire.fi'), color: theme.palette[3] }]
       : []),
   ];
 
   return (
     <ProjectionChart
-      categories={points.map((p) => Math.round(p.year))}
+      categories={points.map((p) => currentAge + Math.round(p.year))}
       lines={lines}
       references={references}
-      milestones={milestones}
       height={height}
       showLegend={scenarios.length > 0}
+      xFormatter={(v) => `${v}`}
+      tooltipTitle={(v) => `${t('planning.chart.age')} ${v}`}
     />
   );
 }

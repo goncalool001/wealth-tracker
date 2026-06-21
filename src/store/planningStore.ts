@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ContributionPhase, SolveTarget } from '@/services/calc/planning';
-import type { ScenarioKey } from '@/services/calc/scenarios';
 
 export type PlanTab = 'fire' | 'investment';
 export type PlanMode = 'simple' | 'advanced';
+/** Which return-scenario bands are overlaid on the projection chart. */
+export type ScenarioBand = 'optimistic' | 'pessimistic';
 
 export interface PlanningDefaults {
   currentInvested: number;
@@ -79,12 +80,13 @@ interface PlanningState {
   prefilledFromData: boolean;
   fire: FireInputsUi;
   investment: InvestmentInputsUi;
-  activeScenarios: ScenarioKey[];
+  /** Optimistic (+2pp return) / pessimistic (−2pp) bands shown on the chart. */
+  bands: Record<ScenarioBand, boolean>;
   setActiveTab: (tab: PlanTab) => void;
   setMode: (mode: PlanMode) => void;
   setFire: (patch: Partial<FireInputsUi>) => void;
   setInvestment: (patch: Partial<InvestmentInputsUi>) => void;
-  toggleScenario: (key: ScenarioKey) => void;
+  toggleBand: (band: ScenarioBand) => void;
   resetFireToData: (defaults: PlanningDefaults) => void;
   resetInvestmentToData: (defaults: PlanningDefaults) => void;
   /** One-time prefill when app data first becomes available. */
@@ -99,7 +101,7 @@ export const usePlanningStore = create<PlanningState>()(
       prefilledFromData: false,
       fire: INITIAL_FIRE,
       investment: INITIAL_INVESTMENT,
-      activeScenarios: [],
+      bands: { optimistic: true, pessimistic: true },
       setActiveTab: (activeTab) => set({ activeTab }),
       setMode: (mode) =>
         set((s) =>
@@ -117,12 +119,8 @@ export const usePlanningStore = create<PlanningState>()(
         ),
       setFire: (patch) => set((s) => ({ fire: { ...s.fire, ...patch } })),
       setInvestment: (patch) => set((s) => ({ investment: { ...s.investment, ...patch } })),
-      toggleScenario: (key) =>
-        set((s) => ({
-          activeScenarios: s.activeScenarios.includes(key)
-            ? s.activeScenarios.filter((k) => k !== key)
-            : [...s.activeScenarios, key],
-        })),
+      toggleBand: (band) =>
+        set((s) => ({ bands: { ...s.bands, [band]: !s.bands[band] } })),
       resetFireToData: (d) =>
         set((s) => ({
           fire: {
@@ -159,7 +157,7 @@ export const usePlanningStore = create<PlanningState>()(
         prefilledFromData: state.prefilledFromData,
         fire: state.fire,
         investment: state.investment,
-        activeScenarios: state.activeScenarios,
+        bands: state.bands,
       }),
     },
   ),

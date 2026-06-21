@@ -54,6 +54,13 @@ export function formatDate(isoDate: string, locale = 'en-GB'): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
 }
 
+/** Format an ISO date as month + full year, e.g. "Jul 2042". */
+export function formatMonthYear(isoDate: string, locale = 'en-GB'): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(date);
+}
+
 /** Format a YYYY-MM month as e.g. "Jan 26". */
 export function formatMonth(yearMonth: string, locale = 'en-GB'): string {
   const date = new Date(`${yearMonth}-01T00:00:00`);

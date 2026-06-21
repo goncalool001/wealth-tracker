@@ -30,6 +30,8 @@ export interface ProjectionInput {
   annualSalaryGrowth?: number;
   /** If set, the engine records the first month the nominal balance reaches this. */
   crossoverTarget?: number;
+  /** Emit a snapshot every month (for the breakdown table) instead of yearly. */
+  emitMonthly?: boolean;
 }
 
 export interface ProjectionPoint {

@@ -5,6 +5,7 @@ import {
   formatCurrencyCompact,
   formatDate,
   formatMonth,
+  formatMonthYear,
   formatNumber,
   formatPercent,
 } from '@/utils/format';
@@ -24,6 +25,7 @@ export function useFormatters() {
       number: (value: number, digits?: number) => formatNumber(value, locale, digits),
       percent: (value: number, digits?: number) => formatPercent(value, locale, digits),
       date: (isoDate: string) => formatDate(isoDate, locale),
+      monthYear: (isoDate: string) => formatMonthYear(isoDate, locale),
       month: (yearMonth: string) => formatMonth(yearMonth, locale),
     }),
     [locale],

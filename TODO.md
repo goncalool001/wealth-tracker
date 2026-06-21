@@ -147,6 +147,15 @@ Implemented `design_handoff_planning_redesign/` (Option 1 — input rail + hero 
 - [x] `StatCard` progress bar (FIRE Progress KPI); per-tab page subtitle; `chart.*`/`rail.*`/`subtitle.*`/`series.balance` i18n (en-GB + pt-PT)
 - [x] Green checks (tsc 0 · build · lint · 37 tests · dev no console errors) + browser-verified all four states (FIRE/Investment × Simple/Advanced), light + dark, mobile rail-collapse; Dashboard/Portfolio charts unaffected by the `Chart` change
 
+### Mock-fidelity pass (design-handoff feedback) ✅ done
+- [x] Removed milestone bubbles from charts + the MilestoneLadder (deleted `milestones.ts` + ladder; charts no longer pass markPoints)
+- [x] Replaced the +€/mo scenarios with **Current / Optimistic / Pessimistic** return bands (`ScenarioPills` in the chart header; ±2pp dashed green/red overlays; store `bands` flags). Removed `ScenarioBar`/`ScenarioDeltas`/`useScenarios`
+- [x] FIRE Simple inputs now exactly 6 fields in 2 cols × 3 rows (Current invested · Annual expenses / Withdrawal rate · Real return / Current age · Monthly savings); removed the "Prefilled…" hint and "(today's money)"; shortened labels
+- [x] Bottom **Breakdown** table on both tabs with a Year/Month toggle — Period · Contributions · Balance · Real (+ % of FIRE on the FIRE tab); engine gains an additive `emitMonthly`
+- [x] Mock wording: headline "On track to reach financial independence in N years — at age A, in {{Mon YYYY}}", KPI sub-captions, FIRE chart age axis (to 72), "Now" on the investment axis
+- [x] Fixed a cold-load bug where the `Chart` ResizeObserver wrapper rendered every ECharts chart empty (only looked fine after HMR): fixed-height charts use the direct renderer; fill charts mount with a measured pixel height
+- [x] Green checks (tsc 0 · build · lint · 34 tests · dev no console errors) + browser-verified all four states, age-axis fan (opt/pess), breakdown month/year, no pins, desktop fill + mobile collapse
+
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.
 - Lazy-load the Firebase SDK so demo mode never downloads it (vendor-firebase is ~459 kB). Revisit in Phase 7 polish.

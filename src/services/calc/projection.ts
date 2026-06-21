@@ -24,6 +24,7 @@ export function runProjection(input: ProjectionInput): ProjectionResult {
     monthlySalary = 0,
     annualSalaryGrowth = 0,
     crossoverTarget,
+    emitMonthly = false,
   } = input;
 
   const months = Math.max(0, Math.round(years * 12));
@@ -88,7 +89,7 @@ export function runProjection(input: ProjectionInput): ProjectionResult {
       crossoverMonth = m;
     }
 
-    if (m % 12 === 0 || m === months) pushPoint(m);
+    if (emitMonthly || m % 12 === 0 || m === months) pushPoint(m);
   }
 
   const endBalanceNominal = balance;

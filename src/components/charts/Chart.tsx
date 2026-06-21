@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
 import * as echarts from 'echarts/core';
 import { BarChart, GaugeChart, LineChart, PieChart } from 'echarts/charts';
@@ -44,30 +44,46 @@ interface ChartProps {
  * with useChartTheme, so toggling light/dark rebuilds the option and re-renders.
  */
 export function Chart({ option, height = 280, className }: ChartProps) {
-  const chartRef = useRef<ReactEChartsCore>(null);
+  const fill = typeof height === 'string';
   const boxRef = useRef<HTMLDivElement>(null);
+  const [pxHeight, setPxHeight] = useState(0);
 
-  // Keep ECharts sized to its container (it only listens to window resize on its
-  // own) so the hero chart can grow to fill a flex column via height '100%'.
+  // Fill mode ('100%'): measure the flex container and give ECharts a concrete
+  // pixel height (it can't reliably size off a percentage), re-measuring on resize.
   useEffect(() => {
     const box = boxRef.current;
-    if (!box) return;
-    const ro = new ResizeObserver(() => chartRef.current?.getEchartsInstance()?.resize());
+    if (!fill || !box) return;
+    const update = () => setPxHeight(box.clientHeight);
+    update();
+    const ro = new ResizeObserver(update);
     ro.observe(box);
     return () => ro.disconnect();
-  }, []);
+  }, [fill]);
+
+  if (fill) {
+    return (
+      <div ref={boxRef} style={{ height, width: '100%' }} className={className}>
+        {pxHeight > 0 && (
+          <ReactEChartsCore
+            echarts={echarts}
+            option={option}
+            notMerge
+            style={{ height: pxHeight, width: '100%' }}
+            opts={{ renderer: 'svg' }}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div ref={boxRef} style={{ height, width: '100%' }} className={className}>
-      <ReactEChartsCore
-        ref={chartRef}
-        echarts={echarts}
-        option={option}
-        notMerge
-        lazyUpdate
-        style={{ height: '100%', width: '100%' }}
-        opts={{ renderer: 'svg' }}
-      />
-    </div>
+    <ReactEChartsCore
+      echarts={echarts}
+      option={option}
+      notMerge
+      style={{ height, width: '100%' }}
+      opts={{ renderer: 'svg' }}
+      className={className}
+    />
   );
 }

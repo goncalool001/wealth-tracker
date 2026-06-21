@@ -51,7 +51,7 @@ export function PlanningHeadline({ tab, fire, investment, required }: PlanningHe
       text = t('planning.headline.fiIn', {
         years: fmt.number(fire.yearsToFi, 1),
         age: Math.round(fire.fiAge),
-        date: fmt.date(fire.fiDate),
+        date: fmt.monthYear(fire.fiDate),
       });
     } else {
       icon = Info;

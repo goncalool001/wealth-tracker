@@ -39,6 +39,10 @@ interface ProjectionChartProps {
   milestones?: MilestoneMarker[];
   height?: number | string;
   showLegend?: boolean;
+  /** Format an x-axis tick (default `${v}y`). */
+  xFormatter?: (v: number | string) => string;
+  /** Tooltip header for an x value (default `Year {v}`). */
+  tooltipTitle?: (v: number | string) => string;
 }
 
 /**
@@ -53,6 +57,8 @@ export function ProjectionChart({
   milestones = [],
   height = 360,
   showLegend = false,
+  xFormatter,
+  tooltipTitle,
 }: ProjectionChartProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
@@ -138,7 +144,8 @@ export function ProjectionChart({
       textStyle: { color: theme.text },
       formatter: (p) => {
         const arr = Array.isArray(p) ? p : [p];
-        const year = arr[0]?.name ?? '';
+        const x = arr[0]?.name ?? '';
+        const header = tooltipTitle ? tooltipTitle(x) : `${t('planning.chart.year')} ${x}`;
         const rows = arr
           .map((d) => {
             const v = typeof d.value === 'number' ? d.value : 0;
@@ -146,14 +153,17 @@ export function ProjectionChart({
             return `${name}<b>${fmt.currency(v)}</b>`;
           })
           .join('<br/>');
-        return `${t('planning.chart.year')} ${year}<br/>${rows}`;
+        return `${header}<br/>${rows}`;
       },
     },
     xAxis: {
       type: 'category',
       data: categories,
       boundaryGap: false,
-      axisLabel: { color: theme.textMuted, formatter: (v: string) => `${v}y` },
+      axisLabel: {
+        color: theme.textMuted,
+        formatter: (v: string) => (xFormatter ? xFormatter(v) : `${v}y`),
+      },
       axisLine: { lineStyle: { color: theme.axisLine } },
       axisTick: { show: false },
     },
