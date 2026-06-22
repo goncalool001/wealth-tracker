@@ -104,7 +104,7 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
         },
         {
           name: t('planning.series.contributions'),
-          color: theme.palette[4],
+          color: theme.palette[3], // amber — distinct from the green optimistic band
           points: projection.series.map((p) => p.startingPrincipal + p.contributionsCumulative),
           dashed: true,
         },
@@ -416,6 +416,7 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
               title={t('planning.chart.investTitle')}
               subtitle={t('planning.chart.investSub')}
               action={!solving ? <ScenarioPills bands={bands} onToggle={toggleBand} /> : undefined}
+              footnote={!solving ? t('planning.scenarios.bandsNote') : undefined}
             >
               <ProjectionChart
                 categories={heroCategories}

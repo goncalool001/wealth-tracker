@@ -81,11 +81,11 @@ export function RailSummaryInvestment({ endValue, moneyIn, growth }: RailSummary
         <span className="text-[15px] font-bold text-content">{fmt.currencyCompact(endValue)}</span>
       </div>
       <div className="flex h-3 overflow-hidden rounded-full bg-surface-2">
-        <div className="bg-teal-500" style={{ width: `${contribPct}%` }} />
+        <div className="bg-amber-500" style={{ width: `${contribPct}%` }} />
         <div className="bg-primary" style={{ width: `${growthPct}%` }} />
       </div>
       <div className="flex flex-col gap-2.5">
-        <LegendRow color="bg-teal-500" label={t('planning.series.contributions')} value={fmt.currencyCompact(moneyIn)} />
+        <LegendRow color="bg-amber-500" label={t('planning.series.contributions')} value={fmt.currencyCompact(moneyIn)} />
         <LegendRow color="bg-primary" label={t('planning.series.growth')} value={fmt.currencyCompact(growth)} />
       </div>
     </Card>

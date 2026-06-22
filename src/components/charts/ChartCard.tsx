@@ -8,6 +8,8 @@ interface ChartCardProps {
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Small muted caption rendered under the chart. */
+  footnote?: ReactNode;
   /**
    * Stretch to the column height and let the chart grow to fill — but cap the
    * height so a tall input rail (Advanced + schedule phases) doesn't keep
@@ -16,7 +18,15 @@ interface ChartCardProps {
   fill?: boolean;
 }
 
-export function ChartCard({ title, subtitle, action, children, className, fill }: ChartCardProps) {
+export function ChartCard({
+  title,
+  subtitle,
+  action,
+  children,
+  className,
+  footnote,
+  fill,
+}: ChartCardProps) {
   return (
     <Card className={cn('p-5', fill && 'flex h-full max-h-[520px] flex-col', className)}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
@@ -35,6 +45,7 @@ export function ChartCard({ title, subtitle, action, children, className, fill }
       ) : (
         children
       )}
+      {footnote && <p className="mt-2 shrink-0 text-xs text-content-subtle">{footnote}</p>}
     </Card>
   );
 }

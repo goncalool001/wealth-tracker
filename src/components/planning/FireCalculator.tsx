@@ -278,6 +278,7 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
             title={t('planning.chart.fireTitle')}
             subtitle={t('planning.chart.fireSub')}
             action={<ScenarioPills bands={bands} onToggle={toggleBand} />}
+            footnote={t('planning.scenarios.bandsNote')}
           >
             <FireProjectionChart
               result={result}

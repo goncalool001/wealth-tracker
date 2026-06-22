@@ -31,6 +31,7 @@ export function ScenarioPills({ bands, onToggle }: ScenarioPillsProps) {
         type="button"
         onClick={() => onToggle('optimistic')}
         aria-pressed={bands.optimistic}
+        title={t('planning.scenarios.optimisticHint')}
         className={cn(
           'rounded-full border px-2.5 py-1 text-xs font-medium transition',
           toggleClass(bands.optimistic, 'positive'),
@@ -42,6 +43,7 @@ export function ScenarioPills({ bands, onToggle }: ScenarioPillsProps) {
         type="button"
         onClick={() => onToggle('pessimistic')}
         aria-pressed={bands.pessimistic}
+        title={t('planning.scenarios.pessimisticHint')}
         className={cn(
           'rounded-full border px-2.5 py-1 text-xs font-medium transition',
           toggleClass(bands.pessimistic, 'negative'),
