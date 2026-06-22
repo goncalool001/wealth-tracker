@@ -17,13 +17,15 @@ interface BreakdownTableProps {
 
 /**
  * Full-width month/year breakdown at the bottom of the page: period,
- * contributions, balance, real value (and % of the FIRE number for FIRE).
+ * contributions and balance. Investment adds a real-terms column; FIRE (whose
+ * projection is already in real terms) adds "% of FIRE" instead.
  */
 export function BreakdownTable({ input, horizonYears, fireNumber }: BreakdownTableProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const [granularity, setGranularity] = useState<Granularity>('year');
   const eur = (v: number) => fmt.currency(v, 'EUR', { maximumFractionDigits: 0 });
+  const isFire = fireNumber !== undefined;
 
   const rows = useMemo(() => {
     const { series } = runProjection({
@@ -59,8 +61,10 @@ export function BreakdownTable({ input, horizonYears, fireNumber }: BreakdownTab
                 {t('planning.table.contributions')}
               </th>
               <th className="px-5 py-2.5 text-right font-semibold">{t('planning.table.balance')}</th>
-              <th className="px-5 py-2.5 text-right font-semibold">{t('planning.table.real')}</th>
-              {fireNumber !== undefined && (
+              {!isFire && (
+                <th className="px-5 py-2.5 text-right font-semibold">{t('planning.table.real')}</th>
+              )}
+              {isFire && (
                 <th className="px-5 py-2.5 text-right font-semibold">
                   {t('planning.breakdown.firePct')}
                 </th>
@@ -81,10 +85,12 @@ export function BreakdownTable({ input, horizonYears, fireNumber }: BreakdownTab
                 <td className="px-5 py-2 text-right font-semibold tabular-nums text-content">
                   {eur(p.balanceNominal)}
                 </td>
-                <td className="px-5 py-2 text-right tabular-nums text-content-muted">
-                  {eur(p.balanceReal)}
-                </td>
-                {fireNumber !== undefined && (
+                {!isFire && (
+                  <td className="px-5 py-2 text-right tabular-nums text-content-muted">
+                    {eur(p.balanceReal)}
+                  </td>
+                )}
+                {isFire && (
                   <td className="px-5 py-2 text-right tabular-nums text-content-muted">
                     {fmt.percent(fireNumber > 0 ? (p.balanceReal / fireNumber) * 100 : 0)}
                   </td>
