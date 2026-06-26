@@ -1,8 +1,7 @@
+import { round2 } from '@/utils/round';
 import type { CreateInput } from '@/types/common';
 import type { DailySnapshot } from '@/types/snapshot';
 import type { Goal } from '@/types/goal';
-
-const round2 = (value: number): number => Math.round(value * 100) / 100;
 
 interface SnapshotParams {
   date: string;

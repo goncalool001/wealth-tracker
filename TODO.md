@@ -156,6 +156,41 @@ Implemented `design_handoff_planning_redesign/` (Option 1 — input rail + hero 
 - [x] Fixed a cold-load bug where the `Chart` ResizeObserver wrapper rendered every ECharts chart empty (only looked fine after HMR): fixed-height charts use the direct renderer; fill charts mount with a measured pixel height
 - [x] Green checks (tsc 0 · build · lint · 34 tests · dev no console errors) + browser-verified all four states, age-axis fan (opt/pess), breakdown month/year, no pins, desktop fill + mobile collapse
 
+## Interconnected system — shared derivation layer (in progress)
+
+Goal: one single source of truth via a pure `src/services/derive/` layer, exposed through
+`useDerivedFinance`. No page recomputes net worth, account balances, goal progress, or savings on
+its own. Locked decisions: (1) broker/crypto balances derived read-only from Portfolio; (2) goal
+current amount derived from linked accounts; (3) Monthly savings = `netDeployed (Buys−Sells) + ΔCash`.
+`holdingAccountMap` stored at `users/{uid}/settings/holdingAccountMap` (subcollection).
+
+### Phase 1 — Derivation layer + `useDerivedFinance` ✅ done
+- [x] `src/utils/round.ts` (shared `round2`; `snapshot.ts` now imports it — no behaviour change)
+- [x] `src/services/derive/{types,deriveFinance,index}.ts` — pure orchestrator composing existing
+      `derivePortfolio`/`deriveAccountTotals`/`deriveNetWorth`/`deriveMonthlyRates`/
+      `averageMonthlyContribution`/`sortByMonth`/`deriveGoal` into one `DerivedFinance` bundle
+- [x] `src/hooks/useDerivedFinance.ts` — wires the raw collection hooks + live prices into the
+      orchestrator (created but not yet consumed; pages unchanged this phase)
+- [x] `deriveFinance.test.ts` — golden test (composition matches per-function outputs) + concrete
+      fixture figures + empty-state; 3 new tests
+- [x] Green checks (tsc 0 · build · lint · 37 tests) + commit
+
+### Phase 2 — Portfolio ↔ Accounts (holdingAccountMap, read-only invested balances) ⏳ next
+- [ ] `holdingAccountMap` type + settings service (`users/{uid}/settings/holdingAccountMap`) + hook + rules
+- [ ] `deriveAccountBalances` (symbol→account; default stock/etf→primary Broker, crypto→primary Crypto)
+- [ ] Total Invested = portfolio market value; reconciliation assert (to the cent); read-only balances + badge
+- [ ] Migration: seed map, preserve old manual balance in `legacyBalance`
+
+### Phase 3 — Accounts ↔ Goals (linkedAccountIds, derived current) ⏳
+- [ ] Goal `linkedAccountIds[]` + `manualCurrentAmount`; `deriveGoalCurrent`; forecast; migration
+
+### Phase 4 — Monthly Finance redesign ⏳
+- [ ] Inputs = income (+breakdown) + endCash; engine (startCash chaining, netDeployed, savings, rates)
+- [ ] Worked-example tests; migration (salary→income, back-solve endCash / needs-end-balance)
+
+### Phase 5 — Cohesion ⏳
+- [ ] Rewire snapshots/Dashboard/Planning to the layer; badges + cross-links; e2e propagation test
+
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.
 - Lazy-load the Firebase SDK so demo mode never downloads it (vendor-firebase is ~459 kB). Revisit in Phase 7 polish.
