@@ -22,12 +22,22 @@ const accounts: CreateInput<Account>[] = [
 ];
 
 const transactions: CreateInput<Transaction>[] = [
+  // Older holdings (2024) — portfolio history.
   { symbol: 'AAPL', name: 'Apple Inc.', assetType: 'stock', side: 'buy', quantity: 10, price: 150, currency: 'USD', date: '2024-03-15' },
   { symbol: 'MSFT', name: 'Microsoft Corp.', assetType: 'stock', side: 'buy', quantity: 5, price: 320, currency: 'USD', date: '2024-07-01' },
   { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 25, price: 105, currency: 'EUR', date: '2024-05-20' },
-  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 10, price: 110, currency: 'EUR', date: '2026-04-15' },
   { symbol: 'BTC', name: 'Bitcoin', assetType: 'crypto', side: 'buy', quantity: 0.05, price: 38000, currency: 'EUR', date: '2024-01-10' },
   { symbol: 'ETH', name: 'Ethereum', assetType: 'crypto', side: 'buy', quantity: 0.5, price: 2200, currency: 'EUR', date: '2024-02-14' },
+  // Recent activity across the recorded months — drives "invested this month" /
+  // net deployed. May 2026 includes a sell, so net deployed < gross that month.
+  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 4, price: 112, currency: 'EUR', date: '2025-12-10' },
+  { symbol: 'AAPL', name: 'Apple Inc.', assetType: 'stock', side: 'buy', quantity: 2, price: 175, currency: 'USD', date: '2026-01-12' },
+  { symbol: 'BTC', name: 'Bitcoin', assetType: 'crypto', side: 'buy', quantity: 0.01, price: 42000, currency: 'EUR', date: '2026-02-08' },
+  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 5, price: 113, currency: 'EUR', date: '2026-03-20' },
+  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 10, price: 110, currency: 'EUR', date: '2026-04-15' },
+  { symbol: 'ETH', name: 'Ethereum', assetType: 'crypto', side: 'buy', quantity: 0.2, price: 2300, currency: 'EUR', date: '2026-05-05' },
+  { symbol: 'AAPL', name: 'Apple Inc.', assetType: 'stock', side: 'sell', quantity: 1, price: 180, currency: 'USD', date: '2026-05-22' },
+  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 6, price: 114, currency: 'EUR', date: '2026-06-10' },
 ];
 
 const goals: CreateInput<Goal>[] = [
@@ -37,15 +47,16 @@ const goals: CreateInput<Goal>[] = [
 ];
 
 // Income + recorded end-of-month cash; everything else is derived. The earliest
-// month carries an explicit startCash seed so the chain is deterministic. A VWCE
-// buy lands in 2026-04, so that month shows net deployed alongside a cash dip.
+// month carries an explicit startCash seed so the chain is deterministic. Recent
+// buys/sells land in these months, so savings = ΔCash + net deployed each month.
 const monthly: CreateInput<MonthlyEntry>[] = [
-  { month: '2025-12', income: 3200, endCash: 15650, startCash: 14800, currency: 'EUR' }, // +850
-  { month: '2026-01', income: 3200, endCash: 16250, currency: 'EUR' }, // +600
-  { month: '2026-02', income: 3200, endCash: 17170, currency: 'EUR' }, // +920
-  { month: '2026-03', income: 3350, endCash: 18120, currency: 'EUR' }, // +950
-  { month: '2026-04', income: 3350, endCash: 17820, currency: 'EUR' }, // ΔCash −300 + buys 1100 → savings 800
-  { month: '2026-05', income: 3350, endCash: 18850, currency: 'EUR' }, // +1030
+  { month: '2025-12', income: 3200, endCash: 15650, startCash: 14800, currency: 'EUR' }, // ΔCash +850 + VWCE 448
+  { month: '2026-01', income: 3200, endCash: 16250, currency: 'EUR' }, // ΔCash +600 + AAPL ~322
+  { month: '2026-02', income: 3200, endCash: 17170, currency: 'EUR' }, // ΔCash +920 + BTC 420
+  { month: '2026-03', income: 3350, endCash: 18120, currency: 'EUR' }, // ΔCash +950 + VWCE 565
+  { month: '2026-04', income: 3350, endCash: 17820, currency: 'EUR' }, // ΔCash −300 + VWCE 1100 → savings 800
+  { month: '2026-05', income: 3350, endCash: 18850, currency: 'EUR' }, // ΔCash +1030 + ETH 460 − AAPL sell ~166
+  { month: '2026-06', income: 3350, endCash: 19400, currency: 'EUR' }, // ΔCash +550 + VWCE 684
 ];
 
 /** ~90 trailing daily snapshots (ending yesterday) trending up, for history charts. */
