@@ -1,12 +1,14 @@
 import { derivePortfolio } from '@/services/calc/portfolio';
-import { deriveAccountTotals } from '@/services/calc/accountTotals';
-import { deriveNetWorth } from '@/services/calc/netWorth';
 import {
   averageMonthlyContribution,
   deriveMonthlyRates,
   sortByMonth,
 } from '@/services/calc/monthly';
 import { deriveGoal } from '@/services/calc/goals';
+import {
+  deriveAccountBalances,
+  investedReconciles,
+} from '@/services/derive/deriveAccountBalances';
 import type {
   DeriveFinanceInput,
   DerivedFinance,
@@ -22,11 +24,34 @@ import type {
  * savings on its own.
  */
 export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
-  const { accounts, transactions, prices, goals, monthly } = input;
+  const { accounts, transactions, prices, goals, monthly, holdingAccountMap = {} } = input;
 
   const portfolio = derivePortfolio(transactions, prices);
-  const accountTotals = deriveAccountTotals(accounts);
-  const netWorth = deriveNetWorth(accountTotals, portfolio.summary);
+
+  // Investment-account balances are derived read-only from the portfolio; cash
+  // accounts keep their manual balance. Total Invested therefore equals the
+  // total portfolio value by construction (see the reconciliation guard below).
+  const accountBalances = deriveAccountBalances(portfolio.positions, accounts, holdingAccountMap);
+  const accountTotals = {
+    totalCashEur: accountBalances.totalCashEur,
+    totalInvestedEur: accountBalances.totalInvestedEur,
+    totalEur: accountBalances.totalCashEur + accountBalances.totalInvestedEur,
+  };
+  const netWorth = {
+    cashEur: accountBalances.totalCashEur,
+    investmentsEur: accountBalances.totalInvestedEur,
+    netWorthEur: accountBalances.totalCashEur + accountBalances.totalInvestedEur,
+  };
+
+  if (
+    import.meta.env.DEV &&
+    !investedReconciles(accountBalances, portfolio.summary.totalValueEur)
+  ) {
+    console.error('[deriveFinance] Total Invested does not reconcile with portfolio value', {
+      totalInvestedEur: accountBalances.totalInvestedEur,
+      portfolioValueEur: portfolio.summary.totalValueEur,
+    });
+  }
 
   const entries = sortByMonth(monthly);
   const avgMonthlyContribution = averageMonthlyContribution(monthly);
@@ -43,6 +68,7 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
 
   return {
     portfolio,
+    accountBalances,
     accountTotals,
     netWorth,
     monthly: { entries, rows, latest, avgMonthlyContribution },

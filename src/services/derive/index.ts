@@ -1,4 +1,14 @@
 export { deriveFinance } from '@/services/derive/deriveFinance';
+export {
+  deriveAccountBalances,
+  resolveHoldingAccountId,
+  primaryAccountOfType,
+  investedReconciles,
+} from '@/services/derive/deriveAccountBalances';
+export type {
+  AccountHolding,
+  DerivedAccountBalances,
+} from '@/services/derive/deriveAccountBalances';
 export type {
   DeriveFinanceInput,
   DerivedFinance,

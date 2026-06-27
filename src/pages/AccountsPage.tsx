@@ -17,8 +17,7 @@ import {
   useUpdateAccount,
   useDeleteAccount,
 } from '@/hooks/useAccounts';
-import { deriveAccountTotals } from '@/services/calc/accountTotals';
-import { toEur } from '@/utils/fx';
+import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { toast } from '@/store/toastStore';
 import type { Account } from '@/types/account';
 import type { CreateInput } from '@/types/common';
@@ -26,6 +25,7 @@ import type { CreateInput } from '@/types/common';
 export function AccountsPage() {
   const { t } = useTranslation();
   const { data, isLoading, isError, refetch } = useAccounts();
+  const { finance } = useDerivedFinance();
   const createAccount = useCreateAccount();
   const updateAccount = useUpdateAccount();
   const deleteAccount = useDeleteAccount();
@@ -34,14 +34,15 @@ export function AccountsPage() {
   const [editing, setEditing] = useState<Account | null>(null);
   const [deleting, setDeleting] = useState<Account | null>(null);
 
+  const balances = finance.accountBalances;
   const accounts = useMemo(
     () =>
       [...(data ?? [])].sort(
-        (a, b) => toEur(b.balance, b.currency) - toEur(a.balance, a.currency),
+        (a, b) => (balances.byAccountId[b.id] ?? 0) - (balances.byAccountId[a.id] ?? 0),
       ),
-    [data],
+    [data, balances],
   );
-  const totals = useMemo(() => deriveAccountTotals(accounts), [accounts]);
+  const totals = finance.accountTotals;
   const submitting = createAccount.isPending || updateAccount.isPending;
 
   const openCreate = () => {
@@ -131,6 +132,8 @@ export function AccountsPage() {
             <AccountCard
               key={account.id}
               account={account}
+              balanceEur={balances.byAccountId[account.id] ?? 0}
+              holdings={balances.holdingsByAccountId[account.id]}
               onEdit={openEdit}
               onDelete={setDeleting}
             />

@@ -3,6 +3,7 @@ import { useAccounts } from '@/hooks/useAccounts';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useGoals } from '@/hooks/useGoals';
 import { useMonthly } from '@/hooks/useMonthly';
+import { useHoldingAccountMap } from '@/hooks/useHoldingAccountMap';
 import { usePrices, type SymbolRef } from '@/hooks/usePrices';
 import { deriveFinance, type DerivedFinance } from '@/services/derive';
 
@@ -24,6 +25,7 @@ export function useDerivedFinance(): UseDerivedFinance {
   const transactions = useTransactions();
   const goals = useGoals();
   const monthly = useMonthly();
+  const holdingMap = useHoldingAccountMap();
 
   const txns = useMemo(() => transactions.data ?? [], [transactions.data]);
   const refs = useMemo<SymbolRef[]>(
@@ -40,14 +42,19 @@ export function useDerivedFinance(): UseDerivedFinance {
         prices,
         goals: goals.data ?? [],
         monthly: monthly.data ?? [],
+        holdingAccountMap: holdingMap.map,
       }),
-    [accounts.data, txns, prices, goals.data, monthly.data],
+    [accounts.data, txns, prices, goals.data, monthly.data, holdingMap.map],
   );
 
   return {
     finance,
     isLoading:
-      accounts.isLoading || transactions.isLoading || goals.isLoading || monthly.isLoading,
+      accounts.isLoading ||
+      transactions.isLoading ||
+      goals.isLoading ||
+      monthly.isLoading ||
+      holdingMap.isLoading,
     pricesLoading,
     isError: accounts.isError || transactions.isError || goals.isError || monthly.isError,
   };

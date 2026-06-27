@@ -112,6 +112,8 @@
     "totalCash": "Total em Dinheiro",
     "totalInvested": "Total Investido",
     "total": "Total das Contas",
+    "fromPortfolio": "Da carteira",
+    "derivedBalanceHint": "Os saldos de corretora e cripto são calculados a partir da tua carteira — atribui as posições a esta conta na página Carteira.",
     "count_one": "{{count}} conta",
     "count_other": "{{count}} contas",
     "deleteTitle": "Eliminar conta",
@@ -160,7 +162,12 @@
       "price": "Preço",
       "value": "Valor",
       "pl": "G/P",
-      "allocation": "Alocação"
+      "allocation": "Alocação",
+      "account": "Conta"
+    },
+    "account": {
+      "auto": "Automático (padrão)",
+      "autoNamed": "Automático · {{name}}"
     },
     "fields": {
       "symbol": "Símbolo",

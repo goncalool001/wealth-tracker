@@ -16,6 +16,8 @@ import { PositionsTable } from '@/components/portfolio/PositionsTable';
 import { TransactionsList } from '@/components/portfolio/TransactionsList';
 import { TransactionForm } from '@/components/forms/TransactionForm';
 import { usePortfolio } from '@/hooks/usePortfolio';
+import { useAccounts } from '@/hooks/useAccounts';
+import { useHoldingAccountMap } from '@/hooks/useHoldingAccountMap';
 import {
   useCreateTransaction,
   useUpdateTransaction,
@@ -28,6 +30,8 @@ import type { CreateInput } from '@/types/common';
 export function PortfolioPage() {
   const { t } = useTranslation();
   const { portfolio, transactions, isLoading, isError, refetch } = usePortfolio();
+  const { data: accounts } = useAccounts();
+  const holdingMap = useHoldingAccountMap();
   const createTx = useCreateTransaction();
   const updateTx = useUpdateTransaction();
   const deleteTx = useDeleteTransaction();
@@ -130,7 +134,14 @@ export function PortfolioPage() {
           </div>
         )}
 
-        {hasPositions && <PositionsTable positions={positions} />}
+        {hasPositions && (
+          <PositionsTable
+            positions={positions}
+            accounts={accounts ?? []}
+            holdingAccountMap={holdingMap.map}
+            onAssign={holdingMap.setMapping}
+          />
+        )}
 
         <TransactionsList transactions={transactions} onEdit={openEdit} onDelete={setDeleting} />
       </div>

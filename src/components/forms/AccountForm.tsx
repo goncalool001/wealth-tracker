@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react';
+import { LineChart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/common/Button';
 import { TextField, SelectField, TextAreaField, type SelectOption } from '@/components/forms/fields';
 import {
   ACCOUNT_TYPES,
+  INVESTED_ACCOUNT_TYPES,
   SUPPORTED_CURRENCIES,
   type AccountType,
   type CurrencyCode,
@@ -32,6 +34,8 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [errors, setErrors] = useState<FormErrors>({});
 
+  const isInvestment = INVESTED_ACCOUNT_TYPES.includes(type);
+
   const typeOptions: SelectOption[] = ACCOUNT_TYPES.map((value) => ({
     value,
     label: t(`accountTypes.${value}`),
@@ -46,7 +50,7 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
     const nextErrors: FormErrors = {};
     if (!name.trim()) nextErrors.name = t('validation.required');
     const parsedBalance = Number(balance);
-    if (balance.trim() === '' || Number.isNaN(parsedBalance)) {
+    if (!isInvestment && (balance.trim() === '' || Number.isNaN(parsedBalance))) {
       nextErrors.balance = t('validation.number');
     }
     setErrors(nextErrors);
@@ -56,7 +60,8 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
     onSubmit({
       name: name.trim(),
       type,
-      balance: parsedBalance,
+      // Investment balances are derived from the portfolio — never user-entered.
+      balance: isInvestment ? (initial?.balance ?? 0) : parsedBalance,
       currency,
       ...(trimmedNotes ? { notes: trimmedNotes } : {}),
     });
@@ -94,18 +99,25 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
         />
       </div>
 
-      <TextField
-        id="account-balance"
-        label={t('accounts.fields.balance')}
-        value={balance}
-        onChange={setBalance}
-        type="number"
-        inputMode="decimal"
-        step="0.01"
-        placeholder="0.00"
-        error={errors.balance}
-        required
-      />
+      {isInvestment ? (
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-2 p-3 text-sm text-content-muted">
+          <LineChart className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" aria-hidden />
+          <p>{t('accounts.derivedBalanceHint')}</p>
+        </div>
+      ) : (
+        <TextField
+          id="account-balance"
+          label={t('accounts.fields.balance')}
+          value={balance}
+          onChange={setBalance}
+          type="number"
+          inputMode="decimal"
+          step="0.01"
+          placeholder="0.00"
+          error={errors.balance}
+          required
+        />
+      )}
 
       <TextAreaField
         id="account-notes"

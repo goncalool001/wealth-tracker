@@ -1,21 +1,33 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, PieChart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ACCOUNT_TYPE_META } from '@/constants/accountMeta';
+import { INVESTED_ACCOUNT_TYPES } from '@/constants/finance';
 import { useFormatters } from '@/hooks/useFormatters';
 import { toEur } from '@/utils/fx';
 import type { Account } from '@/types/account';
+import type { AccountHolding } from '@/services/derive';
 
 interface AccountCardProps {
   account: Account;
+  /** Derived EUR balance: rolled-up portfolio value for investment accounts, converted balance otherwise. */
+  balanceEur: number;
+  /** Holdings rolling up into an investment account, for the tooltip. */
+  holdings?: AccountHolding[];
   onEdit: (account: Account) => void;
   onDelete: (account: Account) => void;
 }
 
-export function AccountCard({ account, onEdit, onDelete }: AccountCardProps) {
+export function AccountCard({ account, balanceEur, holdings, onEdit, onDelete }: AccountCardProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const { icon: Icon, accent } = ACCOUNT_TYPE_META[account.type];
-  const showEur = account.currency !== 'EUR';
+  const isInvestment = INVESTED_ACCOUNT_TYPES.includes(account.type);
+  const showEur = !isInvestment && account.currency !== 'EUR';
+
+  const holdingsTooltip =
+    isInvestment && holdings && holdings.length > 0
+      ? holdings.map((h) => `${h.symbol} · ${fmt.currency(h.marketValueEur)}`).join('\n')
+      : undefined;
 
   return (
     <div className="group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-content-subtle/40">
@@ -29,13 +41,28 @@ export function AccountCard({ account, onEdit, onDelete }: AccountCardProps) {
       </div>
 
       <div className="text-right">
-        <p className="font-semibold text-content">
-          {fmt.currency(account.balance, account.currency)}
-        </p>
-        {showEur && (
-          <p className="text-xs text-content-muted">
-            ≈ {fmt.currency(toEur(account.balance, account.currency))}
-          </p>
+        {isInvestment ? (
+          <>
+            <p className="font-semibold text-content">{fmt.currency(balanceEur)}</p>
+            <span
+              title={holdingsTooltip}
+              className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-500"
+            >
+              <PieChart className="h-3 w-3" aria-hidden />
+              {t('accounts.fromPortfolio')}
+            </span>
+          </>
+        ) : (
+          <>
+            <p className="font-semibold text-content">
+              {fmt.currency(account.balance, account.currency)}
+            </p>
+            {showEur && (
+              <p className="text-xs text-content-muted">
+                ≈ {fmt.currency(toEur(account.balance, account.currency))}
+              </p>
+            )}
+          </>
         )}
       </div>
 

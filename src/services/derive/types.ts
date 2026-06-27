@@ -8,6 +8,7 @@ import type { AccountTotals } from '@/services/calc/accountTotals';
 import type { NetWorth } from '@/services/calc/netWorth';
 import type { MonthlyRates } from '@/services/calc/monthly';
 import type { GoalDerived } from '@/services/calc/goals';
+import type { DerivedAccountBalances } from '@/services/derive/deriveAccountBalances';
 
 /** Raw, user-editable collections the derivation layer consumes. */
 export interface DeriveFinanceInput {
@@ -16,6 +17,8 @@ export interface DeriveFinanceInput {
   prices: Map<string, PriceQuote>;
   goals: Goal[];
   monthly: MonthlyEntry[];
+  /** Per-symbol holding→account map (uppercase symbol → account id). Defaults to {}. */
+  holdingAccountMap?: Record<string, string>;
 }
 
 /** A monthly entry paired with its derived rates. */
@@ -48,6 +51,8 @@ export interface GoalRow {
  */
 export interface DerivedFinance {
   portfolio: DerivedPortfolio;
+  /** Per-account derived EUR balances (investment balances rolled up from the portfolio). */
+  accountBalances: DerivedAccountBalances;
   accountTotals: AccountTotals;
   netWorth: NetWorth;
   monthly: DerivedMonthly;

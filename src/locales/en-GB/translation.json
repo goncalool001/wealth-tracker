@@ -112,6 +112,8 @@
     "totalCash": "Total Cash",
     "totalInvested": "Total Invested",
     "total": "Accounts Total",
+    "fromPortfolio": "From Portfolio",
+    "derivedBalanceHint": "Broker and crypto balances are calculated from your portfolio — assign holdings to this account on the Portfolio page.",
     "count_one": "{{count}} account",
     "count_other": "{{count}} accounts",
     "deleteTitle": "Delete account",
@@ -160,7 +162,12 @@
       "price": "Price",
       "value": "Value",
       "pl": "P/L",
-      "allocation": "Allocation"
+      "allocation": "Allocation",
+      "account": "Account"
+    },
+    "account": {
+      "auto": "Auto (default)",
+      "autoNamed": "Auto · {{name}}"
     },
     "fields": {
       "symbol": "Symbol",

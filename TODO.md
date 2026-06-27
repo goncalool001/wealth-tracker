@@ -175,13 +175,16 @@ current amount derived from linked accounts; (3) Monthly savings = `netDeployed 
       fixture figures + empty-state; 3 new tests
 - [x] Green checks (tsc 0 · build · lint · 37 tests) + commit
 
-### Phase 2 — Portfolio ↔ Accounts (holdingAccountMap, read-only invested balances) ⏳ next
-- [ ] `holdingAccountMap` type + settings service (`users/{uid}/settings/holdingAccountMap`) + hook + rules
-- [ ] `deriveAccountBalances` (symbol→account; default stock/etf→primary Broker, crypto→primary Crypto)
-- [ ] Total Invested = portfolio market value; reconciliation assert (to the cent); read-only balances + badge
-- [ ] Migration: seed map, preserve old manual balance in `legacyBalance`
+### Phase 2 — Portfolio ↔ Accounts (holdingAccountMap, read-only invested balances) ✅ done
+- [x] `holdingAccountMap` type (`types/settings.ts`) + `settingsService` (`users/{uid}/settings/holdingAccountMap`) + `useHoldingAccountMap` hook + `queryKeys.holdingAccountMap` + firestore.rules subcollection block
+- [x] `deriveAccountBalances` (symbol→account; explicit map wins, else stock/etf→primary Broker, crypto→primary Crypto; `primaryAccountOfType` = earliest-created); unassigned bucket so nothing is dropped
+- [x] Bundle: Total Invested = portfolio market value; `investedReconciles` dev assert (to the cent); `accountBalances` exposed; `Account.legacyBalance?`
+- [x] UI: AccountForm hides balance for broker/crypto (derived hint); AccountCard read-only derived balance + "From Portfolio" badge + holdings tooltip; AccountsPage reads derived totals/balances; PositionsTable "Account" selector → `holdingAccountMap`
+- [x] Migration `migrateHoldingAccountMap` (idempotent per-uid flag, non-destructive): seeds map by class (auto-creates primary if needed), moves manual investment balance → `legacyBalance`; wired via `runMigrations` in `useInitAuth`
+- [x] i18n (en-GB + pt-PT): `accounts.fromPortfolio`/`derivedBalanceHint`, `portfolio.table.account`, `portfolio.account.auto*`
+- [x] Green checks (tsc 0 · build · lint · 49 tests) + browser-verified (Accounts badges/totals, Portfolio selector, reconciliation €12,633.57, no console errors) + commit
 
-### Phase 3 — Accounts ↔ Goals (linkedAccountIds, derived current) ⏳
+### Phase 3 — Accounts ↔ Goals (linkedAccountIds, derived current) ⏳ next
 - [ ] Goal `linkedAccountIds[]` + `manualCurrentAmount`; `deriveGoalCurrent`; forecast; migration
 
 ### Phase 4 — Monthly Finance redesign ⏳
