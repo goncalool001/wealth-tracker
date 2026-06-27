@@ -53,4 +53,6 @@ export interface DerivedFinance {
   netWorth: NetWorth;
   monthly: DerivedMonthly;
   goals: GoalRow[];
+  /** Target-weighted aggregate goal progress (0–100), in EUR — the Dashboard headline. */
+  goalProgressPct: number;
 }

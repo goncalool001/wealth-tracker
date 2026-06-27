@@ -112,8 +112,10 @@ export function deriveMonthlyEngine(
       isFirst,
     });
 
-    // Chain from the recorded close even when flagged, so later months stay anchored.
-    prevEndCashEur = endCashEur;
+    // Only advance the chain from a real recorded close. A month awaiting its end
+    // balance has a placeholder endCash, so carry the last known close forward
+    // instead of corrupting the next month's start cash.
+    if (!needsEndBalance) prevEndCashEur = endCashEur;
   });
 
   return rows;

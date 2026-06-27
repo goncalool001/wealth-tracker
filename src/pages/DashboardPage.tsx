@@ -7,22 +7,19 @@ import { StatCard } from '@/components/common/StatCard';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { TrendChart } from '@/components/charts/TrendChart';
 import { SavingsRateChart } from '@/components/charts/SavingsRateChart';
-import { useNetWorth } from '@/hooks/useNetWorth';
-import { useGoals } from '@/hooks/useGoals';
 import { useSnapshots } from '@/hooks/useSnapshots';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { useFormatters } from '@/hooks/useFormatters';
-import { toEur } from '@/utils/fx';
 
 export function DashboardPage() {
   const { t } = useTranslation();
   const fmt = useFormatters();
-  const { netWorth, portfolioSummary, isLoading: nwLoading } = useNetWorth();
-  const { data: goalsData, isLoading: goalsLoading } = useGoals();
+  const { finance, isLoading: loading } = useDerivedFinance();
   const { data: snapshotsData } = useSnapshots();
-  const { finance } = useDerivedFinance();
 
-  const goals = useMemo(() => goalsData ?? [], [goalsData]);
+  const netWorth = finance.netWorth;
+  const portfolioSummary = finance.portfolio.summary;
+  const goals = finance.goals;
   const monthlyRows = finance.monthly.rows;
   const latestMonth = finance.monthly.latest;
   const snapshots = useMemo(
@@ -30,19 +27,10 @@ export function DashboardPage() {
     [snapshotsData],
   );
 
-  const goalProgress = useMemo(() => {
-    const rows = finance.goals;
-    const target = rows.reduce((s, r) => s + toEur(r.goal.targetAmount, r.goal.currency), 0);
-    const current = rows.reduce((s, r) => s + toEur(r.current, r.goal.currency), 0);
-    return target > 0 ? Math.min(100, (current / target) * 100) : 0;
-  }, [finance]);
+  const goalProgress = finance.goalProgressPct;
 
-  const loading = nwLoading || goalsLoading;
   const isEmpty =
-    !loading &&
-    netWorth.netWorthEur === 0 &&
-    goals.length === 0 &&
-    monthlyRows.length === 0;
+    !loading && netWorth.netWorthEur === 0 && goals.length === 0 && monthlyRows.length === 0;
 
   if (isEmpty) {
     return (

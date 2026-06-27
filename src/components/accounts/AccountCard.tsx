@@ -1,7 +1,9 @@
 import { Pencil, Trash2, PieChart } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ACCOUNT_TYPE_META } from '@/constants/accountMeta';
 import { INVESTED_ACCOUNT_TYPES } from '@/constants/finance';
+import { ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
 import { toEur } from '@/utils/fx';
 import type { Account } from '@/types/account';
@@ -44,13 +46,15 @@ export function AccountCard({ account, balanceEur, holdings, onEdit, onDelete }:
         {isInvestment ? (
           <>
             <p className="font-semibold text-content">{fmt.currency(balanceEur)}</p>
-            <span
-              title={holdingsTooltip}
-              className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-500"
+            <Link
+              to={ROUTES.portfolio}
+              title={holdingsTooltip ?? t('accounts.viewHoldings')}
+              aria-label={t('accounts.viewHoldings')}
+              className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-500 transition hover:bg-violet-500/20"
             >
               <PieChart className="h-3 w-3" aria-hidden />
               {t('accounts.fromPortfolio')}
-            </span>
+            </Link>
           </>
         ) : (
           <>

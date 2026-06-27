@@ -56,7 +56,7 @@ export function IncomeExpenseChart({ rows, height = 280 }: IncomeExpenseChartPro
         name: expensesName,
         type: 'bar',
         stack: 'income',
-        data: rows.map((r) => Math.round(r.expensesEur ?? 0)),
+        data: rows.map((r) => (r.expensesEur === null ? null : Math.round(r.expensesEur))),
         itemStyle: { color: theme.palette[5], borderRadius: [0, 0, 4, 4] },
         label: {
           show: true,
@@ -73,7 +73,7 @@ export function IncomeExpenseChart({ rows, height = 280 }: IncomeExpenseChartPro
         name: savingsName,
         type: 'bar',
         stack: 'income',
-        data: rows.map((r) => Math.round(r.savingsEur ?? 0)),
+        data: rows.map((r) => (r.savingsEur === null ? null : Math.round(r.savingsEur))),
         itemStyle: { color: theme.palette[1], borderRadius: [4, 4, 0, 0] },
         label: {
           show: true,
@@ -101,7 +101,13 @@ export function IncomeExpenseChart({ rows, height = 280 }: IncomeExpenseChartPro
           color: theme.text,
           fontSize: 11,
           fontWeight: 'bold',
-          formatter: (p) => fmt.currencyCompact(Math.round(rows[p.dataIndex]?.incomeEur ?? 0)),
+          formatter: (p) => {
+            const row = rows[p.dataIndex];
+            // No total for months still awaiting their end balance.
+            return row && row.savingsEur !== null
+              ? fmt.currencyCompact(Math.round(row.incomeEur))
+              : '';
+          },
         },
       },
     ],

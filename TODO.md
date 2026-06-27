@@ -213,9 +213,28 @@ current amount derived from linked accounts; (3) Monthly savings = `netDeployed 
 - [x] Bar-chart data labels: savings-rate %, net-deployed €, and stacked income/expenses/savings with **per-segment labels + income total label on top**
 - [x] Green checks (tsc 0 · build · lint · 68 tests) + browser-verified (cards latest+avg, reminder, chart labels + totals)
 
-### Phase 5 — Cohesion ⏳ next
-- [ ] Rewire snapshots/Dashboard/Planning fully to the layer; affordance badges + cross-links; e2e propagation test
-- [ ] Note: Dashboard/Monthly/Goals/Accounts/Planning already read the layer (pulled forward by Phases 2–4); useNetWorth + useEnsureSnapshot still partly independent → consolidate + add the propagation test
+### Phase 5 — Cohesion ✅ done
+- [x] Consolidated every page/hook onto `useDerivedFinance`: removed `useNetWorth` + `usePortfolio` hooks; `deriveNetWorth`/`deriveAccountTotals` reduced to types (drift traps removed); `useEnsureSnapshot`, DashboardPage and PortfolioPage now read only the bundle
+- [x] Cross-links: account "From Portfolio" badge → Portfolio (holdings tooltip); goal "from linked accounts" → Accounts; month invested/breakdown → Portfolio
+- [x] e2e propagation test (`deriveFinance.e2e.test.ts`): one Buy → +€500 across portfolio, broker balance, Total Invested, net worth, linked goal, month invested/savings — all reconciling to the cent
+- [x] README section documenting the derivation graph, locked decisions and migration behaviour
+- [x] **Adversarial review** of the full 5-phase refactor (fan-out by dimension, each finding verified) → fixed 10 confirmed findings:
+  - `investedReconciles` now sums the real per-account partition (was tautological); added `investmentBalanceEur`
+  - Unassigned-holdings row on Accounts so the list reconciles to Total Invested
+  - `cash` removed from the transaction asset-type picker (prevented cash double-count)
+  - `fx.getRateToEur` warns in DEV on an unknown currency instead of silently using 1
+  - PortfolioPage + DashboardPage fully read the bundle (aggregate `goalProgressPct` added); no inline recompute
+  - Monthly engine no longer advances the start-cash chain from a `needsEndBalance` month
+  - Bar charts render unknown months as gaps (null), not 0%/€0
+  - GoalForm guards `manualCurrentAmount ?? 0`; `usePrices` returns a content-stable Map (fixes the per-render re-derivation + snapshot retry loop)
+- [x] Green checks (tsc 0 · build · lint · 67 tests) + browser-verified (Dashboard==Portfolio value via client-side nav → no drift; cash excluded from tx form; cross-links)
+
+**Interconnected-system rebuild complete** — all 5 phases shipped. One source of truth (`services/derive`), every page reads `useDerivedFinance`, editing one input propagates everywhere and reconciles to the cent.
+
+#### Deferred (with reason)
+- incomeBreakdown editor UI (field + storage exist; income entered as a single total)
+- IncomeExpenseChart "stacks to income" visual is imperfect for overspend (negative-savings) months — figures are correct in cards/list/tooltip; chart redesign deferred
+- migrateMonthly: a mid-loop write failure on retry can mis-seed the chain for remaining months (rare; recoverable by editing) — left best-effort
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.

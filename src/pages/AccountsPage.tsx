@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Plus, Wallet } from 'lucide-react';
+import { Plus, Wallet, PieChart } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -18,12 +19,15 @@ import {
   useDeleteAccount,
 } from '@/hooks/useAccounts';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
+import { useFormatters } from '@/hooks/useFormatters';
+import { ROUTES } from '@/constants/routes';
 import { toast } from '@/store/toastStore';
 import type { Account } from '@/types/account';
 import type { CreateInput } from '@/types/common';
 
 export function AccountsPage() {
   const { t } = useTranslation();
+  const fmt = useFormatters();
   const { data, isLoading, isError, refetch } = useAccounts();
   const { finance } = useDerivedFinance();
   const createAccount = useCreateAccount();
@@ -138,6 +142,21 @@ export function AccountsPage() {
               onDelete={setDeleting}
             />
           ))}
+          {balances.unassignedEur > 0.01 && (
+            <Link
+              to={ROUTES.portfolio}
+              className="flex items-center gap-4 rounded-2xl border border-dashed border-border bg-surface-2 p-4 transition hover:border-content-subtle/40"
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-500/15 text-violet-500">
+                <PieChart className="h-5 w-5" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-content">{t('accounts.unassigned')}</p>
+                <p className="text-xs text-content-muted">{t('accounts.unassignedHint')}</p>
+              </div>
+              <p className="font-semibold text-content">{fmt.currency(balances.unassignedEur)}</p>
+            </Link>
+          )}
         </div>
       </div>
     );

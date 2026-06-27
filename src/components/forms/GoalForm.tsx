@@ -29,7 +29,7 @@ export function GoalForm({ initial, submitting, onSubmit, onCancel }: GoalFormPr
   const [name, setName] = useState(initial?.name ?? '');
   const [targetAmount, setTargetAmount] = useState(initial ? String(initial.targetAmount) : '');
   const [manualCurrentAmount, setManualCurrentAmount] = useState(
-    initial ? String(initial.manualCurrentAmount) : '0',
+    initial ? String(initial.manualCurrentAmount ?? 0) : '0',
   );
   const [linkedAccountIds, setLinkedAccountIds] = useState<string[]>(
     initial?.linkedAccountIds ?? [],

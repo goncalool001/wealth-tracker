@@ -18,7 +18,14 @@ const RATES_TO_EUR: Record<string, number> = {
 
 /** Conversion factor from `currency` to EUR (falls back to 1 for unknown codes). */
 export function getRateToEur(currency: string): number {
-  return RATES_TO_EUR[currency] ?? 1;
+  const rate = RATES_TO_EUR[currency];
+  if (rate === undefined) {
+    if (import.meta.env.DEV) {
+      console.error(`[fx] No EUR rate for currency "${currency}" — defaulting to 1:1.`);
+    }
+    return 1;
+  }
+  return rate;
 }
 
 /** Convert an amount in its own currency to the base currency (EUR). */

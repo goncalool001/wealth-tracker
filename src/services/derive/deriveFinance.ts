@@ -1,3 +1,4 @@
+import { toEur } from '@/utils/fx';
 import { derivePortfolio } from '@/services/calc/portfolio';
 import { deriveGoal } from '@/services/calc/goals';
 import {
@@ -65,6 +66,15 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
     return { goal, current, derived: deriveGoal(goal, current, avgMonthlySavings) };
   });
 
+  // Aggregate goal progress (target-weighted, EUR) — the Dashboard headline.
+  let goalTargetEur = 0;
+  let goalCurrentEur = 0;
+  for (const row of goalRows) {
+    goalTargetEur += toEur(row.goal.targetAmount, row.goal.currency);
+    goalCurrentEur += toEur(row.current, row.goal.currency);
+  }
+  const goalProgressPct = goalTargetEur > 0 ? Math.min(100, (goalCurrentEur / goalTargetEur) * 100) : 0;
+
   return {
     portfolio,
     accountBalances,
@@ -72,5 +82,6 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
     netWorth,
     monthly: { rows: monthlyRows, latest, averages: monthlyAverages, avgMonthlySavings },
     goals: goalRows,
+    goalProgressPct,
   };
 }

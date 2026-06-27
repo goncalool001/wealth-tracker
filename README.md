@@ -117,7 +117,9 @@ src/
 │   ├── data/            # storage-agnostic CRUD: Firestore + localStorage(demo) backends
 │   ├── firestore/       # one typed service per collection
 │   ├── marketData/      # MarketDataService: Mock + Proxy providers
-│   ├── calc/            # pure derivations (positions, net worth, rates, forecast, snapshot)
+│   ├── calc/            # pure building blocks (positions, goal forecast, snapshot payload)
+│   ├── derive/          # the single source of truth — composes calc into one bundle
+│   ├── migrations/      # idempotent, non-destructive per-user data migrations
 │   ├── auth/            # auth abstraction (Firebase Google / mock demo)
 │   └── importExport/    # SheetJS engine + per-entity schemas
 ├── store/               # Zustand (UI/global state only)
@@ -134,6 +136,59 @@ Key decisions (see `TODO.md` for the full log):
 - **No external API in the browser** — all market data goes through `MarketDataService` and,
   in production, the `/api` proxy.
 
+## Single source of truth (derivation layer)
+
+Every page reads its numbers from one pure function — `deriveFinance()` in
+`src/services/derive/` — exposed to the UI through the `useDerivedFinance` hook. No page
+recomputes net worth, account balances, goal progress or savings on its own, so a value
+entered in one place propagates everywhere instantly and consistently.
+
+**Primary (stored) state — the only things actually written:**
+
+- **Portfolio transactions** (Buy/Sell) — the source for all investment value and "invested this month".
+- **`holdingAccountMap`** — a per-user `{ [symbol]: investmentAccountId }` map at
+  `users/{uid}/settings/holdingAccountMap`. Unset symbols default by asset class to the primary
+  Broker (stocks/ETFs) or primary Crypto account.
+- **Accounts** — cash/bank/savings keep a manual `balance`; broker/crypto carry **no** manual
+  balance (it's derived). `legacyBalance` preserves a migrated manual balance for one release.
+- **Goals** — `targetAmount`, `targetDate?`, `linkedAccountIds[]`, and a `manualCurrentAmount`
+  fallback used only when no accounts are linked.
+- **Monthly entries** — `month`, `income` (+ optional `incomeBreakdown`), `endCash`. `saved`,
+  `expenses` and `invested` are **not** stored — they're derived.
+
+**The derivation graph (all computed at read time):**
+
+```
+transactions ─┬─ derivePortfolio ──────────────┐
+              │                                 ├─ investment account balance = Σ market value of mapped holdings
+holdingAccountMap, accounts ─ deriveAccountBalances ─┬─ Total Invested  (== portfolio value, asserted to the cent)
+                                                     ├─ Total Cash      (Σ cash/bank/savings only — never trading/crypto)
+                                                     └─ net worth = cash + invested
+goals ─ deriveGoalCurrent (Σ linked balances, else manual) ─ deriveGoal ─ progress · forecast
+transactions + monthly ─ deriveMonthlyEngine ─ startCash (chained) · invested · netDeployed ·
+                                               savings = netDeployed + ΔCash · %Saved · %Invested · %Total
+                                               └─ trailing-average savings ─→ goal forecast & Planning prefill
+```
+
+**Locked decisions:**
+
+1. **Portfolio → Accounts** — broker/crypto balances are derived read-only from the portfolio
+   (with a dev assertion that Total Invested reconciles with portfolio value to the cent).
+2. **Accounts → Goals** — a goal's current amount is the sum of its linked accounts' balances;
+   linking a goal to a broker account makes it track the portfolio automatically.
+3. **Monthly Finance** — the user enters only income and end-of-month cash; start cash chains from
+   the prior month (the earliest seeds from **Total Cash**, cash accounts only). Savings uses *net*
+   deployed (Buys − Sells) so a sell that already raised end cash isn't double-counted.
+
+**Migrations** (`src/services/migrations/`, run once per user on app open, idempotent &
+non-destructive — legacy values preserved for one release):
+
+- `migrateHoldingAccountMap` — seeds the symbol→account map by asset class (auto-creating a primary
+  account if a held class has none) and moves manual broker/crypto balances into `legacyBalance`.
+- `migrateGoals` — copies each goal's typed amount into `manualCurrentAmount`, defaults `linkedAccountIds`.
+- `migrateMonthly` — maps `salary`→`income` and back-solves `endCash` by chaining ΔCash from the
+  cash base, so derived savings reproduce the old figures.
+
 ## Status
 
-All eight build phases are complete — see [TODO.md](./TODO.md).
+All eight build phases plus the interconnected-system rebuild are complete — see [TODO.md](./TODO.md).

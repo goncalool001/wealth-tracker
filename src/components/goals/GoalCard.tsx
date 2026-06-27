@@ -1,7 +1,9 @@
 import { CalendarClock, Link2, Pencil, Trash2, Trophy, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { GoalGauge } from '@/components/goals/GoalGauge';
+import { ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
 import { cn } from '@/utils/cn';
 import type { GoalStatus } from '@/constants/finance';
@@ -77,10 +79,14 @@ export function GoalCard({ goal, current, derived, sharesAccounts, onEdit, onDel
                 {fmt.currency(current, goal.currency)}
               </span>
               {linked && (
-                <span className="mt-0.5 flex items-center justify-end gap-1 text-xs text-primary">
+                <Link
+                  to={ROUTES.accounts}
+                  title={t('goals.viewAccounts')}
+                  className="mt-0.5 flex items-center justify-end gap-1 text-xs text-primary transition hover:underline"
+                >
                   <Link2 className="h-3 w-3" aria-hidden />
                   {t('goals.fromLinked')}
-                </span>
+                </Link>
               )}
             </dd>
           </div>

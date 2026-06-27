@@ -47,10 +47,10 @@ export function TransactionForm({ initial, submitting, onSubmit, onCancel }: Tra
   const [errors, setErrors] = useState<FormErrors>({});
   const [lookingUp, setLookingUp] = useState(false);
 
-  const typeOptions: SelectOption[] = ASSET_TYPES.map((value) => ({
-    value,
-    label: t(`assetTypes.${value}`),
-  }));
+  // 'cash' is not a tradeable portfolio asset — cash lives in Accounts, not here.
+  const typeOptions: SelectOption[] = ASSET_TYPES.filter((value) => value !== 'cash').map(
+    (value) => ({ value, label: t(`assetTypes.${value}`) }),
+  );
   const sideOptions: SelectOption[] = TRANSACTION_SIDES.map((value) => ({
     value,
     label: t(`portfolio.sides.${value}`),

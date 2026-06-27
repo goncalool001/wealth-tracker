@@ -15,10 +15,11 @@ import { PortfolioSummaryCards } from '@/components/portfolio/PortfolioSummaryCa
 import { PositionsTable } from '@/components/portfolio/PositionsTable';
 import { TransactionsList } from '@/components/portfolio/TransactionsList';
 import { TransactionForm } from '@/components/forms/TransactionForm';
-import { usePortfolio } from '@/hooks/usePortfolio';
+import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { useAccounts } from '@/hooks/useAccounts';
 import { useHoldingAccountMap } from '@/hooks/useHoldingAccountMap';
 import {
+  useTransactions,
   useCreateTransaction,
   useUpdateTransaction,
   useDeleteTransaction,
@@ -29,7 +30,12 @@ import type { CreateInput } from '@/types/common';
 
 export function PortfolioPage() {
   const { t } = useTranslation();
-  const { portfolio, transactions, isLoading, isError, refetch } = usePortfolio();
+  // Read the portfolio from the single derivation layer; the editable
+  // transactions list (and refetch) comes straight from the query.
+  const { finance, isLoading, isError } = useDerivedFinance();
+  const portfolio = finance.portfolio;
+  const { data: txData, refetch } = useTransactions();
+  const transactions = txData ?? [];
   const { data: accounts } = useAccounts();
   const holdingMap = useHoldingAccountMap();
   const createTx = useCreateTransaction();

@@ -19,6 +19,8 @@ export interface DerivedAccountBalances {
   unassignedHoldings: AccountHolding[];
   /** Σ balances of cash/bank/savings accounts (EUR). */
   totalCashEur: number;
+  /** Σ rolled-up market value across investment accounts only (excludes unassigned). */
+  investmentBalanceEur: number;
   /** Σ market value of all holdings (EUR) — equals total portfolio value by construction. */
   totalInvestedEur: number;
 }
@@ -103,23 +105,35 @@ export function deriveAccountBalances(
     }
   }
 
+  // Sum the actual per-account partition (investment accounts only) so the
+  // reconciliation guard exercises the bucketing logic rather than re-summing
+  // the same positions array.
+  let investmentBalanceEur = 0;
+  for (const account of accounts) {
+    if (isInvestment(account.type)) investmentBalanceEur += byAccountId[account.id];
+  }
+
   return {
     byAccountId,
     holdingsByAccountId,
     unassignedEur,
     unassignedHoldings,
     totalCashEur,
+    investmentBalanceEur,
     totalInvestedEur,
   };
 }
 
 /**
- * Dev guardrail: Total Invested (Σ investment-account balances + unassigned)
- * must equal the total portfolio market value to the cent.
+ * Dev guardrail: the per-account partition — Σ investment-account balances plus
+ * the unassigned bucket — must equal the total portfolio market value to the
+ * cent. Summing the partition (not re-summing positions) catches dropped,
+ * double-added, or mis-bucketed holdings.
  */
 export function investedReconciles(
   balances: DerivedAccountBalances,
   portfolioValueEur: number,
 ): boolean {
-  return Math.abs(balances.totalInvestedEur - portfolioValueEur) < 0.01;
+  const partition = balances.investmentBalanceEur + balances.unassignedEur;
+  return Math.abs(partition - portfolioValueEur) < 0.01;
 }

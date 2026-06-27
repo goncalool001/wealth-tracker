@@ -1,6 +1,8 @@
 import { Pencil, Trash2, AlertCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
+import { ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
 import { cn } from '@/utils/cn';
 import type { MonthlyComputed } from '@/services/derive';
@@ -47,14 +49,20 @@ export function MonthlyList({ rows, onEdit, onDelete }: MonthlyListProps) {
                     </span>
                   </span>
                 </div>
-                {row.soldEur > 0 && (
-                  <span className="text-xs text-content-subtle">
-                    {t('monthly.deployedBreakdown', {
-                      invested: fmt.currency(row.investedEur),
-                      sold: fmt.currency(row.soldEur),
-                      net: fmt.currency(row.netDeployedEur),
-                    })}
-                  </span>
+                {(row.investedEur > 0 || row.soldEur > 0) && (
+                  <Link
+                    to={ROUTES.portfolio}
+                    title={t('monthly.viewTransactions')}
+                    className="text-xs text-content-subtle transition hover:text-primary hover:underline"
+                  >
+                    {row.soldEur > 0
+                      ? t('monthly.deployedBreakdown', {
+                          invested: fmt.currency(row.investedEur),
+                          sold: fmt.currency(row.soldEur),
+                          net: fmt.currency(row.netDeployedEur),
+                        })
+                      : `${t('monthly.invested')} ${fmt.currency(row.investedEur)}`}
+                  </Link>
                 )}
               </div>
 
