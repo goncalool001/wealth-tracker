@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/common/Button';
 import { TextField, SelectField, TextAreaField, type SelectOption } from '@/components/forms/fields';
+import { useAccounts } from '@/hooks/useAccounts';
 import { SUPPORTED_CURRENCIES, type CurrencyCode } from '@/constants/finance';
+import { cn } from '@/utils/cn';
 import type { Goal } from '@/types/goal';
 import type { CreateInput } from '@/types/common';
 
@@ -16,25 +18,39 @@ interface GoalFormProps {
 interface FormErrors {
   name?: string;
   targetAmount?: string;
-  currentAmount?: string;
+  manualCurrentAmount?: string;
 }
 
 export function GoalForm({ initial, submitting, onSubmit, onCancel }: GoalFormProps) {
   const { t } = useTranslation();
+  const { data: accountsData } = useAccounts();
+  const accounts = accountsData ?? [];
+
   const [name, setName] = useState(initial?.name ?? '');
   const [targetAmount, setTargetAmount] = useState(initial ? String(initial.targetAmount) : '');
-  const [currentAmount, setCurrentAmount] = useState(
-    initial ? String(initial.currentAmount) : '0',
+  const [manualCurrentAmount, setManualCurrentAmount] = useState(
+    initial ? String(initial.manualCurrentAmount) : '0',
+  );
+  const [linkedAccountIds, setLinkedAccountIds] = useState<string[]>(
+    initial?.linkedAccountIds ?? [],
   );
   const [currency, setCurrency] = useState<CurrencyCode>(initial?.currency ?? 'EUR');
   const [targetDate, setTargetDate] = useState(initial?.targetDate ?? '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [errors, setErrors] = useState<FormErrors>({});
 
+  const linked = linkedAccountIds.length > 0;
+
   const currencyOptions: SelectOption[] = SUPPORTED_CURRENCIES.map((value) => ({
     value,
     label: value,
   }));
+
+  const toggleAccount = (id: string) => {
+    setLinkedAccountIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -44,9 +60,9 @@ export function GoalForm({ initial, submitting, onSubmit, onCancel }: GoalFormPr
     if (targetAmount.trim() === '' || Number.isNaN(target) || target <= 0) {
       next.targetAmount = t('validation.positive');
     }
-    const current = Number(currentAmount);
-    if (currentAmount.trim() === '' || Number.isNaN(current) || current < 0) {
-      next.currentAmount = t('validation.nonNegative');
+    const manual = Number(manualCurrentAmount);
+    if (!linked && (manualCurrentAmount.trim() === '' || Number.isNaN(manual) || manual < 0)) {
+      next.manualCurrentAmount = t('validation.nonNegative');
     }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
@@ -55,8 +71,10 @@ export function GoalForm({ initial, submitting, onSubmit, onCancel }: GoalFormPr
     onSubmit({
       name: name.trim(),
       targetAmount: target,
-      currentAmount: current,
       currency,
+      linkedAccountIds,
+      // Keep the manual amount as a fallback even while accounts are linked.
+      manualCurrentAmount: linked ? (initial?.manualCurrentAmount ?? 0) : manual,
       ...(targetDate ? { targetDate } : {}),
       ...(trimmedNotes ? { notes: trimmedNotes } : {}),
     });
@@ -87,20 +105,6 @@ export function GoalForm({ initial, submitting, onSubmit, onCancel }: GoalFormPr
           error={errors.targetAmount}
           required
         />
-        <TextField
-          id="goal-current"
-          label={t('goals.fields.currentAmount')}
-          value={currentAmount}
-          onChange={setCurrentAmount}
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          error={errors.currentAmount}
-          required
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
         <SelectField
           id="goal-currency"
           label={t('goals.fields.currency')}
@@ -109,14 +113,63 @@ export function GoalForm({ initial, submitting, onSubmit, onCancel }: GoalFormPr
           options={currencyOptions}
           required
         />
-        <TextField
-          id="goal-date"
-          label={t('goals.fields.targetDate')}
-          value={targetDate}
-          onChange={setTargetDate}
-          type="date"
-        />
       </div>
+
+      <div className="space-y-1.5">
+        <span className="block text-sm font-medium text-content">
+          {t('goals.fields.fundedBy')}
+        </span>
+        {accounts.length === 0 ? (
+          <p className="text-xs text-content-subtle">{t('goals.noAccounts')}</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {accounts.map((account) => {
+              const selected = linkedAccountIds.includes(account.id);
+              return (
+                <button
+                  key={account.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleAccount(account.id)}
+                  className={cn(
+                    'rounded-lg border px-3 py-1.5 text-sm transition',
+                    selected
+                      ? 'border-primary bg-primary/10 font-medium text-primary'
+                      : 'border-border text-content-muted hover:border-content-subtle/40',
+                  )}
+                >
+                  {account.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <p className="text-xs text-content-subtle">
+          {linked ? t('goals.fundedByHint') : t('goals.fundedByEmptyHint')}
+        </p>
+      </div>
+
+      {!linked && (
+        <TextField
+          id="goal-current"
+          label={t('goals.fields.currentAmount')}
+          value={manualCurrentAmount}
+          onChange={setManualCurrentAmount}
+          type="number"
+          inputMode="decimal"
+          step="0.01"
+          error={errors.manualCurrentAmount}
+          required
+        />
+      )}
+
+      <TextField
+        id="goal-date"
+        label={t('goals.fields.targetDate')}
+        value={targetDate}
+        onChange={setTargetDate}
+        type="date"
+      />
 
       <TextAreaField
         id="goal-notes"

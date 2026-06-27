@@ -5,6 +5,7 @@ export {
   primaryAccountOfType,
   investedReconciles,
 } from '@/services/derive/deriveAccountBalances';
+export { deriveGoalCurrent } from '@/services/derive/deriveGoalCurrent';
 export type {
   AccountHolding,
   DerivedAccountBalances,

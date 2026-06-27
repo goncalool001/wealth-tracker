@@ -8,8 +8,9 @@ const goal = (over: Partial<Goal>): Goal => ({
   id: 'g',
   name: 'Goal',
   targetAmount: 10000,
-  currentAmount: 4000,
   currency: 'EUR',
+  linkedAccountIds: [],
+  manualCurrentAmount: 0,
   createdAt: 0,
   updatedAt: 0,
   ...over,
@@ -17,7 +18,7 @@ const goal = (over: Partial<Goal>): Goal => ({
 
 describe('deriveGoal', () => {
   it('forecasts completion from the average monthly contribution', () => {
-    const d = deriveGoal(goal({ targetAmount: 10000, currentAmount: 4000 }), 1000);
+    const d = deriveGoal(goal({ targetAmount: 10000 }), 4000, 1000);
     expect(d.progressPct).toBeCloseTo(40);
     expect(d.remaining).toBe(6000);
     expect(d.monthsToComplete).toBe(6); // ceil(6000 / 1000)
@@ -26,7 +27,7 @@ describe('deriveGoal', () => {
   });
 
   it('marks a goal achieved when funded', () => {
-    const d = deriveGoal(goal({ currentAmount: 10000 }), 500);
+    const d = deriveGoal(goal({}), 10000, 500);
     expect(d.status).toBe('achieved');
     expect(d.progressPct).toBe(100);
     expect(d.remaining).toBe(0);
@@ -35,8 +36,8 @@ describe('deriveGoal', () => {
   it('flags behind vs on track against a target date', () => {
     const soon = addMonths(todayIso(), 2);
     const far = addMonths(todayIso(), 24);
-    expect(deriveGoal(goal({ targetDate: soon }), 1000).status).toBe('behind');
-    expect(deriveGoal(goal({ targetDate: far }), 1000).status).toBe('on_track');
+    expect(deriveGoal(goal({ targetDate: soon }), 4000, 1000).status).toBe('behind');
+    expect(deriveGoal(goal({ targetDate: far }), 4000, 1000).status).toBe('on_track');
   });
 });
 

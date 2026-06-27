@@ -9,6 +9,7 @@ import {
   deriveAccountBalances,
   investedReconciles,
 } from '@/services/derive/deriveAccountBalances';
+import { deriveGoalCurrent } from '@/services/derive/deriveGoalCurrent';
 import type {
   DeriveFinanceInput,
   DerivedFinance,
@@ -61,10 +62,10 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
   }));
   const latest = rows.length > 0 ? rows[rows.length - 1] : null;
 
-  const goalRows: GoalRow[] = goals.map((goal) => ({
-    goal,
-    derived: deriveGoal(goal, avgMonthlyContribution),
-  }));
+  const goalRows: GoalRow[] = goals.map((goal) => {
+    const current = deriveGoalCurrent(goal, accountBalances);
+    return { goal, current, derived: deriveGoal(goal, current, avgMonthlyContribution) };
+  });
 
   return {
     portfolio,

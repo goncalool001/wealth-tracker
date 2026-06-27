@@ -39,9 +39,11 @@ export interface DerivedMonthly {
   avgMonthlyContribution: number;
 }
 
-/** A goal paired with its derived progress/forecast. */
+/** A goal paired with its derived current amount and progress/forecast. */
 export interface GoalRow {
   goal: Goal;
+  /** Derived current amount in the goal's currency (linked accounts or manual fallback). */
+  current: number;
   derived: GoalDerived;
 }
 

@@ -106,13 +106,22 @@ const goalsIO: EntityIO<Goal> = {
     { header: 'TargetDate', type: 'date', required: false, example: '2027-12-31' },
     { header: 'Notes', type: 'string', required: false, example: '' },
   ],
-  toRow: (g) => [g.name, g.targetAmount, g.currentAmount, g.currency, g.targetDate ?? '', g.notes ?? ''],
+  toRow: (g) => [
+    g.name,
+    g.targetAmount,
+    g.manualCurrentAmount,
+    g.currency,
+    g.targetDate ?? '',
+    g.notes ?? '',
+  ],
   fromRecord: (r) => {
     const targetDate = str(r, 'TargetDate');
     return {
       name: str(r, 'Name'),
       targetAmount: num(r, 'Target'),
-      currentAmount: num(r, 'Current'),
+      // Import sets the manual fallback; account links are managed in the UI.
+      manualCurrentAmount: num(r, 'Current'),
+      linkedAccountIds: [],
       currency: str(r, 'Currency') as CurrencyCode,
       ...(targetDate ? { targetDate } : {}),
       ...optStr(r, 'Notes'),

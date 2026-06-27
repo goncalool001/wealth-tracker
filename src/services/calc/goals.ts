@@ -14,15 +14,21 @@ export interface GoalDerived {
 }
 
 /**
- * Derives progress, status and a completion forecast for a goal. The forecast
- * assumes the user's average monthly contribution is applied to this goal.
+ * Derives progress, status and a completion forecast for a goal from its current
+ * amount (derived from linked accounts or the manual fallback — see
+ * `deriveGoalCurrent`). The forecast assumes the user's average monthly
+ * contribution is applied to this goal.
  */
-export function deriveGoal(goal: Goal, avgMonthlyContribution: number): GoalDerived {
-  const ratio = goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0;
+export function deriveGoal(
+  goal: Goal,
+  currentAmount: number,
+  avgMonthlyContribution: number,
+): GoalDerived {
+  const ratio = goal.targetAmount > 0 ? (currentAmount / goal.targetAmount) * 100 : 0;
   const progressPct = Math.min(100, Math.max(0, ratio));
-  const remaining = Math.max(0, goal.targetAmount - goal.currentAmount);
+  const remaining = Math.max(0, goal.targetAmount - currentAmount);
 
-  if (goal.currentAmount >= goal.targetAmount && goal.targetAmount > 0) {
+  if (currentAmount >= goal.targetAmount && goal.targetAmount > 0) {
     return {
       progressPct: 100,
       remaining: 0,

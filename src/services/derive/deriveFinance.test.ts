@@ -43,8 +43,9 @@ const goal = (over: Partial<Goal>): Goal => ({
   id: 'g',
   name: 'Goal',
   targetAmount: 1000,
-  currentAmount: 0,
   currency: 'EUR',
+  linkedAccountIds: [],
+  manualCurrentAmount: 0,
   createdAt: 0,
   updatedAt: 0,
   ...over,
@@ -75,7 +76,7 @@ function fixture(): DeriveFinanceInput {
     prices: new Map<string, PriceQuote>([
       ['AAPL', { symbol: 'AAPL', price: 120, currency: 'USD', changePercent: 0 }],
     ]),
-    goals: [goal({ id: 'g1', targetAmount: 2604, currentAmount: 1302 })],
+    goals: [goal({ id: 'g1', targetAmount: 2604, manualCurrentAmount: 1302 })],
     // Intentionally out of order to exercise chronological sorting.
     monthly: [
       month({ id: '2024-02', month: '2024-02', saved: 600, invested: 600 }),
@@ -97,7 +98,7 @@ describe('deriveFinance', () => {
       expect(row.rates).toEqual(deriveMonthlyRates(row.entry));
     });
     out.goals.forEach((row) => {
-      expect(row.derived).toEqual(deriveGoal(row.goal, avg));
+      expect(row.derived).toEqual(deriveGoal(row.goal, row.current, avg));
     });
   });
 

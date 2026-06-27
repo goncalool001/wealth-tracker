@@ -212,6 +212,9 @@
     "forecast": "Conclusão est.",
     "forecastNone": "Adiciona meses para prever",
     "byDate": "Meta {{date}}",
+    "fromLinked": "das contas ligadas",
+    "sharedAccounts": "Também financia outros objetivos",
+    "noAccounts": "Adiciona contas primeiro para financiar objetivos a partir delas.",
     "deleteTitle": "Eliminar objetivo",
     "deleteMessage": "Eliminar \"{{name}}\"? Esta ação não pode ser anulada.",
     "namePlaceholder": "ex. Fundo de Emergência",
@@ -221,8 +224,11 @@
       "currentAmount": "Valor atual",
       "currency": "Moeda",
       "targetDate": "Data alvo",
-      "notes": "Notas"
+      "notes": "Notas",
+      "fundedBy": "Financiado por contas"
     },
+    "fundedByHint": "O valor atual é a soma dos saldos das contas ligadas.",
+    "fundedByEmptyHint": "Liga contas para acompanhar este objetivo automaticamente, ou introduz um valor abaixo.",
     "created": "Objetivo adicionado",
     "updated": "Objetivo atualizado",
     "deleted": "Objetivo eliminado",

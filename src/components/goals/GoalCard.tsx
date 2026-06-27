@@ -1,4 +1,4 @@
-import { CalendarClock, Pencil, Trash2, Trophy } from 'lucide-react';
+import { CalendarClock, Link2, Pencil, Trash2, Trophy, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { GoalGauge } from '@/components/goals/GoalGauge';
@@ -17,14 +17,19 @@ const STATUS_CLASS: Record<GoalStatus, string> = {
 
 interface GoalCardProps {
   goal: Goal;
+  /** Derived current amount in the goal's currency. */
+  current: number;
   derived: GoalDerived;
+  /** True when a funding account is also linked to another goal. */
+  sharesAccounts?: boolean;
   onEdit: (goal: Goal) => void;
   onDelete: (goal: Goal) => void;
 }
 
-export function GoalCard({ goal, derived, onEdit, onDelete }: GoalCardProps) {
+export function GoalCard({ goal, current, derived, sharesAccounts, onEdit, onDelete }: GoalCardProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
+  const linked = (goal.linkedAccountIds ?? []).length > 0;
 
   return (
     <Card className="group flex flex-col p-5">
@@ -67,8 +72,16 @@ export function GoalCard({ goal, derived, onEdit, onDelete }: GoalCardProps) {
         <dl className="flex-1 space-y-1.5 text-sm">
           <div className="flex justify-between gap-2">
             <dt className="text-content-muted">{t('goals.saved')}</dt>
-            <dd className="font-semibold text-content">
-              {fmt.currency(goal.currentAmount, goal.currency)}
+            <dd className="text-right">
+              <span className="font-semibold text-content">
+                {fmt.currency(current, goal.currency)}
+              </span>
+              {linked && (
+                <span className="mt-0.5 flex items-center justify-end gap-1 text-xs text-primary">
+                  <Link2 className="h-3 w-3" aria-hidden />
+                  {t('goals.fromLinked')}
+                </span>
+              )}
             </dd>
           </div>
           <div className="flex justify-between gap-2">
@@ -100,6 +113,12 @@ export function GoalCard({ goal, derived, onEdit, onDelete }: GoalCardProps) {
           <span>{t('goals.forecastNone')}</span>
         )}
         {goal.targetDate && <span>{t('goals.byDate', { date: fmt.date(goal.targetDate) })}</span>}
+        {sharesAccounts && (
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="h-3.5 w-3.5" />
+            {t('goals.sharedAccounts')}
+          </span>
+        )}
       </div>
     </Card>
   );

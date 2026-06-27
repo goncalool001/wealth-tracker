@@ -184,10 +184,17 @@ current amount derived from linked accounts; (3) Monthly savings = `netDeployed 
 - [x] i18n (en-GB + pt-PT): `accounts.fromPortfolio`/`derivedBalanceHint`, `portfolio.table.account`, `portfolio.account.auto*`
 - [x] Green checks (tsc 0 · build · lint · 49 tests) + browser-verified (Accounts badges/totals, Portfolio selector, reconciliation €12,633.57, no console errors) + commit
 
-### Phase 3 — Accounts ↔ Goals (linkedAccountIds, derived current) ⏳ next
-- [ ] Goal `linkedAccountIds[]` + `manualCurrentAmount`; `deriveGoalCurrent`; forecast; migration
+### Phase 3 — Accounts ↔ Goals (linkedAccountIds, derived current) ✅ done
+- [x] Goal type: removed stored `currentAmount`; added `linkedAccountIds[]` + `manualCurrentAmount`
+- [x] `deriveGoalCurrent` (Σ linked account balances in goal currency via `fromEur`, else manual fallback; defensive `?? []` for un-migrated data); `deriveGoal(goal, current, avg)` signature; bundle `GoalRow.current`
+- [x] GoalForm "Funded by accounts" toggle multi-select (hides manual field + shows derived hint when linked); GoalCard shows derived `current` + "from linked accounts" + shared-accounts hint; GoalsPage reads `finance.goals`
+- [x] `buildSnapshot` now takes precomputed `goalProgress`; `useEnsureSnapshot` computes it from derived currents (so snapshot history can't drift)
+- [x] DashboardPage goal progress + import/export + seed switched to `manualCurrentAmount`/`linkedAccountIds`
+- [x] Migration `migrateGoals` (idempotent, non-destructive): copies legacy `currentAmount` → `manualCurrentAmount`, defaults `linkedAccountIds: []`; added to `runMigrations`
+- [x] i18n (en-GB + pt-PT): `goals.fields.fundedBy`, `fundedByHint`/`fundedByEmptyHint`, `fromLinked`, `sharedAccounts`, `noAccounts`
+- [x] Green checks (tsc 0 · build · lint · 56 tests) + browser-verified (goal cards show derived currents, funded-by toggle hides manual field + shows hint, clean reload no errors) + commit
 
-### Phase 4 — Monthly Finance redesign ⏳
+### Phase 4 — Monthly Finance redesign ⏳ next
 - [ ] Inputs = income (+breakdown) + endCash; engine (startCash chaining, netDeployed, savings, rates)
 - [ ] Worked-example tests; migration (salary→income, back-solve endCash / needs-end-balance)
 

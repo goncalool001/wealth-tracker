@@ -212,6 +212,9 @@
     "forecast": "Est. completion",
     "forecastNone": "Add monthly entries to forecast",
     "byDate": "Target {{date}}",
+    "fromLinked": "from linked accounts",
+    "sharedAccounts": "Also funds other goals",
+    "noAccounts": "Add accounts first to fund goals from them.",
     "deleteTitle": "Delete goal",
     "deleteMessage": "Delete \"{{name}}\"? This can't be undone.",
     "namePlaceholder": "e.g. Emergency Fund",
@@ -221,8 +224,11 @@
       "currentAmount": "Current amount",
       "currency": "Currency",
       "targetDate": "Target date",
-      "notes": "Notes"
+      "notes": "Notes",
+      "fundedBy": "Funded by accounts"
     },
+    "fundedByHint": "Current amount is the sum of the linked accounts' balances.",
+    "fundedByEmptyHint": "Link accounts to track this goal automatically, or enter an amount below.",
     "created": "Goal added",
     "updated": "Goal updated",
     "deleted": "Goal deleted",

@@ -31,9 +31,9 @@ const transactions: CreateInput<Transaction>[] = [
 ];
 
 const goals: CreateInput<Goal>[] = [
-  { name: 'Emergency Fund', targetAmount: 15000, currentAmount: 12000, currency: 'EUR' },
-  { name: 'House Deposit', targetAmount: 50000, currentAmount: 18500, currency: 'EUR', targetDate: '2027-12-31' },
-  { name: 'Dream Trip', targetAmount: 6000, currentAmount: 2400, currency: 'EUR', targetDate: '2026-09-01' },
+  { name: 'Emergency Fund', targetAmount: 15000, manualCurrentAmount: 12000, linkedAccountIds: [], currency: 'EUR' },
+  { name: 'House Deposit', targetAmount: 50000, manualCurrentAmount: 18500, linkedAccountIds: [], currency: 'EUR', targetDate: '2027-12-31' },
+  { name: 'Dream Trip', targetAmount: 6000, manualCurrentAmount: 2400, linkedAccountIds: [], currency: 'EUR', targetDate: '2026-09-01' },
 ];
 
 const monthly: CreateInput<MonthlyEntry>[] = [

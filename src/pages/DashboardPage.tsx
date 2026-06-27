@@ -11,6 +11,7 @@ import { useNetWorth } from '@/hooks/useNetWorth';
 import { useGoals } from '@/hooks/useGoals';
 import { useMonthly } from '@/hooks/useMonthly';
 import { useSnapshots } from '@/hooks/useSnapshots';
+import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { useFormatters } from '@/hooks/useFormatters';
 import { deriveMonthlyRates } from '@/services/calc/monthly';
 import { toEur } from '@/utils/fx';
@@ -22,6 +23,7 @@ export function DashboardPage() {
   const { data: goalsData, isLoading: goalsLoading } = useGoals();
   const { data: monthlyData } = useMonthly();
   const { data: snapshotsData } = useSnapshots();
+  const { finance } = useDerivedFinance();
 
   const goals = useMemo(() => goalsData ?? [], [goalsData]);
   const months = useMemo(() => monthlyData ?? [], [monthlyData]);
@@ -40,10 +42,11 @@ export function DashboardPage() {
   const latestRates = latestMonth ? deriveMonthlyRates(latestMonth) : null;
 
   const goalProgress = useMemo(() => {
-    const target = goals.reduce((s, g) => s + toEur(g.targetAmount, g.currency), 0);
-    const current = goals.reduce((s, g) => s + toEur(g.currentAmount, g.currency), 0);
+    const rows = finance.goals;
+    const target = rows.reduce((s, r) => s + toEur(r.goal.targetAmount, r.goal.currency), 0);
+    const current = rows.reduce((s, r) => s + toEur(r.current, r.goal.currency), 0);
     return target > 0 ? Math.min(100, (current / target) * 100) : 0;
-  }, [goals]);
+  }, [finance]);
 
   const loading = nwLoading || goalsLoading;
   const isEmpty =

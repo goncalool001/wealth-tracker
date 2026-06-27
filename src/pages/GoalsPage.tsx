@@ -11,17 +11,15 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { GoalCard } from '@/components/goals/GoalCard';
 import { GoalForm } from '@/components/forms/GoalForm';
 import { useGoals, useCreateGoal, useUpdateGoal, useDeleteGoal } from '@/hooks/useGoals';
-import { useMonthly } from '@/hooks/useMonthly';
-import { deriveGoal } from '@/services/calc/goals';
-import { averageMonthlyContribution } from '@/services/calc/monthly';
+import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { toast } from '@/store/toastStore';
 import type { Goal } from '@/types/goal';
 import type { CreateInput } from '@/types/common';
 
 export function GoalsPage() {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch } = useGoals();
-  const { data: months } = useMonthly();
+  const { isLoading, isError, refetch } = useGoals();
+  const { finance } = useDerivedFinance();
   const createGoal = useCreateGoal();
   const updateGoal = useUpdateGoal();
   const deleteGoal = useDeleteGoal();
@@ -30,8 +28,15 @@ export function GoalsPage() {
   const [editing, setEditing] = useState<Goal | null>(null);
   const [deleting, setDeleting] = useState<Goal | null>(null);
 
-  const goals = data ?? [];
-  const avgContribution = useMemo(() => averageMonthlyContribution(months ?? []), [months]);
+  const rows = finance.goals;
+  // Count how many goals each account funds, to flag shared funding sources.
+  const accountUsage = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      for (const id of row.goal.linkedAccountIds ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return counts;
+  }, [rows]);
   const submitting = createGoal.isPending || updateGoal.isPending;
 
   const openCreate = () => {
@@ -88,7 +93,7 @@ export function GoalsPage() {
       );
     }
     if (isError) return <ErrorState onRetry={() => void refetch()} />;
-    if (goals.length === 0) {
+    if (rows.length === 0) {
       return (
         <EmptyState
           icon={Target}
@@ -100,11 +105,15 @@ export function GoalsPage() {
     }
     return (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {goals.map((goal) => (
+        {rows.map((row) => (
           <GoalCard
-            key={goal.id}
-            goal={goal}
-            derived={deriveGoal(goal, avgContribution)}
+            key={row.goal.id}
+            goal={row.goal}
+            current={row.current}
+            derived={row.derived}
+            sharesAccounts={(row.goal.linkedAccountIds ?? []).some(
+              (id) => (accountUsage.get(id) ?? 0) > 1,
+            )}
             onEdit={openEdit}
             onDelete={setDeleting}
           />
@@ -118,7 +127,7 @@ export function GoalsPage() {
       <PageHeader
         title={t('pages.goals.title')}
         subtitle={t('pages.goals.subtitle')}
-        actions={goals.length > 0 ? addButton : undefined}
+        actions={rows.length > 0 ? addButton : undefined}
       />
 
       {renderBody()}
