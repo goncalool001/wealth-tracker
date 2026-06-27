@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   averageMonthlySavings,
+  deriveMonthlyAverages,
   deriveMonthlyEngine,
   deriveMonthlyTxTotals,
   type MonthlyTxTotals,
@@ -31,7 +32,10 @@ describe('deriveMonthlyEngine — worked examples', () => {
     expect(row.savingsEur).toBe(1300);
     expect(row.expensesEur).toBe(1700);
     expect(row.savingsRate).toBeCloseTo(43.33, 1);
-    expect(row.investmentRate).toBeCloseTo(26.67, 1);
+    expect(row.savedRate).toBeCloseTo(16.67, 1); // ΔCash 500 / 3000
+    expect(row.investedRate).toBeCloseTo(26.67, 1); // net deployed 800 / 3000
+    // Total = Saved + Invested.
+    expect(row.savingsRate).toBeCloseTo((row.savedRate ?? 0) + (row.investedRate ?? 0), 5);
   });
 
   it('same but sells 300 → net deployed 500, savings 1000 (33.3%), invested still 800', () => {
@@ -73,7 +77,8 @@ describe('deriveMonthlyEngine — chaining & edge cases', () => {
   it('returns null rates when income is 0', () => {
     const [row] = deriveMonthlyEngine([entry({ month: '2024-01', income: 0, endCash: 5500 })], {}, 5000);
     expect(row.savingsRate).toBeNull();
-    expect(row.investmentRate).toBeNull();
+    expect(row.savedRate).toBeNull();
+    expect(row.investedRate).toBeNull();
   });
 
   it('returns null savings when the end balance is unknown', () => {
@@ -86,8 +91,9 @@ describe('deriveMonthlyEngine — chaining & edge cases', () => {
     expect(row.savingsEur).toBeNull();
     expect(row.expensesEur).toBeNull();
     expect(row.savingsRate).toBeNull();
-    // Income-based investment rate is still computable.
-    expect(row.investmentRate).toBeCloseTo(26.67, 1);
+    expect(row.savedRate).toBeNull(); // depends on ΔCash, which is unknown
+    // Invested rate is income-based (net deployed), still computable.
+    expect(row.investedRate).toBeCloseTo(26.67, 1);
   });
 });
 
@@ -133,5 +139,30 @@ describe('averageMonthlySavings', () => {
 
   it('returns 0 with no months', () => {
     expect(averageMonthlySavings([])).toBe(0);
+  });
+});
+
+describe('deriveMonthlyAverages', () => {
+  it('averages amounts and rates across months', () => {
+    const rows = deriveMonthlyEngine(
+      [
+        entry({ month: '2024-01', income: 3000, endCash: 6000 }), // start 5000 → savings 1000, rate 33.3%
+        entry({ month: '2024-02', income: 3000, endCash: 6600 }), // start 6000 → savings 600, rate 20%
+      ],
+      {},
+      5000,
+    );
+    const avg = deriveMonthlyAverages(rows);
+    expect(avg.months).toBe(2);
+    expect(avg.incomeEur).toBeCloseTo(3000);
+    expect(avg.savingsEur).toBeCloseTo(800); // (1000 + 600) / 2
+    expect(avg.savingsRate).toBeCloseTo(26.67, 1); // (33.3 + 20) / 2
+  });
+
+  it('returns null rates and zero amounts with no months', () => {
+    const avg = deriveMonthlyAverages([]);
+    expect(avg.months).toBe(0);
+    expect(avg.savingsEur).toBe(0);
+    expect(avg.savingsRate).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import type { AccountTotals } from '@/services/calc/accountTotals';
 import type { NetWorth } from '@/services/calc/netWorth';
 import type { GoalDerived } from '@/services/calc/goals';
 import type { DerivedAccountBalances } from '@/services/derive/deriveAccountBalances';
-import type { MonthlyComputed } from '@/services/derive/monthlyEngine';
+import type { MonthlyAverages, MonthlyComputed } from '@/services/derive/monthlyEngine';
 
 /** Raw, user-editable collections the derivation layer consumes. */
 export interface DeriveFinanceInput {
@@ -27,6 +27,8 @@ export interface DerivedMonthly {
   rows: MonthlyComputed[];
   /** Most recent month, or null when there are none. */
   latest: MonthlyComputed | null;
+  /** All-time averages across recorded months. */
+  averages: MonthlyAverages;
   /** Trailing average of monthly net savings (EUR) — feeds goal forecast & planning. */
   avgMonthlySavings: number;
 }

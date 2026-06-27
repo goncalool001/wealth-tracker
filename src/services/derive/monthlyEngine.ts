@@ -25,10 +25,12 @@ export interface MonthlyComputed {
   savingsEur: number | null;
   /** income − savings (null when the end balance is unknown). */
   expensesEur: number | null;
-  /** savings / income as a 0–100 percentage, or null (income 0 or end balance unknown). */
+  /** Total saved: savings / income as a 0–100 percentage (= savedRate + investedRate). */
   savingsRate: number | null;
-  /** investedDisplayed / income as a 0–100 percentage, or null when income is 0. */
-  investmentRate: number | null;
+  /** Saved to cash: ΔCash / income as a 0–100 percentage, or null. */
+  savedRate: number | null;
+  /** Invested: netDeployed / income as a 0–100 percentage, or null when income is 0. */
+  investedRate: number | null;
   needsEndBalance: boolean;
   isFirst: boolean;
 }
@@ -87,7 +89,9 @@ export function deriveMonthlyEngine(
     const expensesEur = savingsEur === null ? null : incomeEur - savingsEur;
     const savingsRate =
       savingsEur === null || incomeEur <= 0 ? null : (savingsEur / incomeEur) * 100;
-    const investmentRate = incomeEur <= 0 ? null : (investedEur / incomeEur) * 100;
+    const savedRate =
+      deltaCashEur === null || incomeEur <= 0 ? null : (deltaCashEur / incomeEur) * 100;
+    const investedRate = incomeEur <= 0 ? null : (netDeployedEur / incomeEur) * 100;
 
     rows.push({
       entry,
@@ -102,7 +106,8 @@ export function deriveMonthlyEngine(
       savingsEur,
       expensesEur,
       savingsRate,
-      investmentRate,
+      savedRate,
+      investedRate,
       needsEndBalance,
       isFirst,
     });
@@ -120,4 +125,40 @@ export function averageMonthlySavings(rows: MonthlyComputed[]): number {
   if (known.length === 0) return 0;
   const total = known.reduce((sum, r) => sum + (r.savingsEur ?? 0), 0);
   return total / known.length;
+}
+
+/** All-time averages across recorded months. Rates average only over months that have them. */
+export interface MonthlyAverages {
+  months: number;
+  incomeEur: number;
+  savingsEur: number;
+  expensesEur: number;
+  /** Average gross Buys per month (the displayed "Invested"). */
+  investedEur: number;
+  savingsRate: number | null;
+  savedRate: number | null;
+  investedRate: number | null;
+}
+
+const mean = (values: number[]): number =>
+  values.length === 0 ? 0 : values.reduce((a, b) => a + b, 0) / values.length;
+
+const meanNullable = (values: (number | null)[]): number | null => {
+  const known = values.filter((v): v is number => v !== null);
+  return known.length === 0 ? null : known.reduce((a, b) => a + b, 0) / known.length;
+};
+
+export function deriveMonthlyAverages(rows: MonthlyComputed[]): MonthlyAverages {
+  return {
+    months: rows.length,
+    incomeEur: mean(rows.map((r) => r.incomeEur)),
+    savingsEur: mean(rows.filter((r) => r.savingsEur !== null).map((r) => r.savingsEur as number)),
+    expensesEur: mean(
+      rows.filter((r) => r.expensesEur !== null).map((r) => r.expensesEur as number),
+    ),
+    investedEur: mean(rows.map((r) => r.investedEur)),
+    savingsRate: meanNullable(rows.map((r) => r.savingsRate)),
+    savedRate: meanNullable(rows.map((r) => r.savedRate)),
+    investedRate: meanNullable(rows.map((r) => r.investedRate)),
+  };
 }

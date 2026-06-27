@@ -46,6 +46,13 @@ export function NetDeployedChart({ rows, height = 240 }: NetDeployedChartProps) 
         data: rows.map((r) => Math.round(r.netDeployedEur)),
         barWidth: '52%',
         itemStyle: { color: theme.palette[2], borderRadius: [6, 6, 0, 0] },
+        label: {
+          show: true,
+          position: 'top',
+          color: theme.text,
+          fontSize: 11,
+          formatter: (p) => fmt.currencyCompact(typeof p.value === 'number' ? p.value : 0),
+        },
       },
     ],
   };

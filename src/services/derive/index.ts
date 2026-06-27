@@ -10,12 +10,17 @@ export {
   deriveMonthlyEngine,
   deriveMonthlyTxTotals,
   averageMonthlySavings,
+  deriveMonthlyAverages,
 } from '@/services/derive/monthlyEngine';
 export type {
   AccountHolding,
   DerivedAccountBalances,
 } from '@/services/derive/deriveAccountBalances';
-export type { MonthlyComputed, MonthlyTxTotals } from '@/services/derive/monthlyEngine';
+export type {
+  MonthlyComputed,
+  MonthlyTxTotals,
+  MonthlyAverages,
+} from '@/services/derive/monthlyEngine';
 export type {
   DeriveFinanceInput,
   DerivedFinance,

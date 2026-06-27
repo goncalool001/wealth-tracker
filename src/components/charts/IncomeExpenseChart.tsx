@@ -16,9 +16,12 @@ export function IncomeExpenseChart({ rows, height = 280 }: IncomeExpenseChartPro
   const theme = useChartTheme();
   const fmt = useFormatters();
 
+  const expensesName = t('monthly.expenses');
+  const savingsName = t('monthly.savings');
+
   const option: EChartsOption = {
     grid: { left: 8, right: 12, top: 30, bottom: 8, containLabel: true },
-    legend: { top: 0, icon: 'circle', textStyle: { color: theme.textMuted } },
+    legend: { top: 0, icon: 'circle', textStyle: { color: theme.textMuted }, data: [expensesName, savingsName] },
     tooltip: {
       trigger: 'axis',
       backgroundColor: theme.tooltipBg,
@@ -50,18 +53,56 @@ export function IncomeExpenseChart({ rows, height = 280 }: IncomeExpenseChartPro
     },
     series: [
       {
-        name: t('monthly.expenses'),
+        name: expensesName,
         type: 'bar',
         stack: 'income',
         data: rows.map((r) => Math.round(r.expensesEur ?? 0)),
         itemStyle: { color: theme.palette[5], borderRadius: [0, 0, 4, 4] },
+        label: {
+          show: true,
+          position: 'inside',
+          color: '#fff',
+          fontSize: 10,
+          formatter: (p) => {
+            const v = typeof p.value === 'number' ? p.value : 0;
+            return v > 0 ? fmt.currencyCompact(v) : '';
+          },
+        },
       },
       {
-        name: t('monthly.savings'),
+        name: savingsName,
         type: 'bar',
         stack: 'income',
         data: rows.map((r) => Math.round(r.savingsEur ?? 0)),
         itemStyle: { color: theme.palette[1], borderRadius: [4, 4, 0, 0] },
+        label: {
+          show: true,
+          position: 'inside',
+          color: '#fff',
+          fontSize: 10,
+          formatter: (p) => {
+            const v = typeof p.value === 'number' ? p.value : 0;
+            return v > 0 ? fmt.currencyCompact(v) : '';
+          },
+        },
+      },
+      {
+        // Zero-height series at the top of the stack: carries the income total label.
+        name: '__total',
+        type: 'bar',
+        stack: 'income',
+        data: rows.map(() => 0),
+        itemStyle: { color: 'transparent' },
+        tooltip: { show: false },
+        silent: true,
+        label: {
+          show: true,
+          position: 'top',
+          color: theme.text,
+          fontSize: 11,
+          fontWeight: 'bold',
+          formatter: (p) => fmt.currencyCompact(Math.round(rows[p.dataIndex]?.incomeEur ?? 0)),
+        },
       },
     ],
   };

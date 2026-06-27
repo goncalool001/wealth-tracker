@@ -205,6 +205,14 @@ current amount derived from linked accounts; (3) Monthly savings = `netDeployed 
 - [x] Green checks (tsc 0 · build · lint · 66 tests) + browser-verified (migration back-solved demo months, results cards + charts render, Add-month prefills endCash 15651, no errors) + commit
 - [ ] Deferred: incomeBreakdown editor UI (field exists; income entered as a single total for now)
 
+#### Phase 4 refinements (user feedback) ✅ done
+- [x] Confirmed the cash baseline (endCash prefill + "Saved") uses **Total Cash only** (bank/savings/cash; broker/crypto excluded); investment activity enters only via net deployed
+- [x] Three rates in the engine: **% Total** (savings/income) = **% Saved** (ΔCash/income) + **% Invested** (netDeployed/income); identity unit-tested
+- [x] `deriveMonthlyAverages` (all-time avg income/savings/expenses/invested + the three rates); summary cards now show **latest value + all-time average** per metric (6 cards: 3 rates + savings/expenses/invested €)
+- [x] "Record at the end of each month" reminder banner on the Monthly page
+- [x] Bar-chart data labels: savings-rate %, net-deployed €, and stacked income/expenses/savings with **per-segment labels + income total label on top**
+- [x] Green checks (tsc 0 · build · lint · 68 tests) + browser-verified (cards latest+avg, reminder, chart labels + totals)
+
 ### Phase 5 — Cohesion ⏳ next
 - [ ] Rewire snapshots/Dashboard/Planning fully to the layer; affordance badges + cross-links; e2e propagation test
 - [ ] Note: Dashboard/Monthly/Goals/Accounts/Planning already read the layer (pulled forward by Phases 2–4); useNetWorth + useEnsureSnapshot still partly independent → consolidate + add the propagation test

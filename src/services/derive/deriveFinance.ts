@@ -7,6 +7,7 @@ import {
 import { deriveGoalCurrent } from '@/services/derive/deriveGoalCurrent';
 import {
   averageMonthlySavings,
+  deriveMonthlyAverages,
   deriveMonthlyEngine,
   deriveMonthlyTxTotals,
 } from '@/services/derive/monthlyEngine';
@@ -55,6 +56,7 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
   const txTotals = deriveMonthlyTxTotals(transactions);
   const monthlyRows = deriveMonthlyEngine(monthly, txTotals, accountBalances.totalCashEur);
   const avgMonthlySavings = averageMonthlySavings(monthlyRows);
+  const monthlyAverages = deriveMonthlyAverages(monthlyRows);
   const latest = monthlyRows.length > 0 ? monthlyRows[monthlyRows.length - 1] : null;
 
   // Goal completion forecasts read the trailing-average net savings.
@@ -68,7 +70,7 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
     accountBalances,
     accountTotals,
     netWorth,
-    monthly: { rows: monthlyRows, latest, avgMonthlySavings },
+    monthly: { rows: monthlyRows, latest, averages: monthlyAverages, avgMonthlySavings },
     goals: goalRows,
   };
 }

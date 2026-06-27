@@ -45,6 +45,14 @@ export function SavingsRateChart({ rows, height = 280 }: SavingsRateChartProps) 
         data: rows.map((r) => (r.savingsRate === null ? 0 : Math.round(r.savingsRate * 10) / 10)),
         barWidth: '52%',
         itemStyle: { color: theme.palette[0], borderRadius: [6, 6, 0, 0] },
+        label: {
+          show: true,
+          position: 'top',
+          color: theme.text,
+          fontSize: 11,
+          fontWeight: 'bold',
+          formatter: (p) => `${typeof p.value === 'number' ? p.value : 0}%`,
+        },
       },
     ],
   };

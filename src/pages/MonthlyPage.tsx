@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, CalendarRange } from 'lucide-react';
+import { Plus, CalendarRange, CalendarClock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -98,7 +98,11 @@ export function MonthlyPage() {
     }
     return (
       <div className="space-y-6">
-        {latest && <MonthlySummaryCards latest={latest} />}
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-content-muted">
+          <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+          <p>{t('monthly.fillReminder')}</p>
+        </div>
+        {latest && <MonthlySummaryCards latest={latest} averages={finance.monthly.averages} />}
         {rows.length > 1 && <MonthlyCharts rows={rows} />}
         <MonthlyList rows={rows} onEdit={openEdit} onDelete={setDeleting} />
       </div>
