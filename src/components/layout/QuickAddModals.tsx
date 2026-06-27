@@ -5,8 +5,9 @@ import { TransactionForm } from '@/components/forms/TransactionForm';
 import { GoalForm } from '@/components/forms/GoalForm';
 import { MonthlyForm } from '@/components/forms/MonthlyForm';
 import { useUiStore } from '@/store/uiStore';
-import { useCreateAccount } from '@/hooks/useAccounts';
+import { useAccounts, useCreateAccount } from '@/hooks/useAccounts';
 import { useCreateTransaction } from '@/hooks/useTransactions';
+import { useHoldingAccountMap } from '@/hooks/useHoldingAccountMap';
 import { useCreateGoal } from '@/hooks/useGoals';
 import { useUpsertMonthly } from '@/hooks/useMonthly';
 import { toast } from '@/store/toastStore';
@@ -24,6 +25,8 @@ export function QuickAddModals() {
 
   const createAccount = useCreateAccount();
   const createTransaction = useCreateTransaction();
+  const { data: accounts } = useAccounts();
+  const holdingMap = useHoldingAccountMap();
   const createGoal = useCreateGoal();
   const upsertMonthly = useUpsertMonthly();
 
@@ -37,9 +40,10 @@ export function QuickAddModals() {
     }
   };
 
-  const handleTransaction = async (data: CreateInput<Transaction>) => {
+  const handleTransaction = async (data: CreateInput<Transaction>, accountId: string | null) => {
     try {
       await createTransaction.mutateAsync(data);
+      if ((accounts ?? []).length > 0) holdingMap.setMapping(data.symbol, accountId);
       toast.success(t('portfolio.created'));
       close();
     } catch {
@@ -75,6 +79,7 @@ export function QuickAddModals() {
       <Modal open={action === 'transaction'} onClose={close} title={t('portfolio.new')}>
         <TransactionForm
           submitting={createTransaction.isPending}
+          accounts={accounts ?? []}
           onSubmit={handleTransaction}
           onCancel={close}
         />

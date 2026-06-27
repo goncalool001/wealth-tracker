@@ -5,6 +5,7 @@ import { Button } from '@/components/common/Button';
 import { TextField, SelectField, TextAreaField, type SelectOption } from '@/components/forms/fields';
 import {
   ASSET_TYPES,
+  INVESTED_ACCOUNT_TYPES,
   SUPPORTED_CURRENCIES,
   TRANSACTION_SIDES,
   type AssetType,
@@ -14,13 +15,19 @@ import {
 import { marketDataService } from '@/services/marketData';
 import { toast } from '@/store/toastStore';
 import { todayIso } from '@/utils/date';
+import type { Account } from '@/types/account';
 import type { Transaction } from '@/types/transaction';
 import type { CreateInput } from '@/types/common';
 
 interface TransactionFormProps {
   initial?: Transaction;
   submitting: boolean;
-  onSubmit: (data: CreateInput<Transaction>) => void;
+  /** Investment accounts the holding can be assigned to (sets holdingAccountMap). */
+  accounts?: Account[];
+  /** Current account mapping for the edited symbol, if any. */
+  initialAccountId?: string;
+  /** accountId is the chosen investment account, or null for the class default ("Auto"). */
+  onSubmit: (data: CreateInput<Transaction>, accountId: string | null) => void;
   onCancel: () => void;
 }
 
@@ -32,7 +39,14 @@ interface FormErrors {
   date?: string;
 }
 
-export function TransactionForm({ initial, submitting, onSubmit, onCancel }: TransactionFormProps) {
+export function TransactionForm({
+  initial,
+  submitting,
+  accounts,
+  initialAccountId,
+  onSubmit,
+  onCancel,
+}: TransactionFormProps) {
   const { t } = useTranslation();
   const [symbol, setSymbol] = useState(initial?.symbol ?? '');
   const [name, setName] = useState(initial?.name ?? '');
@@ -44,8 +58,17 @@ export function TransactionForm({ initial, submitting, onSubmit, onCancel }: Tra
   const [date, setDate] = useState(initial?.date ?? todayIso());
   const [fees, setFees] = useState(initial?.fees != null ? String(initial.fees) : '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
+  const [accountId, setAccountId] = useState(initialAccountId ?? '');
   const [errors, setErrors] = useState<FormErrors>({});
   const [lookingUp, setLookingUp] = useState(false);
+
+  const investmentAccounts = (accounts ?? []).filter((a) =>
+    INVESTED_ACCOUNT_TYPES.includes(a.type),
+  );
+  const accountOptions: SelectOption[] = [
+    { value: '', label: t('portfolio.account.auto') },
+    ...investmentAccounts.map((a) => ({ value: a.id, label: a.name })),
+  ];
 
   // 'cash' is not a tradeable portfolio asset — cash lives in Accounts, not here.
   const typeOptions: SelectOption[] = ASSET_TYPES.filter((value) => value !== 'cash').map(
@@ -96,18 +119,21 @@ export function TransactionForm({ initial, submitting, onSubmit, onCancel }: Tra
 
     const parsedFees = Number(fees);
     const trimmedNotes = notes.trim();
-    onSubmit({
-      symbol: symbol.trim().toUpperCase(),
-      name: name.trim(),
-      assetType,
-      side,
-      quantity: qty,
-      price: unitPrice,
-      currency,
-      date,
-      ...(fees.trim() !== '' && !Number.isNaN(parsedFees) ? { fees: parsedFees } : {}),
-      ...(trimmedNotes ? { notes: trimmedNotes } : {}),
-    });
+    onSubmit(
+      {
+        symbol: symbol.trim().toUpperCase(),
+        name: name.trim(),
+        assetType,
+        side,
+        quantity: qty,
+        price: unitPrice,
+        currency,
+        date,
+        ...(fees.trim() !== '' && !Number.isNaN(parsedFees) ? { fees: parsedFees } : {}),
+        ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+      },
+      accountId || null,
+    );
   };
 
   return (
@@ -210,6 +236,17 @@ export function TransactionForm({ initial, submitting, onSubmit, onCancel }: Tra
           required
         />
       </div>
+
+      {investmentAccounts.length > 0 && (
+        <SelectField
+          id="tx-account"
+          label={t('portfolio.fields.account')}
+          value={accountId}
+          onChange={setAccountId}
+          options={accountOptions}
+          hint={t('portfolio.fields.accountHint')}
+        />
+      )}
 
       <TextField
         id="tx-fees"

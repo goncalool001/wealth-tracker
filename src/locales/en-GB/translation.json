@@ -182,7 +182,9 @@
       "currency": "Currency",
       "date": "Date",
       "fees": "Fees",
-      "notes": "Notes"
+      "notes": "Notes",
+      "account": "Account",
+      "accountHint": "Which investment account holds this — leave on Auto to use the default for its type."
     },
     "sides": {
       "buy": "Buy",

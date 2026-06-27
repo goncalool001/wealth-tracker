@@ -182,7 +182,9 @@
       "currency": "Moeda",
       "date": "Data",
       "fees": "Comissões",
-      "notes": "Notas"
+      "notes": "Notas",
+      "account": "Conta",
+      "accountHint": "Em que conta de investimento fica esta posição — deixa em Automático para usar o padrão do tipo."
     },
     "sides": {
       "buy": "Compra",

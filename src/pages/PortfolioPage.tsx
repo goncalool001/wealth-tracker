@@ -57,7 +57,7 @@ export function PortfolioPage() {
   };
   const closeForm = () => setFormOpen(false);
 
-  const handleSubmit = async (input: CreateInput<Transaction>) => {
+  const handleSubmit = async (input: CreateInput<Transaction>, accountId: string | null) => {
     try {
       if (editing) {
         await updateTx.mutateAsync({ id: editing.id, patch: input });
@@ -66,6 +66,8 @@ export function PortfolioPage() {
         await createTx.mutateAsync(input);
         toast.success(t('portfolio.created'));
       }
+      // Route this symbol's holdings to the chosen account (null = class default).
+      if ((accounts ?? []).length > 0) holdingMap.setMapping(input.symbol, accountId);
       closeForm();
     } catch {
       toast.error(t('portfolio.saveError'));
@@ -173,6 +175,8 @@ export function PortfolioPage() {
           key={editing?.id ?? 'new'}
           initial={editing ?? undefined}
           submitting={submitting}
+          accounts={accounts ?? []}
+          initialAccountId={editing ? holdingMap.map[editing.symbol.toUpperCase()] : undefined}
           onSubmit={handleSubmit}
           onCancel={closeForm}
         />
