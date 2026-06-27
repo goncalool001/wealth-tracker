@@ -242,13 +242,17 @@
     "empty": "Ainda não há registos mensais",
     "emptyBody": "Regista o teu rendimento, despesas e poupança mensais para acompanhares as finanças ao longo do tempo.",
     "savingsRate": "Taxa de Poupança",
+    "savings": "Poupança",
     "surplus": "Excedente Mensal",
     "investmentRate": "Taxa de Investimento",
     "avgSavingsRate": "Taxa média de poupança",
     "history": "Histórico",
+    "needsEndBalance": "Adicionar saldo final",
+    "deployedBreakdown": "Investido {{invested}} · Vendido {{sold}} · Líquido aplicado {{net}} usado na poupança",
     "charts": {
       "savingsRate": "Evolução da taxa de poupança",
-      "incomeExpense": "Rendimento vs despesas"
+      "incomeExpense": "Rendimento, despesas e poupança",
+      "netDeployed": "Capital líquido aplicado em investimentos"
     },
     "income": "Rendimento",
     "expenses": "Despesas",
@@ -259,6 +263,11 @@
     "fields": {
       "month": "Mês",
       "salary": "Salário / rendimento",
+      "income": "Rendimento recebido",
+      "incomeHint": "Total deste mês — o que o Planeamento lê como o teu salário.",
+      "endCash": "Dinheiro no fim do mês",
+      "endCashHint": "O teu dinheiro total no fim do mês. A poupança é derivada da variação.",
+      "endCashPrefillHint": "Pré-preenchido a partir do Total em Dinheiro das contas — ajusta ao valor real.",
       "expenses": "Despesas",
       "saved": "Poupado",
       "invested": "Investido",

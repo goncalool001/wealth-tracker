@@ -1,5 +1,6 @@
 import { migrateHoldingAccountMap } from '@/services/migrations/migrateHoldingAccountMap';
 import { migrateGoals } from '@/services/migrations/migrateGoals';
+import { migrateMonthly } from '@/services/migrations/migrateMonthly';
 
 /**
  * Runs all data migrations for a user, in order. Each migration is idempotent
@@ -9,4 +10,5 @@ import { migrateGoals } from '@/services/migrations/migrateGoals';
 export async function runMigrations(uid: string): Promise<void> {
   await migrateHoldingAccountMap(uid);
   await migrateGoals(uid);
+  await migrateMonthly(uid);
 }

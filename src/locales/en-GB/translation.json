@@ -242,13 +242,17 @@
     "empty": "No monthly entries yet",
     "emptyBody": "Log your monthly income, expenses and savings to track your finances over time.",
     "savingsRate": "Savings Rate",
+    "savings": "Savings",
     "surplus": "Monthly Surplus",
     "investmentRate": "Investment Rate",
     "avgSavingsRate": "Avg savings rate",
     "history": "History",
+    "needsEndBalance": "Add end balance",
+    "deployedBreakdown": "Invested {{invested}} · Sold {{sold}} · Net deployed {{net}} used in savings",
     "charts": {
       "savingsRate": "Savings rate trend",
-      "incomeExpense": "Income vs expenses"
+      "incomeExpense": "Income, expenses & savings",
+      "netDeployed": "Net deployed into investments"
     },
     "income": "Income",
     "expenses": "Expenses",
@@ -259,6 +263,11 @@
     "fields": {
       "month": "Month",
       "salary": "Salary / income",
+      "income": "Income received",
+      "incomeHint": "Total in this month — what Planning reads as your salary.",
+      "endCash": "End-of-month cash",
+      "endCashHint": "Your total cash at month end. Savings is derived from how it changed.",
+      "endCashPrefillHint": "Prefilled from your Accounts Total Cash — adjust to the real close.",
       "expenses": "Expenses",
       "saved": "Saved",
       "invested": "Invested",

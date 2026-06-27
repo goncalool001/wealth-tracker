@@ -25,7 +25,7 @@ const transactions: CreateInput<Transaction>[] = [
   { symbol: 'AAPL', name: 'Apple Inc.', assetType: 'stock', side: 'buy', quantity: 10, price: 150, currency: 'USD', date: '2024-03-15' },
   { symbol: 'MSFT', name: 'Microsoft Corp.', assetType: 'stock', side: 'buy', quantity: 5, price: 320, currency: 'USD', date: '2024-07-01' },
   { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 25, price: 105, currency: 'EUR', date: '2024-05-20' },
-  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 10, price: 110, currency: 'EUR', date: '2024-11-15' },
+  { symbol: 'VWCE', name: 'Vanguard FTSE All-World', assetType: 'etf', side: 'buy', quantity: 10, price: 110, currency: 'EUR', date: '2026-04-15' },
   { symbol: 'BTC', name: 'Bitcoin', assetType: 'crypto', side: 'buy', quantity: 0.05, price: 38000, currency: 'EUR', date: '2024-01-10' },
   { symbol: 'ETH', name: 'Ethereum', assetType: 'crypto', side: 'buy', quantity: 0.5, price: 2200, currency: 'EUR', date: '2024-02-14' },
 ];
@@ -36,13 +36,16 @@ const goals: CreateInput<Goal>[] = [
   { name: 'Dream Trip', targetAmount: 6000, manualCurrentAmount: 2400, linkedAccountIds: [], currency: 'EUR', targetDate: '2026-09-01' },
 ];
 
+// Income + recorded end-of-month cash; everything else is derived. The earliest
+// month carries an explicit startCash seed so the chain is deterministic. A VWCE
+// buy lands in 2026-04, so that month shows net deployed alongside a cash dip.
 const monthly: CreateInput<MonthlyEntry>[] = [
-  { month: '2025-12', salary: 3200, expenses: 1850, saved: 850, invested: 500, currency: 'EUR' },
-  { month: '2026-01', salary: 3200, expenses: 2100, saved: 600, invested: 500, currency: 'EUR' },
-  { month: '2026-02', salary: 3200, expenses: 1780, saved: 920, invested: 500, currency: 'EUR' },
-  { month: '2026-03', salary: 3350, expenses: 1900, saved: 950, invested: 500, currency: 'EUR' },
-  { month: '2026-04', salary: 3350, expenses: 2050, saved: 800, invested: 500, currency: 'EUR' },
-  { month: '2026-05', salary: 3350, expenses: 1820, saved: 1030, invested: 500, currency: 'EUR' },
+  { month: '2025-12', income: 3200, endCash: 15650, startCash: 14800, currency: 'EUR' }, // +850
+  { month: '2026-01', income: 3200, endCash: 16250, currency: 'EUR' }, // +600
+  { month: '2026-02', income: 3200, endCash: 17170, currency: 'EUR' }, // +920
+  { month: '2026-03', income: 3350, endCash: 18120, currency: 'EUR' }, // +950
+  { month: '2026-04', income: 3350, endCash: 17820, currency: 'EUR' }, // ΔCash −300 + buys 1100 → savings 800
+  { month: '2026-05', income: 3350, endCash: 18850, currency: 'EUR' }, // +1030
 ];
 
 /** ~90 trailing daily snapshots (ending yesterday) trending up, for history charts. */

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Plus, CalendarRange } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -13,13 +13,15 @@ import { MonthlyCharts } from '@/components/monthly/MonthlyCharts';
 import { MonthlyList } from '@/components/monthly/MonthlyList';
 import { MonthlyForm } from '@/components/forms/MonthlyForm';
 import { useMonthly, useUpsertMonthly, useDeleteMonthly } from '@/hooks/useMonthly';
+import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { toast } from '@/store/toastStore';
 import type { MonthlyEntry } from '@/types/monthly';
 import type { CreateInput } from '@/types/common';
 
 export function MonthlyPage() {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch } = useMonthly();
+  const { isLoading, isError, refetch } = useMonthly();
+  const { finance } = useDerivedFinance();
   const upsertMonthly = useUpsertMonthly();
   const deleteMonthly = useDeleteMonthly();
 
@@ -27,14 +29,9 @@ export function MonthlyPage() {
   const [editing, setEditing] = useState<MonthlyEntry | null>(null);
   const [deleting, setDeleting] = useState<MonthlyEntry | null>(null);
 
-  const entries = useMemo(() => data ?? [], [data]);
-  const latest = useMemo(
-    () =>
-      entries.length > 0
-        ? [...entries].sort((a, b) => b.month.localeCompare(a.month))[0]
-        : null,
-    [entries],
-  );
+  const rows = finance.monthly.rows;
+  const latest = finance.monthly.latest;
+  const defaultEndCash = finance.accountTotals.totalCashEur;
   const submitting = upsertMonthly.isPending;
 
   const openCreate = () => {
@@ -89,7 +86,7 @@ export function MonthlyPage() {
       );
     }
     if (isError) return <ErrorState onRetry={() => void refetch()} />;
-    if (entries.length === 0) {
+    if (rows.length === 0) {
       return (
         <EmptyState
           icon={CalendarRange}
@@ -102,8 +99,8 @@ export function MonthlyPage() {
     return (
       <div className="space-y-6">
         {latest && <MonthlySummaryCards latest={latest} />}
-        {entries.length > 1 && <MonthlyCharts entries={entries} />}
-        <MonthlyList entries={entries} onEdit={openEdit} onDelete={setDeleting} />
+        {rows.length > 1 && <MonthlyCharts rows={rows} />}
+        <MonthlyList rows={rows} onEdit={openEdit} onDelete={setDeleting} />
       </div>
     );
   };
@@ -113,7 +110,7 @@ export function MonthlyPage() {
       <PageHeader
         title={t('pages.monthly.title')}
         subtitle={t('pages.monthly.subtitle')}
-        actions={entries.length > 0 ? addButton : undefined}
+        actions={rows.length > 0 ? addButton : undefined}
       />
 
       {renderBody()}
@@ -127,6 +124,7 @@ export function MonthlyPage() {
           key={editing?.id ?? 'new'}
           initial={editing ?? undefined}
           submitting={submitting}
+          defaultEndCash={defaultEndCash}
           onSubmit={handleSubmit}
           onCancel={closeForm}
         />

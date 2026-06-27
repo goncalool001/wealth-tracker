@@ -1,21 +1,16 @@
 import { derivePortfolio } from '@/services/calc/portfolio';
-import {
-  averageMonthlyContribution,
-  deriveMonthlyRates,
-  sortByMonth,
-} from '@/services/calc/monthly';
 import { deriveGoal } from '@/services/calc/goals';
 import {
   deriveAccountBalances,
   investedReconciles,
 } from '@/services/derive/deriveAccountBalances';
 import { deriveGoalCurrent } from '@/services/derive/deriveGoalCurrent';
-import type {
-  DeriveFinanceInput,
-  DerivedFinance,
-  GoalRow,
-  MonthlyRow,
-} from '@/services/derive/types';
+import {
+  averageMonthlySavings,
+  deriveMonthlyEngine,
+  deriveMonthlyTxTotals,
+} from '@/services/derive/monthlyEngine';
+import type { DeriveFinanceInput, DerivedFinance, GoalRow } from '@/services/derive/types';
 
 /**
  * Pure orchestrator: derives the entire finance graph from the raw collections
@@ -54,17 +49,18 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
     });
   }
 
-  const entries = sortByMonth(monthly);
-  const avgMonthlyContribution = averageMonthlyContribution(monthly);
-  const rows: MonthlyRow[] = entries.map((entry) => ({
-    entry,
-    rates: deriveMonthlyRates(entry),
-  }));
-  const latest = rows.length > 0 ? rows[rows.length - 1] : null;
+  // Monthly engine: invested/sold from this month's transactions, start cash
+  // chained from the prior month (earliest seeds from Total Cash), savings =
+  // netDeployed + ΔCash.
+  const txTotals = deriveMonthlyTxTotals(transactions);
+  const monthlyRows = deriveMonthlyEngine(monthly, txTotals, accountBalances.totalCashEur);
+  const avgMonthlySavings = averageMonthlySavings(monthlyRows);
+  const latest = monthlyRows.length > 0 ? monthlyRows[monthlyRows.length - 1] : null;
 
+  // Goal completion forecasts read the trailing-average net savings.
   const goalRows: GoalRow[] = goals.map((goal) => {
     const current = deriveGoalCurrent(goal, accountBalances);
-    return { goal, current, derived: deriveGoal(goal, current, avgMonthlyContribution) };
+    return { goal, current, derived: deriveGoal(goal, current, avgMonthlySavings) };
   });
 
   return {
@@ -72,7 +68,7 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
     accountBalances,
     accountTotals,
     netWorth,
-    monthly: { entries, rows, latest, avgMonthlyContribution },
+    monthly: { rows: monthlyRows, latest, avgMonthlySavings },
     goals: goalRows,
   };
 }

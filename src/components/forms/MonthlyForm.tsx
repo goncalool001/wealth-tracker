@@ -10,28 +10,41 @@ import type { CreateInput } from '@/types/common';
 interface MonthlyFormProps {
   initial?: MonthlyEntry;
   submitting: boolean;
+  /** Accounts Total Cash (EUR) used to prefill end cash for a new month. */
+  defaultEndCash?: number;
   onSubmit: (id: string, data: CreateInput<MonthlyEntry>) => void;
   onCancel: () => void;
 }
 
 interface FormErrors {
   month?: string;
-  salary?: string;
-  expenses?: string;
-  saved?: string;
-  invested?: string;
+  income?: string;
+  endCash?: string;
 }
 
 const numberError = (value: string): boolean =>
   value.trim() === '' || Number.isNaN(Number(value)) || Number(value) < 0;
 
-export function MonthlyForm({ initial, submitting, onSubmit, onCancel }: MonthlyFormProps) {
+export function MonthlyForm({
+  initial,
+  submitting,
+  defaultEndCash,
+  onSubmit,
+  onCancel,
+}: MonthlyFormProps) {
   const { t } = useTranslation();
+  const prefillEndCash =
+    defaultEndCash != null && Number.isFinite(defaultEndCash)
+      ? String(Math.round(defaultEndCash))
+      : '';
+
   const [month, setMonth] = useState(initial?.month ?? currentMonth());
-  const [salary, setSalary] = useState(initial ? String(initial.salary) : '');
-  const [expenses, setExpenses] = useState(initial ? String(initial.expenses) : '');
-  const [saved, setSaved] = useState(initial ? String(initial.saved) : '');
-  const [invested, setInvested] = useState(initial ? String(initial.invested) : '');
+  const [income, setIncome] = useState(initial ? String(initial.income) : '');
+  const [endCash, setEndCash] = useState(() => {
+    if (!initial) return prefillEndCash;
+    // A month flagged by migration has no real end balance yet — prompt for it.
+    return initial.needsEndBalance ? '' : String(initial.endCash);
+  });
   const [currency, setCurrency] = useState<CurrencyCode>(initial?.currency ?? 'EUR');
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [errors, setErrors] = useState<FormErrors>({});
@@ -45,21 +58,19 @@ export function MonthlyForm({ initial, submitting, onSubmit, onCancel }: Monthly
     e.preventDefault();
     const next: FormErrors = {};
     if (!month) next.month = t('validation.required');
-    if (numberError(salary)) next.salary = t('validation.nonNegative');
-    if (numberError(expenses)) next.expenses = t('validation.nonNegative');
-    if (numberError(saved)) next.saved = t('validation.nonNegative');
-    if (numberError(invested)) next.invested = t('validation.nonNegative');
+    if (numberError(income)) next.income = t('validation.nonNegative');
+    if (numberError(endCash)) next.endCash = t('validation.nonNegative');
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
     const trimmedNotes = notes.trim();
     onSubmit(month, {
       month,
-      salary: Number(salary),
-      expenses: Number(expenses),
-      saved: Number(saved),
-      invested: Number(invested),
+      income: Number(income),
+      endCash: Number(endCash),
       currency,
+      ...(initial?.startCash != null ? { startCash: initial.startCash } : {}),
+      ...(initial?.incomeBreakdown ? { incomeBreakdown: initial.incomeBreakdown } : {}),
       ...(trimmedNotes ? { notes: trimmedNotes } : {}),
     });
   };
@@ -86,55 +97,31 @@ export function MonthlyForm({ initial, submitting, onSubmit, onCancel }: Monthly
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <TextField
-          id="m-salary"
-          label={t('monthly.fields.salary')}
-          value={salary}
-          onChange={setSalary}
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          error={errors.salary}
-          required
-        />
-        <TextField
-          id="m-expenses"
-          label={t('monthly.fields.expenses')}
-          value={expenses}
-          onChange={setExpenses}
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          error={errors.expenses}
-          required
-        />
-      </div>
+      <TextField
+        id="m-income"
+        label={t('monthly.fields.income')}
+        value={income}
+        onChange={setIncome}
+        type="number"
+        inputMode="decimal"
+        step="0.01"
+        error={errors.income}
+        hint={t('monthly.fields.incomeHint')}
+        required
+      />
 
-      <div className="grid grid-cols-2 gap-4">
-        <TextField
-          id="m-saved"
-          label={t('monthly.fields.saved')}
-          value={saved}
-          onChange={setSaved}
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          error={errors.saved}
-          required
-        />
-        <TextField
-          id="m-invested"
-          label={t('monthly.fields.invested')}
-          value={invested}
-          onChange={setInvested}
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          error={errors.invested}
-          required
-        />
-      </div>
+      <TextField
+        id="m-endcash"
+        label={t('monthly.fields.endCash')}
+        value={endCash}
+        onChange={setEndCash}
+        type="number"
+        inputMode="decimal"
+        step="0.01"
+        error={errors.endCash}
+        hint={initial ? t('monthly.fields.endCashHint') : t('monthly.fields.endCashPrefillHint')}
+        required
+      />
 
       <TextAreaField
         id="m-notes"

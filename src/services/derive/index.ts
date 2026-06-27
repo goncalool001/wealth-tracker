@@ -6,14 +6,19 @@ export {
   investedReconciles,
 } from '@/services/derive/deriveAccountBalances';
 export { deriveGoalCurrent } from '@/services/derive/deriveGoalCurrent';
+export {
+  deriveMonthlyEngine,
+  deriveMonthlyTxTotals,
+  averageMonthlySavings,
+} from '@/services/derive/monthlyEngine';
 export type {
   AccountHolding,
   DerivedAccountBalances,
 } from '@/services/derive/deriveAccountBalances';
+export type { MonthlyComputed, MonthlyTxTotals } from '@/services/derive/monthlyEngine';
 export type {
   DeriveFinanceInput,
   DerivedFinance,
   DerivedMonthly,
-  MonthlyRow,
   GoalRow,
 } from '@/services/derive/types';

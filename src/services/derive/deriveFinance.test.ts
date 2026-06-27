@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { deriveFinance, investedReconciles, type DeriveFinanceInput } from '@/services/derive';
-import { derivePortfolio } from '@/services/calc/portfolio';
 import {
-  averageMonthlyContribution,
-  deriveMonthlyRates,
-  sortByMonth,
-} from '@/services/calc/monthly';
+  averageMonthlySavings,
+  deriveFinance,
+  investedReconciles,
+  type DeriveFinanceInput,
+} from '@/services/derive';
+import { derivePortfolio } from '@/services/calc/portfolio';
 import { deriveGoal } from '@/services/calc/goals';
 import type { Account } from '@/types/account';
 import type { Transaction } from '@/types/transaction';
@@ -52,12 +52,10 @@ const goal = (over: Partial<Goal>): Goal => ({
 });
 
 const month = (over: Partial<MonthlyEntry>): MonthlyEntry => ({
-  id: '2024-01',
-  month: '2024-01',
-  salary: 3000,
-  expenses: 2000,
-  saved: 500,
-  invested: 500,
+  id: '2024-05',
+  month: '2024-05',
+  income: 3000,
+  endCash: 0,
   currency: 'EUR',
   createdAt: 0,
   updatedAt: 0,
@@ -77,26 +75,23 @@ function fixture(): DeriveFinanceInput {
       ['AAPL', { symbol: 'AAPL', price: 120, currency: 'USD', changePercent: 0 }],
     ]),
     goals: [goal({ id: 'g1', targetAmount: 2604, manualCurrentAmount: 1302 })],
-    // Intentionally out of order to exercise chronological sorting.
+    // Months with no transactions, so savings = ΔCash. Cash seed = 1500 (bank+sav).
+    // 2024-05: 1500→2600 (+1100); 2024-06: 2600→3700 (+1100). Out of order on purpose.
     monthly: [
-      month({ id: '2024-02', month: '2024-02', saved: 600, invested: 600 }),
-      month({ id: '2024-01', month: '2024-01', saved: 500, invested: 500 }),
+      month({ id: '2024-06', month: '2024-06', income: 3000, endCash: 3700 }),
+      month({ id: '2024-05', month: '2024-05', income: 3000, endCash: 2600 }),
     ],
   };
 }
 
 describe('deriveFinance', () => {
-  it('reuses the portfolio/monthly/goal calc functions unchanged (golden)', () => {
+  it('reuses the portfolio/goal calc functions and feeds them derived inputs (golden)', () => {
     const input = fixture();
     const out = deriveFinance(input);
-    const avg = averageMonthlyContribution(input.monthly);
+    const avg = averageMonthlySavings(out.monthly.rows);
 
     expect(out.portfolio).toEqual(derivePortfolio(input.transactions, input.prices));
-    expect(out.monthly.entries).toEqual(sortByMonth(input.monthly));
-    expect(out.monthly.avgMonthlyContribution).toBe(avg);
-    out.monthly.rows.forEach((row) => {
-      expect(row.rates).toEqual(deriveMonthlyRates(row.entry));
-    });
+    // Goals are forecast from the trailing-average net savings.
     out.goals.forEach((row) => {
       expect(row.derived).toEqual(deriveGoal(row.goal, row.current, avg));
     });
@@ -125,10 +120,13 @@ describe('deriveFinance', () => {
 
   it('computes monthly + goal figures for the fixture', () => {
     const out = deriveFinance(fixture());
-    // avg contribution = ((500+500)+(600+600))/2 = 1100.
-    expect(out.monthly.avgMonthlyContribution).toBeCloseTo(1100);
-    expect(out.monthly.entries.map((e) => e.month)).toEqual(['2024-01', '2024-02']);
-    expect(out.monthly.latest?.entry.month).toBe('2024-02');
+    // Months chained from the 1500 cash seed; each adds 1100 → avg savings 1100.
+    expect(out.monthly.rows.map((r) => r.month)).toEqual(['2024-05', '2024-06']);
+    expect(out.monthly.rows[0].startCashEur).toBeCloseTo(1500);
+    expect(out.monthly.rows[0].savingsEur).toBeCloseTo(1100);
+    expect(out.monthly.rows[1].startCashEur).toBeCloseTo(2600);
+    expect(out.monthly.avgMonthlySavings).toBeCloseTo(1100);
+    expect(out.monthly.latest?.month).toBe('2024-06');
     // Goal: 1302/2604 = 50%; remaining 1302; ceil(1302/1100) = 2 months.
     const g = out.goals[0];
     expect(g.derived.progressPct).toBeCloseTo(50);
@@ -149,6 +147,6 @@ describe('deriveFinance', () => {
     expect(out.portfolio.positions).toEqual([]);
     expect(out.goals).toEqual([]);
     expect(out.monthly.latest).toBeNull();
-    expect(out.monthly.avgMonthlyContribution).toBe(0);
+    expect(out.monthly.avgMonthlySavings).toBe(0);
   });
 });

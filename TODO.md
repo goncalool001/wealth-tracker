@@ -194,12 +194,20 @@ current amount derived from linked accounts; (3) Monthly savings = `netDeployed 
 - [x] i18n (en-GB + pt-PT): `goals.fields.fundedBy`, `fundedByHint`/`fundedByEmptyHint`, `fromLinked`, `sharedAccounts`, `noAccounts`
 - [x] Green checks (tsc 0 · build · lint · 56 tests) + browser-verified (goal cards show derived currents, funded-by toggle hides manual field + shows hint, clean reload no errors) + commit
 
-### Phase 4 — Monthly Finance redesign ⏳ next
-- [ ] Inputs = income (+breakdown) + endCash; engine (startCash chaining, netDeployed, savings, rates)
-- [ ] Worked-example tests; migration (salary→income, back-solve endCash / needs-end-balance)
+### Phase 4 — Monthly Finance redesign ✅ done
+- [x] MonthlyEntry: removed `salary`/`expenses`/`saved`/`invested`; inputs are `income` + `endCash`; added `startCash?` (earliest-month seed), `incomeBreakdown?`, `needsEndBalance?`
+- [x] `services/derive/monthlyEngine.ts`: `deriveMonthlyTxTotals` (per-month Buy/Sell EUR), `deriveMonthlyEngine` (startCash chained from prior endCash / Total Cash seed; `savings = netDeployed + ΔCash`; expenses; rates; needs-end-balance → null savings), `averageMonthlySavings` (trailing net savings)
+- [x] `monthlyEngine.test.ts`: both worked examples (3000/5000→5500/Buys800 → 1300 @ 43.3%; Sells 300 → 1000 @ 33.3%), chaining, startCash override, income-0, needs-end-balance, tx totals, avg (9 tests)
+- [x] Bundle `DerivedMonthly` = `{ rows: MonthlyComputed[], latest, avgMonthlySavings }`; goal forecast + Planning prefill now read trailing-average net savings; removed `deriveMonthlyRates`/`averageMonthlyContribution`
+- [x] UI results-first: MonthlySummaryCards (Savings Rate/Savings/Expenses/Invested), MonthlyList (derived savings + sells breakdown + needs-end-balance prompt), MonthlyForm (income + endCash prefilled from Total Cash), 3 charts (savings-rate, income/expenses/savings stacked, net deployed), MonthlyPage/Dashboard via `finance.monthly`
+- [x] Migration `migrateMonthly` (idempotent, non-destructive via `update`): salary→income, back-solves endCash by chaining ΔCash≈old `saved` from the cash base; legacy fields preserved. Import/export + seed updated (income/endCash; a VWCE buy moved to 2026-04 so a month shows net deployed)
+- [x] i18n (en-GB + pt-PT): `monthly.savings`, `needsEndBalance`, `deployedBreakdown`, `charts.netDeployed`, `fields.income/endCash/*Hint`
+- [x] Green checks (tsc 0 · build · lint · 66 tests) + browser-verified (migration back-solved demo months, results cards + charts render, Add-month prefills endCash 15651, no errors) + commit
+- [ ] Deferred: incomeBreakdown editor UI (field exists; income entered as a single total for now)
 
-### Phase 5 — Cohesion ⏳
-- [ ] Rewire snapshots/Dashboard/Planning to the layer; badges + cross-links; e2e propagation test
+### Phase 5 — Cohesion ⏳ next
+- [ ] Rewire snapshots/Dashboard/Planning fully to the layer; affordance badges + cross-links; e2e propagation test
+- [ ] Note: Dashboard/Monthly/Goals/Accounts/Planning already read the layer (pulled forward by Phases 2–4); useNetWorth + useEnsureSnapshot still partly independent → consolidate + add the propagation test
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.

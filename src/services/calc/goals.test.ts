@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { deriveGoal } from '@/services/calc/goals';
-import { deriveMonthlyRates } from '@/services/calc/monthly';
 import { addMonths, todayIso } from '@/utils/date';
 import type { Goal } from '@/types/goal';
 
@@ -38,14 +37,5 @@ describe('deriveGoal', () => {
     const far = addMonths(todayIso(), 24);
     expect(deriveGoal(goal({ targetDate: soon }), 4000, 1000).status).toBe('behind');
     expect(deriveGoal(goal({ targetDate: far }), 4000, 1000).status).toBe('on_track');
-  });
-});
-
-describe('deriveMonthlyRates', () => {
-  it('computes surplus and rates from salary', () => {
-    const r = deriveMonthlyRates({ salary: 3000, expenses: 2000, saved: 800, invested: 200 });
-    expect(r.surplus).toBe(1000);
-    expect(r.savingsRate).toBeCloseTo(26.6667);
-    expect(r.investmentRate).toBeCloseTo(6.6667);
   });
 });

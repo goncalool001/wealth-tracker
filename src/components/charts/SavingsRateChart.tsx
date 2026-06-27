@@ -2,18 +2,16 @@ import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
-import { deriveMonthlyRates, sortByMonth } from '@/services/calc/monthly';
-import type { MonthlyEntry } from '@/types/monthly';
+import type { MonthlyComputed } from '@/services/derive';
 
 interface SavingsRateChartProps {
-  entries: MonthlyEntry[];
+  rows: MonthlyComputed[];
   height?: number;
 }
 
-export function SavingsRateChart({ entries, height = 280 }: SavingsRateChartProps) {
+export function SavingsRateChart({ rows, height = 280 }: SavingsRateChartProps) {
   const theme = useChartTheme();
   const fmt = useFormatters();
-  const sorted = sortByMonth(entries);
 
   const option: EChartsOption = {
     grid: { left: 8, right: 12, top: 16, bottom: 8, containLabel: true },
@@ -31,7 +29,7 @@ export function SavingsRateChart({ entries, height = 280 }: SavingsRateChartProp
     },
     xAxis: {
       type: 'category',
-      data: sorted.map((e) => fmt.month(e.month)),
+      data: rows.map((r) => fmt.month(r.month)),
       axisLabel: { color: theme.textMuted },
       axisLine: { lineStyle: { color: theme.axisLine } },
       axisTick: { show: false },
@@ -44,7 +42,7 @@ export function SavingsRateChart({ entries, height = 280 }: SavingsRateChartProp
     series: [
       {
         type: 'bar',
-        data: sorted.map((e) => Math.round(deriveMonthlyRates(e).savingsRate * 10) / 10),
+        data: rows.map((r) => (r.savingsRate === null ? 0 : Math.round(r.savingsRate * 10) / 10)),
         barWidth: '52%',
         itemStyle: { color: theme.palette[0], borderRadius: [6, 6, 0, 0] },
       },

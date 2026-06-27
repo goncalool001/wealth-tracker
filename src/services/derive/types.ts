@@ -6,9 +6,9 @@ import type { PriceQuote } from '@/types/market';
 import type { DerivedPortfolio } from '@/services/calc/portfolio';
 import type { AccountTotals } from '@/services/calc/accountTotals';
 import type { NetWorth } from '@/services/calc/netWorth';
-import type { MonthlyRates } from '@/services/calc/monthly';
 import type { GoalDerived } from '@/services/calc/goals';
 import type { DerivedAccountBalances } from '@/services/derive/deriveAccountBalances';
+import type { MonthlyComputed } from '@/services/derive/monthlyEngine';
 
 /** Raw, user-editable collections the derivation layer consumes. */
 export interface DeriveFinanceInput {
@@ -21,22 +21,14 @@ export interface DeriveFinanceInput {
   holdingAccountMap?: Record<string, string>;
 }
 
-/** A monthly entry paired with its derived rates. */
-export interface MonthlyRow {
-  entry: MonthlyEntry;
-  rates: MonthlyRates;
-}
-
 /** Monthly figures derived across all recorded months. */
 export interface DerivedMonthly {
-  /** Entries sorted chronologically (ascending). */
-  entries: MonthlyEntry[];
-  /** Each entry with its derived rates, chronological. */
-  rows: MonthlyRow[];
+  /** Each month fully derived (chained start cash, savings, rates), chronological. */
+  rows: MonthlyComputed[];
   /** Most recent month, or null when there are none. */
-  latest: MonthlyRow | null;
-  /** Average amount put aside per month, across all entries. */
-  avgMonthlyContribution: number;
+  latest: MonthlyComputed | null;
+  /** Trailing average of monthly net savings (EUR) — feeds goal forecast & planning. */
+  avgMonthlySavings: number;
 }
 
 /** A goal paired with its derived current amount and progress/forecast. */
