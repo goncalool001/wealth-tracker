@@ -316,6 +316,18 @@
     "account": "Adicionar conta",
     "monthly": "Adicionar mês"
   },
+  "charts": {
+    "portfolioTitle": "Valor da carteira",
+    "cashTitle": "Dinheiro ao longo do tempo",
+    "empty": "Este gráfico preenche-se após o primeiro fecho diário. Abrir a app todos os dias também regista um ponto.",
+    "ranges": { "30": "30D", "90": "90D", "180": "180D", "365": "1A" },
+    "series": {
+      "marketValue": "Valor de Mercado",
+      "totalCost": "Custo Total",
+      "pl": "G/P",
+      "totalCash": "Total em Dinheiro"
+    }
+  },
   "importExport": {
     "title": "Importar / Exportar",
     "subtitle": "Faz uma cópia dos teus dados ou importa-os de uma folha de cálculo.",

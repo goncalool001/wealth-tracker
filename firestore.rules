@@ -41,5 +41,13 @@ service cloud.firestore {
     match /daily_snapshots/{uid}/days/{dayId} {
       allow read, write: if isOwner(uid);
     }
+
+    // Per-user daily portfolio + cash/net-worth snapshots (doc id = date).
+    match /users/{uid}/portfolioSnapshots/{dayId} {
+      allow read, write: if isOwner(uid);
+    }
+    match /users/{uid}/accountSnapshots/{dayId} {
+      allow read, write: if isOwner(uid);
+    }
   }
 }

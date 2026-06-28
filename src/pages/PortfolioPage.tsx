@@ -12,10 +12,12 @@ import { ChartCard } from '@/components/charts/ChartCard';
 import { AllocationDonut } from '@/components/charts/AllocationDonut';
 import { TopHoldingsBar } from '@/components/charts/TopHoldingsBar';
 import { PortfolioSummaryCards } from '@/components/portfolio/PortfolioSummaryCards';
+import { PortfolioHistory } from '@/components/portfolio/PortfolioHistory';
 import { PositionsTable } from '@/components/portfolio/PositionsTable';
 import { TransactionsList } from '@/components/portfolio/TransactionsList';
 import { TransactionForm } from '@/components/forms/TransactionForm';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
+import { usePortfolioSnapshots } from '@/hooks/usePortfolioSnapshots';
 import { useAccounts } from '@/hooks/useAccounts';
 import { useHoldingAccountMap } from '@/hooks/useHoldingAccountMap';
 import {
@@ -37,6 +39,8 @@ export function PortfolioPage() {
   const { data: txData, refetch } = useTransactions();
   const transactions = txData ?? [];
   const { data: accounts } = useAccounts();
+  const { data: snapshotsData } = usePortfolioSnapshots();
+  const snapshots = snapshotsData ?? [];
   const holdingMap = useHoldingAccountMap();
   const createTx = useCreateTransaction();
   const updateTx = useUpdateTransaction();
@@ -130,6 +134,8 @@ export function PortfolioPage() {
     return (
       <div className="space-y-6">
         <PortfolioSummaryCards summary={summary} />
+
+        <PortfolioHistory snapshots={snapshots} />
 
         {hasPositions && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

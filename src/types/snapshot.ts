@@ -14,3 +14,30 @@ export interface DailySnapshot extends BaseDoc {
   /** Per-goal progress percentage (0–100), keyed by goal id. */
   goalProgress: Record<string, number>;
 }
+
+/**
+ * Daily portfolio value point at `users/{uid}/portfolioSnapshots/{YYYY-MM-DD}`.
+ * Written on app open and by the daily Vercel cron. Doc id is the date.
+ */
+export interface PortfolioSnapshot extends BaseDoc {
+  date: string;
+  /** Σ market value across holdings (EUR). */
+  marketValue: number;
+  /** Σ cost basis across holdings (EUR). */
+  totalCost: number;
+  /** marketValue − totalCost (EUR). */
+  pl: number;
+  currency: string;
+}
+
+/**
+ * Daily cash/net-worth point at `users/{uid}/accountSnapshots/{YYYY-MM-DD}`.
+ * Powers the Accounts cash chart (and a future Dashboard net-worth chart).
+ */
+export interface AccountSnapshot extends BaseDoc {
+  date: string;
+  totalCash: number;
+  totalInvested: number;
+  netWorth: number;
+  currency: string;
+}

@@ -2,14 +2,18 @@ import { accountsService } from '@/services/firestore/accountsService';
 import { transactionsService } from '@/services/firestore/transactionsService';
 import { goalsService } from '@/services/firestore/goalsService';
 import { monthlyService } from '@/services/firestore/monthlyService';
-import { snapshotsService } from '@/services/firestore/snapshotsService';
+import {
+  accountSnapshotsService,
+  portfolioSnapshotsService,
+  snapshotsService,
+} from '@/services/firestore/snapshotsService';
 import { addDays, todayIso } from '@/utils/date';
 import type { CreateInput } from '@/types/common';
 import type { Account } from '@/types/account';
 import type { Transaction } from '@/types/transaction';
 import type { Goal } from '@/types/goal';
 import type { MonthlyEntry } from '@/types/monthly';
-import type { DailySnapshot } from '@/types/snapshot';
+import type { AccountSnapshot, DailySnapshot, PortfolioSnapshot } from '@/types/snapshot';
 
 const SEED_FLAG = 'wt:seeded';
 
@@ -59,23 +63,57 @@ const monthly: CreateInput<MonthlyEntry>[] = [
   { month: '2026-06', income: 3350, endCash: 19400, currency: 'EUR' }, // ΔCash +550 + VWCE 684
 ];
 
-/** ~90 trailing daily snapshots (ending yesterday) trending up, for history charts. */
-function buildSeedSnapshots(): CreateInput<DailySnapshot>[] {
+interface SeedHistory {
+  daily: CreateInput<DailySnapshot>[];
+  portfolio: CreateInput<PortfolioSnapshot>[];
+  accounts: CreateInput<AccountSnapshot>[];
+}
+
+/**
+ * ~90 trailing days of consistent history (ending yesterday), trending up — for
+ * the Dashboard, Portfolio value, and Accounts cash charts. Market value, cash
+ * and net worth stay coherent across the three collections; cost basis rises
+ * more slowly than market value so P/L grows over the window.
+ */
+function buildHistory(): SeedHistory {
   const days = 90;
   const start = 21000;
   const end = 28500;
-  const snapshots: CreateInput<DailySnapshot>[] = [];
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const history: SeedHistory = { daily: [], portfolio: [], accounts: [] };
+
   for (let i = days; i >= 1; i -= 1) {
     const date = addDays(todayIso(), -i);
     const progress = (days - i) / days;
-    const trend = start + (end - start) * progress;
     const noise = Math.sin(i / 3) * 250 + Math.cos(i / 7) * 180;
-    const netWorthEur = Math.round((trend + noise) * 100) / 100;
-    const portfolioValueEur = Math.round(netWorthEur * 0.45 * 100) / 100;
-    const cashEur = Math.round((netWorthEur - portfolioValueEur) * 100) / 100;
-    snapshots.push({ date, netWorthEur, portfolioValueEur, cashEur, goalProgress: {} });
+    const netWorth = r2(start + (end - start) * progress + noise);
+    const marketValue = r2(netWorth * 0.45);
+    const cash = r2(netWorth - marketValue);
+    const totalCost = r2(marketValue * (0.92 - 0.12 * progress));
+
+    history.daily.push({
+      date,
+      netWorthEur: netWorth,
+      portfolioValueEur: marketValue,
+      cashEur: cash,
+      goalProgress: {},
+    });
+    history.portfolio.push({
+      date,
+      marketValue,
+      totalCost,
+      pl: r2(marketValue - totalCost),
+      currency: 'EUR',
+    });
+    history.accounts.push({
+      date,
+      totalCash: cash,
+      totalInvested: marketValue,
+      netWorth,
+      currency: 'EUR',
+    });
   }
-  return snapshots;
+  return history;
 }
 
 /**
@@ -88,13 +126,16 @@ export async function ensureDemoSeed(uid: string): Promise<void> {
   // Mark first so concurrent callers don't double-seed.
   localStorage.setItem(flagKey, '1');
 
+  const history = buildHistory();
   try {
     await Promise.all([
       ...accounts.map((a) => accountsService.create(uid, a)),
       ...transactions.map((t) => transactionsService.create(uid, t)),
       ...goals.map((g) => goalsService.create(uid, g)),
       ...monthly.map((m) => monthlyService.set(uid, m.month, m)),
-      ...buildSeedSnapshots().map((s) => snapshotsService.set(uid, s.date, s)),
+      ...history.daily.map((s) => snapshotsService.set(uid, s.date, s)),
+      ...history.portfolio.map((s) => portfolioSnapshotsService.set(uid, s.date, s)),
+      ...history.accounts.map((s) => accountSnapshotsService.set(uid, s.date, s)),
     ]);
   } catch {
     // If seeding fails, allow a retry on next load.

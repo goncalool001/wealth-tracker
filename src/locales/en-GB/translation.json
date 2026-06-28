@@ -316,6 +316,18 @@
     "account": "Add account",
     "monthly": "Add month"
   },
+  "charts": {
+    "portfolioTitle": "Portfolio value",
+    "cashTitle": "Cash over time",
+    "empty": "This chart fills in after your first daily close. Opening the app each day also records a point.",
+    "ranges": { "30": "30D", "90": "90D", "180": "180D", "365": "1Y" },
+    "series": {
+      "marketValue": "Market Value",
+      "totalCost": "Total Cost",
+      "pl": "P/L",
+      "totalCash": "Total Cash"
+    }
+  },
   "importExport": {
     "title": "Import / Export",
     "subtitle": "Back up your data or bring it in from a spreadsheet.",

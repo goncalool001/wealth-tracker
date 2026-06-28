@@ -4,6 +4,12 @@ import { persist } from 'zustand/middleware';
 export type Theme = 'light' | 'dark';
 export type Language = 'en-GB' | 'pt-PT';
 export type QuickAction = 'account' | 'transaction' | 'goal' | 'monthly';
+/** History-chart time window in days. */
+export type ChartRangeDays = 30 | 90 | 180 | 365;
+/** Geography breakdown view mode. */
+export type GeoView = 'map' | 'chart';
+/** Dashboard trailing-average window in months. */
+export type DashboardWindow = 3 | 6 | 12;
 
 interface UiState {
   theme: Theme;
@@ -14,6 +20,12 @@ interface UiState {
   importExportOpen: boolean;
   /** Active quick-action modal from the FAB (not persisted). */
   quickAction: QuickAction | null;
+  /** History-chart range (Portfolio + Accounts), not persisted. */
+  chartRangeDays: ChartRangeDays;
+  /** Geography breakdown map/chart toggle, not persisted. */
+  geoView: GeoView;
+  /** Dashboard card averages window, not persisted. */
+  dashboardWindow: DashboardWindow;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   setLanguage: (language: Language) => void;
@@ -21,6 +33,9 @@ interface UiState {
   toggleSidebar: () => void;
   setImportExportOpen: (open: boolean) => void;
   setQuickAction: (action: QuickAction | null) => void;
+  setChartRangeDays: (days: ChartRangeDays) => void;
+  setGeoView: (view: GeoView) => void;
+  setDashboardWindow: (window: DashboardWindow) => void;
 }
 
 const prefersDark = () =>
@@ -35,6 +50,9 @@ export const useUiStore = create<UiState>()(
       sidebarOpen: false,
       importExportOpen: false,
       quickAction: null,
+      chartRangeDays: 90,
+      geoView: 'map',
+      dashboardWindow: 3,
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setLanguage: (language) => set({ language }),
@@ -42,6 +60,9 @@ export const useUiStore = create<UiState>()(
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
       setImportExportOpen: (importExportOpen) => set({ importExportOpen }),
       setQuickAction: (quickAction) => set({ quickAction }),
+      setChartRangeDays: (chartRangeDays) => set({ chartRangeDays }),
+      setGeoView: (geoView) => set({ geoView }),
+      setDashboardWindow: (dashboardWindow) => set({ dashboardWindow }),
     }),
     {
       name: 'wt-theme',

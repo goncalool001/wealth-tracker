@@ -103,6 +103,24 @@ Copy `.env.example` to `.env.local` and fill in what you have — **everything i
 | `VITE_USE_MARKET_PROXY` | client | `true` to use live prices via `/api`; else mock provider. |
 | `FINNHUB_API_KEY` | server (`/api`) | Stocks/ETFs upstream. Never exposed to the browser. |
 | `COINGECKO_API_KEY` | server (`/api`) | Crypto upstream (optional). |
+| `CRON_SECRET` | server (cron) | Guards `/api/cron/portfolio-snapshot`. Only needed to enable the daily cron. |
+| `FIREBASE_SERVICE_ACCOUNT` | server (cron) | Service-account JSON for server-side snapshot writes. Only needed to enable the cron. |
+
+### Snapshot history & the daily cron
+
+The Portfolio value chart and Accounts cash chart read daily points from
+`users/{uid}/portfolioSnapshots` and `users/{uid}/accountSnapshots`. These are written
+**client-side on every app open** (works in demo and Firebase modes, no server needed) —
+that is the primary mechanism. A **Vercel cron** (`api/cron/portfolio-snapshot.ts`, scheduled
+`0 18 * * *` in `vercel.json`) backfills points for days a user doesn't open the app.
+
+The cron is **scaffolded but not enabled by default** — it needs server-side Firestore writes,
+which require: (1) `pnpm add firebase-admin`, (2) a `FIREBASE_SERVICE_ACCOUNT` JSON env, and
+(3) `CRON_SECRET`. Verify locally with `vercel dev` then
+`curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/portfolio-snapshot`.
+
+No composite Firestore index is required: the snapshot collections are read by fetching the
+subcollection and sorting client-side (single-field `date` ordering is auto-indexed).
 
 ---
 

@@ -5,6 +5,9 @@ export const queryKeys = {
   goals: (uid: string) => ['goals', uid] as const,
   monthly: (uid: string) => ['monthly', uid] as const,
   snapshots: (uid: string) => ['snapshots', uid] as const,
+  portfolioSnapshots: (uid: string) => ['portfolioSnapshots', uid] as const,
+  accountSnapshots: (uid: string) => ['accountSnapshots', uid] as const,
   holdingAccountMap: (uid: string) => ['holdingAccountMap', uid] as const,
+  assetMetadata: (uid: string) => ['assetMetadata', uid] as const,
   price: (symbol: string) => ['price', symbol] as const,
 } as const;

@@ -231,6 +231,22 @@ current amount derived from linked accounts; (3) Monthly savings = `netDeployed 
 
 **Interconnected-system rebuild complete** — all 5 phases shipped. One source of truth (`services/derive`), every page reads `useDerivedFinance`, editing one input propagates everywhere and reconciles to the cent.
 
+## Visual enhancements (Portfolio / Accounts / Dashboard)
+
+Scope decisions: **client-first + scaffold server** (charts + on-open snapshots work in demo now; cron + scrapers are documented, ready-to-enable on a Firebase+Vercel deploy). Geography: **bar + map**.
+
+### Phase 1 — Portfolio line chart + daily snapshot cron ✅ done
+- [x] New collections `users/{uid}/portfolioSnapshots` + `accountSnapshots` (types, services, queryKeys, `usePortfolioSnapshots`/`useAccountSnapshots`)
+- [x] `useEnsureSnapshot` writes all three snapshots on open (idempotent, batched) from the bundle; ~90-day demo history seeded for all three (consistent trends)
+- [x] `PortfolioHistory` chart: Market Value (area-gradient line) + Total Cost (dashed) + P/L (bars on a secondary axis); collapsible, crosshair tooltip, 30/90/180/365 toggle (`ChartRangeToggle`, Zustand), empty state, theme-aware
+- [x] Cron scaffold `api/cron/portfolio-snapshot.ts` + pure `api/_derive.ts`; CRON_SECRET guard; `vercel.json` schedule `0 18 * * *`; firestore.rules for both collections; README + .env.example (`CRON_SECRET`, `FIREBASE_SERVICE_ACCOUNT`)
+- [x] No composite index needed (client-side sort; single-field date auto-indexed) — documented
+- [x] Green checks (tsc 0 · build · lint · 67 tests) + browser-verified (chart renders 3 series + dual axis + crosshair tooltip, 91 snapshots seeded, range toggle works, no console errors) + commit
+
+### Phase 2 — Portfolio sector/country intelligence ⏳
+### Phase 3 — Accounts cash chart + cash/invested donut ⏳
+### Phase 4 — Dashboard card averages (3M/6M/12M) ⏳
+
 #### Deferred (with reason)
 - incomeBreakdown editor UI (field + storage exist; income entered as a single total)
 - IncomeExpenseChart "stacks to income" visual is imperfect for overspend (negative-savings) months — figures are correct in cards/list/tooltip; chart redesign deferred
