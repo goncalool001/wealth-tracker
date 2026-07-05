@@ -8,6 +8,7 @@ export const queryKeys = {
   portfolioSnapshots: (uid: string) => ['portfolioSnapshots', uid] as const,
   accountSnapshots: (uid: string) => ['accountSnapshots', uid] as const,
   holdingAccountMap: (uid: string) => ['holdingAccountMap', uid] as const,
-  assetMetadata: (uid: string) => ['assetMetadata', uid] as const,
+  assetMetadataCache: (uid: string) => ['assetMetadataCache', uid] as const,
+  assetMetadataOverrides: (uid: string) => ['assetMetadataOverrides', uid] as const,
   price: (symbol: string) => ['price', symbol] as const,
 } as const;

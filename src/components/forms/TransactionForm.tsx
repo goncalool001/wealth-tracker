@@ -57,6 +57,7 @@ export function TransactionForm({
   const [currency, setCurrency] = useState<CurrencyCode>(initial?.currency ?? 'EUR');
   const [date, setDate] = useState(initial?.date ?? todayIso());
   const [fees, setFees] = useState(initial?.fees != null ? String(initial.fees) : '');
+  const [isin, setIsin] = useState(initial?.isin ?? '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [accountId, setAccountId] = useState(initialAccountId ?? '');
   const [errors, setErrors] = useState<FormErrors>({});
@@ -130,6 +131,7 @@ export function TransactionForm({
         currency,
         date,
         ...(fees.trim() !== '' && !Number.isNaN(parsedFees) ? { fees: parsedFees } : {}),
+        ...(isin.trim() ? { isin: isin.trim().toUpperCase() } : {}),
         ...(trimmedNotes ? { notes: trimmedNotes } : {}),
       },
       accountId || null,
@@ -257,6 +259,17 @@ export function TransactionForm({
         inputMode="decimal"
         step="any"
       />
+
+      {assetType === 'etf' && (
+        <TextField
+          id="tx-isin"
+          label={t('portfolio.fields.isin')}
+          value={isin}
+          onChange={setIsin}
+          placeholder="e.g. IE00B3RBWM25"
+          hint={t('portfolio.fields.isinHint')}
+        />
+      )}
 
       <TextAreaField
         id="tx-notes"

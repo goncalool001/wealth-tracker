@@ -63,7 +63,8 @@ export function useEnsureSnapshot(): void {
             date: today,
             totalCash: round2(accountTotals.totalCashEur),
             totalInvested: round2(accountTotals.totalInvestedEur),
-            netWorth: round2(netWorth.netWorthEur),
+            // Derive from the rounded parts so the stored total always adds up.
+            netWorth: round2(round2(accountTotals.totalCashEur) + round2(accountTotals.totalInvestedEur)),
             currency: 'EUR',
           }),
         ]);

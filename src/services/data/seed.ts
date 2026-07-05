@@ -7,6 +7,7 @@ import {
   portfolioSnapshotsService,
   snapshotsService,
 } from '@/services/firestore/snapshotsService';
+import { assetMetadataCacheService } from '@/services/firestore/assetMetadataService';
 import { addDays, todayIso } from '@/utils/date';
 import type { CreateInput } from '@/types/common';
 import type { Account } from '@/types/account';
@@ -14,6 +15,7 @@ import type { Transaction } from '@/types/transaction';
 import type { Goal } from '@/types/goal';
 import type { MonthlyEntry } from '@/types/monthly';
 import type { AccountSnapshot, DailySnapshot, PortfolioSnapshot } from '@/types/snapshot';
+import type { AssetMetadataDoc } from '@/types/assetMetadata';
 
 const SEED_FLAG = 'wt:seeded';
 
@@ -61,6 +63,65 @@ const monthly: CreateInput<MonthlyEntry>[] = [
   { month: '2026-04', income: 3350, endCash: 17820, currency: 'EUR' }, // ΔCash −300 + VWCE 1100 → savings 800
   { month: '2026-05', income: 3350, endCash: 18850, currency: 'EUR' }, // ΔCash +1030 + ETH 460 − AAPL sell ~166
   { month: '2026-06', income: 3350, endCash: 19400, currency: 'EUR' }, // ΔCash +550 + VWCE 684
+];
+
+// Pre-seeded exposure metadata for the demo's stock/ETF holdings (crypto is
+// hardcoded at read time). Lets the breakdown charts populate without the
+// scrapers, which only run on a deployed Vercel + Firebase setup.
+const SEED_FETCHED_AT = todayIso() + 'T12:00:00.000Z';
+const seedMetadata: CreateInput<AssetMetadataDoc>[] = [
+  {
+    symbol: 'AAPL',
+    assetType: 'stock',
+    countries: [{ name: 'United States', weight: 100 }],
+    sectors: [{ name: 'Technology', weight: 100 }],
+    industries: [{ name: 'Consumer Electronics', weight: 100 }],
+    fetchedAt: SEED_FETCHED_AT,
+    source: 'yahoo',
+  },
+  {
+    symbol: 'MSFT',
+    assetType: 'stock',
+    countries: [{ name: 'United States', weight: 100 }],
+    sectors: [{ name: 'Technology', weight: 100 }],
+    industries: [{ name: 'Software', weight: 100 }],
+    fetchedAt: SEED_FETCHED_AT,
+    source: 'yahoo',
+  },
+  {
+    symbol: 'VWCE',
+    assetType: 'etf',
+    countries: [
+      { name: 'United States', weight: 62 },
+      { name: 'Japan', weight: 6 },
+      { name: 'United Kingdom', weight: 4 },
+      { name: 'Canada', weight: 3 },
+      { name: 'France', weight: 3 },
+      { name: 'Switzerland', weight: 3 },
+      { name: 'China', weight: 3 },
+      { name: 'Germany', weight: 2 },
+      { name: 'Australia', weight: 2 },
+      { name: 'Taiwan', weight: 2 },
+      { name: 'India', weight: 2 },
+      { name: 'Netherlands', weight: 1.5 },
+    ],
+    sectors: [
+      { name: 'Technology', weight: 25 },
+      { name: 'Financials', weight: 16 },
+      { name: 'Industrials', weight: 12 },
+      { name: 'Health Care', weight: 11 },
+      { name: 'Consumer Discretionary', weight: 10 },
+      { name: 'Communication', weight: 7 },
+      { name: 'Consumer Staples', weight: 6 },
+      { name: 'Energy', weight: 4 },
+      { name: 'Materials', weight: 4 },
+      { name: 'Utilities', weight: 2.5 },
+      { name: 'Real Estate', weight: 2.5 },
+    ],
+    industries: [],
+    fetchedAt: SEED_FETCHED_AT,
+    source: 'justetf',
+  },
 ];
 
 interface SeedHistory {
@@ -136,6 +197,7 @@ export async function ensureDemoSeed(uid: string): Promise<void> {
       ...history.daily.map((s) => snapshotsService.set(uid, s.date, s)),
       ...history.portfolio.map((s) => portfolioSnapshotsService.set(uid, s.date, s)),
       ...history.accounts.map((s) => accountSnapshotsService.set(uid, s.date, s)),
+      ...seedMetadata.map((m) => assetMetadataCacheService.set(uid, m.symbol, m)),
     ]);
   } catch {
     // If seeding fails, allow a retry on next load.

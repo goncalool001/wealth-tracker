@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
 import * as echarts from 'echarts/core';
-import { BarChart, GaugeChart, LineChart, PieChart } from 'echarts/charts';
+import { BarChart, GaugeChart, LineChart, PieChart, ScatterChart } from 'echarts/charts';
 import {
   GraphicComponent,
   GridComponent,
@@ -22,6 +22,7 @@ echarts.use([
   LineChart,
   PieChart,
   GaugeChart,
+  ScatterChart,
   TooltipComponent,
   GridComponent,
   LegendComponent,

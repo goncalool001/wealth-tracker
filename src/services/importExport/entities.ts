@@ -62,6 +62,7 @@ const transactionsIO: EntityIO<Transaction> = {
     { header: 'Currency', type: 'enum', required: true, enumValues: SUPPORTED_CURRENCIES, example: 'USD' },
     { header: 'Date', type: 'date', required: true, example: '2024-03-15' },
     { header: 'Fees', type: 'number', required: false, example: '' },
+    { header: 'ISIN', type: 'string', required: false, example: 'IE00B3RBWM25' },
     { header: 'Notes', type: 'string', required: false, example: '' },
   ],
   toRow: (t) => [
@@ -74,10 +75,12 @@ const transactionsIO: EntityIO<Transaction> = {
     t.currency,
     t.date,
     t.fees ?? '',
+    t.isin ?? '',
     t.notes ?? '',
   ],
   fromRecord: (r) => {
     const fees = str(r, 'Fees');
+    const isin = str(r, 'ISIN');
     return {
       symbol: str(r, 'Symbol').toUpperCase(),
       name: str(r, 'Name'),
@@ -88,6 +91,7 @@ const transactionsIO: EntityIO<Transaction> = {
       currency: str(r, 'Currency') as CurrencyCode,
       date: str(r, 'Date'),
       ...(fees ? { fees: Number(fees) } : {}),
+      ...(isin ? { isin: isin.toUpperCase() } : {}),
       ...optStr(r, 'Notes'),
     };
   },

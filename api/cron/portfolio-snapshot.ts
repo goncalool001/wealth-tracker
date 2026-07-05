@@ -61,8 +61,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       ];
       const prices = new Map<string, Quote>();
       for (const symbol of symbols) {
-        const tx = transactions.find((t) => t.symbol.toUpperCase() === symbol);
-        const asset = await resolveAsset(symbol, tx?.assetType ?? 'stock', false);
+        const tx = transactions.find((t) => t.symbol?.toUpperCase() === symbol);
+        // withName=true so fetchStock returns the asset's real currency (not the
+        // USD default) — otherwise EUR/GBP holdings drift from the client value.
+        const asset = await resolveAsset(symbol, tx?.assetType ?? 'stock', true);
         if (asset) prices.set(symbol, { price: asset.price, currency: asset.currency });
       }
 
@@ -71,6 +73,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       const netWorth = Math.round((cash + totals.marketValue) * 100) / 100;
 
       const batch = db.batch();
+      // daily_snapshots powers the Dashboard history charts — backfill it too so
+      // days the app isn't opened aren't gaps (goalProgress needs the app, so {}).
+      batch.set(
+        db.doc(`daily_snapshots/${uid}/days/${today}`),
+        {
+          date: today,
+          netWorthEur: netWorth,
+          portfolioValueEur: totals.marketValue,
+          cashEur: cash,
+          goalProgress: {},
+          createdAt: now,
+          updatedAt: now,
+        },
+        { merge: true },
+      );
       batch.set(
         db.doc(`users/${uid}/portfolioSnapshots/${today}`),
         { date: today, ...totals, currency: 'EUR', createdAt: now, updatedAt: now },

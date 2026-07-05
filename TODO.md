@@ -243,7 +243,16 @@ Scope decisions: **client-first + scaffold server** (charts + on-open snapshots 
 - [x] No composite index needed (client-side sort; single-field date auto-indexed) — documented
 - [x] Green checks (tsc 0 · build · lint · 67 tests) + browser-verified (chart renders 3 series + dual axis + crosshair tooltip, 91 snapshots seeded, range toggle works, no console errors) + commit
 
-### Phase 2 — Portfolio sector/country intelligence ⏳
+### Phase 2 — Portfolio sector/country intelligence ✅ done (pending review fixes)
+- [x] Unified `AssetMetadata` type (WeightedItem; countries/sectors/industries; source); `aggregatePortfolioExposure` + `exposureContributors` pure in `services/derive` (4 unit tests: 2 stocks, ETF+stock, partial, zero)
+- [x] `useAssetMetadata` hook: override → cache (TTL 30d ETF / 7d stock) → hardcoded crypto → scraper via /api (Promise.allSettled, attempted-ref guard, cache write + invalidate)
+- [x] Scrapers `api/etf-metadata.ts` (JustETF/ISIN, 30d) + `api/stock-metadata.ts` (Yahoo/symbol, 7d) + `api/_scrape.ts` (regex, rate-limit, never-500) — scaffold, regex tuned on deploy; crypto hardcoded; manual overrides at `users/{uid}/assetMetadataOverrides`
+- [x] Breakdown visuals: SectorDonut (top-3 contributor tooltips), IndustryBar (top 10), CountryBreakdown (map bubbles by centroid + flags / bar toggle, geoView Zustand, Other bucket); coverage banner + AssetMetadataForm override editor (weights ≤100 validation)
+- [x] ISIN field on transactions (type + form for ETFs + import/export); world-map note (ECharts 5 has no built-in map → centroid bubbles, documented in countries.ts)
+- [x] Demo seeds assetMetadataCache (AAPL/MSFT/VWCE); firestore.rules for cache + overrides; owner-scoped
+- [x] Green checks (tsc 0 · build · lint · 72 tests) + browser-verified (donut/industry/geography map+bar render, toggle works, no console errors)
+- [x] Adversarial review (5 dimensions) → fixed 14 findings: metadata-hook retry now bounded (attempt-count, not permanent-strand) + validates `/api` shape + crypto TTL; empty overrides blocked in the form; contributors merged per symbol + unrounded; chart tooltip/`maxWeight` guards; scrapers (Yahoo JSON-only + symbol validation, tighter row regex); cron uses real currency + writes daily_snapshots + excludes cash; snapshot netWorth derived from rounded parts. Committed.
+
 ### Phase 3 — Accounts cash chart + cash/invested donut ⏳
 ### Phase 4 — Dashboard card averages (3M/6M/12M) ⏳
 

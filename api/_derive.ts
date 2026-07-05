@@ -61,6 +61,9 @@ export function computePortfolioTotals(
   }
   const groups = new Map<string, Group>();
   for (const tx of transactions) {
+    // 'cash'-type holdings belong to cash accounts, not the portfolio — skip them
+    // so they aren't counted in both marketValue and account cash.
+    if (tx.assetType === 'cash' || !tx.symbol) continue;
     const key = tx.symbol.toUpperCase();
     const g: Group = groups.get(key) ?? {
       buyQty: 0,
@@ -87,13 +90,8 @@ export function computePortfolioTotals(
     if (qty <= 1e-9) continue;
     const avgCostEur = g.buyQty > 0 ? g.buyCostEur / g.buyQty : 0;
     totalCost += avgCostEur * qty;
-    let priceEur = avgCostEur;
-    if (g.assetType === 'cash') {
-      priceEur = toEur(1, g.currency);
-    } else {
-      const quote = prices.get(symbol);
-      if (quote) priceEur = toEur(quote.price, quote.currency);
-    }
+    const quote = prices.get(symbol);
+    const priceEur = quote ? toEur(quote.price, quote.currency) : avgCostEur;
     marketValue += priceEur * qty;
   }
 

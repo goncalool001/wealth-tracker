@@ -14,5 +14,7 @@ export interface Transaction extends BaseDoc {
   date: string;
   /** Optional dealing fees in the transaction's currency. */
   fees?: number;
+  /** Optional ISIN — unlocks the JustETF country/sector breakdown for ETFs. */
+  isin?: string;
   notes?: string;
 }

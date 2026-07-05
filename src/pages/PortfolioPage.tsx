@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, PieChart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -13,6 +13,7 @@ import { AllocationDonut } from '@/components/charts/AllocationDonut';
 import { TopHoldingsBar } from '@/components/charts/TopHoldingsBar';
 import { PortfolioSummaryCards } from '@/components/portfolio/PortfolioSummaryCards';
 import { PortfolioHistory } from '@/components/portfolio/PortfolioHistory';
+import { PortfolioBreakdown } from '@/components/portfolio/PortfolioBreakdown';
 import { PositionsTable } from '@/components/portfolio/PositionsTable';
 import { TransactionsList } from '@/components/portfolio/TransactionsList';
 import { TransactionForm } from '@/components/forms/TransactionForm';
@@ -20,6 +21,7 @@ import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { usePortfolioSnapshots } from '@/hooks/usePortfolioSnapshots';
 import { useAccounts } from '@/hooks/useAccounts';
 import { useHoldingAccountMap } from '@/hooks/useHoldingAccountMap';
+import type { MetadataHolding } from '@/hooks/useAssetMetadata';
 import {
   useTransactions,
   useCreateTransaction,
@@ -37,7 +39,7 @@ export function PortfolioPage() {
   const { finance, isLoading, isError } = useDerivedFinance();
   const portfolio = finance.portfolio;
   const { data: txData, refetch } = useTransactions();
-  const transactions = txData ?? [];
+  const transactions = useMemo(() => txData ?? [], [txData]);
   const { data: accounts } = useAccounts();
   const { data: snapshotsData } = usePortfolioSnapshots();
   const snapshots = snapshotsData ?? [];
@@ -99,6 +101,21 @@ export function PortfolioPage() {
   const { positions, summary } = portfolio;
   const hasPositions = positions.length > 0;
 
+  // Holdings for the exposure breakdown: market value + ISIN (from any transaction
+  // of that symbol) so ETFs can be looked up on JustETF.
+  const breakdownHoldings = useMemo<MetadataHolding[]>(
+    () =>
+      positions.map((p) => ({
+        symbol: p.symbol,
+        assetType: p.assetType === 'cash' ? 'unknown' : p.assetType,
+        marketValue: p.marketValueEur,
+        isin: transactions.find(
+          (tx) => tx.symbol.toUpperCase() === p.symbol.toUpperCase() && tx.isin,
+        )?.isin,
+      })),
+    [positions, transactions],
+  );
+
   const renderBody = () => {
     if (isLoading) {
       return (
@@ -147,6 +164,8 @@ export function PortfolioPage() {
             </ChartCard>
           </div>
         )}
+
+        {hasPositions && <PortfolioBreakdown holdings={breakdownHoldings} />}
 
         {hasPositions && (
           <PositionsTable

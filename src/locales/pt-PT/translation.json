@@ -184,7 +184,9 @@
       "fees": "Comissões",
       "notes": "Notas",
       "account": "Conta",
-      "accountHint": "Em que conta de investimento fica esta posição — deixa em Automático para usar o padrão do tipo."
+      "accountHint": "Em que conta de investimento fica esta posição — deixa em Automático para usar o padrão do tipo.",
+      "isin": "ISIN",
+      "isinHint": "Opcional — desbloqueia o detalhe por país/setor deste ETF."
     },
     "sides": {
       "buy": "Compra",
@@ -327,6 +329,28 @@
       "pl": "G/P",
       "totalCash": "Total em Dinheiro"
     }
+  },
+  "breakdown": {
+    "sectors": "Alocação por setor",
+    "industries": "Principais indústrias",
+    "geography": "Geografia",
+    "map": "Mapa",
+    "chart": "Gráfico",
+    "other": "Outros: {{weight}}%",
+    "coverage_one": "{{count}} posição sem metadados (≈{{weight}}% da carteira)",
+    "coverage_other": "{{count}} posições sem metadados (≈{{weight}}% da carteira)",
+    "editManually": "Editar metadados",
+    "editTitle": "Editar metadados de {{symbol}}",
+    "pickTitle": "Editar metadados de ativo",
+    "edit": "Editar",
+    "needsIsin": "Adicionar ISIN",
+    "editHint": "Adiciona pesos de país/setor/indústria para {{symbol}}. Os pesos de cada grupo devem somar 100% ou menos.",
+    "namePlaceholder": "Nome",
+    "addRow": "Adicionar linha",
+    "overweight": "Os pesos de cada grupo têm de somar 100% ou menos.",
+    "metadataSaved": "Metadados guardados",
+    "metadataError": "Não foi possível guardar os metadados. Tenta novamente.",
+    "dim": { "countries": "Países", "sectors": "Setores", "industries": "Indústrias" }
   },
   "importExport": {
     "title": "Importar / Exportar",

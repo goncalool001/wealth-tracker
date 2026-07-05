@@ -184,7 +184,9 @@
       "fees": "Fees",
       "notes": "Notes",
       "account": "Account",
-      "accountHint": "Which investment account holds this — leave on Auto to use the default for its type."
+      "accountHint": "Which investment account holds this — leave on Auto to use the default for its type.",
+      "isin": "ISIN",
+      "isinHint": "Optional — unlocks the country/sector breakdown for this ETF."
     },
     "sides": {
       "buy": "Buy",
@@ -327,6 +329,28 @@
       "pl": "P/L",
       "totalCash": "Total Cash"
     }
+  },
+  "breakdown": {
+    "sectors": "Sector allocation",
+    "industries": "Top industries",
+    "geography": "Geography",
+    "map": "Map",
+    "chart": "Chart",
+    "other": "Other: {{weight}}%",
+    "coverage_one": "{{count}} holding missing metadata (≈{{weight}}% of portfolio)",
+    "coverage_other": "{{count}} holdings missing metadata (≈{{weight}}% of portfolio)",
+    "editManually": "Edit metadata",
+    "editTitle": "Edit {{symbol}} metadata",
+    "pickTitle": "Edit asset metadata",
+    "edit": "Edit",
+    "needsIsin": "Add ISIN",
+    "editHint": "Add country/sector/industry weights for {{symbol}}. Weights in each group should sum to 100% or less.",
+    "namePlaceholder": "Name",
+    "addRow": "Add row",
+    "overweight": "Each group's weights must sum to 100% or less.",
+    "metadataSaved": "Metadata saved",
+    "metadataError": "Couldn't save metadata. Please try again.",
+    "dim": { "countries": "Countries", "sectors": "Sectors", "industries": "Industries" }
   },
   "importExport": {
     "title": "Import / Export",
