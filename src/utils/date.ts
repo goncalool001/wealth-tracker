@@ -25,3 +25,10 @@ export function addDays(isoDate: string, days: number): string {
   const offset = date.getTimezoneOffset() * 60_000;
   return new Date(date.getTime() - offset).toISOString().slice(0, 10);
 }
+
+/** Whole-day difference `b − a` for two YYYY-MM-DD dates (negative when `b` is before `a`). */
+export function daysBetweenIso(a: string, b: string): number {
+  const da = new Date(`${a}T00:00:00`).getTime();
+  const db = new Date(`${b}T00:00:00`).getTime();
+  return Math.round((db - da) / 86_400_000);
+}

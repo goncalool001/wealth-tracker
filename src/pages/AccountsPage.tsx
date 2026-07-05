@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/common/Skeleton';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
-import { AccountsSummary } from '@/components/accounts/AccountsSummary';
+import { CashInvestedSummary } from '@/components/accounts/CashInvestedSummary';
+import { CashHistory } from '@/components/accounts/CashHistory';
 import { AccountCard } from '@/components/accounts/AccountCard';
 import { AccountForm } from '@/components/forms/AccountForm';
 import {
@@ -18,6 +19,7 @@ import {
   useUpdateAccount,
   useDeleteAccount,
 } from '@/hooks/useAccounts';
+import { useAccountSnapshots } from '@/hooks/useAccountSnapshots';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { useFormatters } from '@/hooks/useFormatters';
 import { ROUTES } from '@/constants/routes';
@@ -29,6 +31,7 @@ export function AccountsPage() {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const { data, isLoading, isError, refetch } = useAccounts();
+  const { data: snapData } = useAccountSnapshots();
   const { finance } = useDerivedFinance();
   const createAccount = useCreateAccount();
   const updateAccount = useUpdateAccount();
@@ -47,6 +50,7 @@ export function AccountsPage() {
     [data, balances],
   );
   const totals = finance.accountTotals;
+  const accountSnapshots = useMemo(() => snapData ?? [], [snapData]);
   const submitting = createAccount.isPending || updateAccount.isPending;
 
   const openCreate = () => {
@@ -96,11 +100,8 @@ export function AccountsPage() {
     if (isLoading) {
       return (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-2xl" />
-            ))}
-          </div>
+          <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-72 rounded-2xl" />
           <div className="space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-[76px] rounded-2xl" />
@@ -127,7 +128,8 @@ export function AccountsPage() {
 
     return (
       <div className="space-y-6">
-        <AccountsSummary totals={totals} />
+        <CashInvestedSummary totals={totals} snapshots={accountSnapshots} />
+        <CashHistory snapshots={accountSnapshots} />
         <div className="space-y-3">
           <p className="text-sm text-content-muted">
             {t('accounts.count', { count: accounts.length })}

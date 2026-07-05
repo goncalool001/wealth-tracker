@@ -253,7 +253,13 @@ Scope decisions: **client-first + scaffold server** (charts + on-open snapshots 
 - [x] Green checks (tsc 0 · build · lint · 72 tests) + browser-verified (donut/industry/geography map+bar render, toggle works, no console errors)
 - [x] Adversarial review (5 dimensions) → fixed 14 findings: metadata-hook retry now bounded (attempt-count, not permanent-strand) + validates `/api` shape + crypto TTL; empty overrides blocked in the form; contributors merged per symbol + unrounded; chart tooltip/`maxWeight` guards; scrapers (Yahoo JSON-only + symbol validation, tighter row regex); cron uses real currency + writes daily_snapshots + excludes cash; snapshot netWorth derived from rounded parts. Committed.
 
-### Phase 3 — Accounts cash chart + cash/invested donut ⏳
+### Phase 3 — Accounts cash chart + cash/invested donut ✅ done
+- [x] `CashInvestedSummary` composition card (replaces the old 3 StatCards): cash-vs-invested donut with Net Worth in the ring centre + Total Cash / Total Invested KPI rows, each showing its share of net worth and a 30-day `TrendBadge` (▲/▼/– vs snapshot ~30d ago)
+- [x] `CashInvestedDonut` (teal cash / violet invested, matches the page accents; tooltip = value · share%); `CashHistory` collapsible Total-Cash area-line chart sharing the `ChartRangeToggle`
+- [x] Pure `utils/trend.ts` (`nearestByDate` closest-date pick + `pctChange` signed %, null-safe) with `daysBetweenIso` in `utils/date`; 6 unit tests
+- [x] Wired into `AccountsPage` (reads `useAccountSnapshots`; trend only shows with a genuinely older baseline); loading skeleton updated; new keys in both locales (`composition`, `netWorth`, `shareOfNetWorth`, `vs30d`)
+- [x] Green checks (tsc 0 · lint 0 · 78 tests · build) + browser-verified (donut + KPIs + trend arrows + cash chart render; responsive stack on mobile; no console/server errors)
+- [x] Adversarial review (5 dimensions, 15 agents) → 10 confirmed = 4 real issues, all fixed: (A) 30-day trend baseline had no distance bound but a hard-coded "vs. 30 days ago" caption → now a **dynamic** age label (`vsDays_one/_other`, real elapsed days); (B) TrendBadge rendered −100% in the net=0 empty state → trend gated on `hasData`; (C) negative cash (overdraft) broke the donut/shares → pie slices clamped ≥0, shares clamped 0–100; (D) unused `accounts.composition` key → now the card heading. Also: snapshots sorted before `nearestByDate` (deterministic tie-break) + trend computed inline so `today` can't go stale.
 ### Phase 4 — Dashboard card averages (3M/6M/12M) ⏳
 
 #### Deferred (with reason)
