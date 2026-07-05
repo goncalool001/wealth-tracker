@@ -260,7 +260,14 @@ Scope decisions: **client-first + scaffold server** (charts + on-open snapshots 
 - [x] Wired into `AccountsPage` (reads `useAccountSnapshots`; trend only shows with a genuinely older baseline); loading skeleton updated; new keys in both locales (`composition`, `netWorth`, `shareOfNetWorth`, `vs30d`)
 - [x] Green checks (tsc 0 · lint 0 · 78 tests · build) + browser-verified (donut + KPIs + trend arrows + cash chart render; responsive stack on mobile; no console/server errors)
 - [x] Adversarial review (5 dimensions, 15 agents) → 10 confirmed = 4 real issues, all fixed: (A) 30-day trend baseline had no distance bound but a hard-coded "vs. 30 days ago" caption → now a **dynamic** age label (`vsDays_one/_other`, real elapsed days); (B) TrendBadge rendered −100% in the net=0 empty state → trend gated on `hasData`; (C) negative cash (overdraft) broke the donut/shares → pie slices clamped ≥0, shares clamped 0–100; (D) unused `accounts.composition` key → now the card heading. Also: snapshots sorted before `nearestByDate` (deterministic tie-break) + trend computed inline so `today` can't go stale.
-### Phase 4 — Dashboard card averages (3M/6M/12M) ⏳
+### Phase 4 — Dashboard card averages (3M/6M/12M/all-time) ✅ done
+- [x] `DashboardAverages` section: Average savings rate (%Total + Saved/Invested composition bar & legend) and Average contribution (€/month + avg income/invested) cards, over a shared `DashboardWindowToggle` (3M/6M/12M/Sempre, Zustand `dashboardWindow`). Averages via `deriveMonthlyAverages` so they never drift from Monthly Finance.
+- [x] **All-time on every range toggle**: widened `ChartRangeDays`/`DashboardWindow` unions with `'all'`; `ChartRangeToggle` gains "Sempre"/"All"; PortfolioHistory + CashHistory return the full sorted history for `'all'`. tsc confirms no consumer did unguarded arithmetic on the widened union.
+- [x] New keys in both locales (`charts.ranges.all`, `dashboard.windows.*`, `averagesTitle`, `avgSavingsRate`, `avgContribution`, `avgOverMonths_one/_other`).
+- [x] Green checks (tsc 0 · lint 0 · 78 tests · build) + browser-verified (section renders, toggle recomputes 3M↔All, legend reconciles with headline, all-time on Portfolio toggle works, no console/server errors).
+- [x] Adversarial review (5 dimensions, 13 agents) → 7 confirmed = 2 real issues, both fixed: (A) composition bar/legend used rates averaged over different null-subsets so parts didn't sum to the headline (and dis-saving months drew a misleadingly positive bar); (B) "over N months" hint overstated the sample. Fix: each card averages over one consistent subset (rate over `savingsRate!==null`, contribution over `savingsEur!==null`) so parts reconcile with the total and each hint states its real sample size; bar hidden for negative composition.
+
+**Visual enhancements (Prompt B) — all 4 phases complete.**
 
 #### Deferred (with reason)
 - incomeBreakdown editor UI (field + storage exist; income entered as a single total)

@@ -314,7 +314,13 @@
     "emptyBody": "Adiciona contas, investimentos e objetivos para veres o teu painel ganhar vida.",
     "noHistory": "O histórico aparece à medida que os registos diários se acumulam.",
     "thisMonth": "Este mês",
-    "ofGoals": "em {{count}} objetivos"
+    "ofGoals": "em {{count}} objetivos",
+    "averagesTitle": "Médias mensais",
+    "avgSavingsRate": "Taxa média de poupança",
+    "avgContribution": "Contribuição média",
+    "avgOverMonths_one": "média de {{count}} mês",
+    "avgOverMonths_other": "média de {{count}} meses",
+    "windows": { "3": "3M", "6": "6M", "12": "12M", "all": "Sempre" }
   },
   "quickActions": {
     "label": "Ações rápidas",
@@ -327,7 +333,7 @@
     "portfolioTitle": "Valor da carteira",
     "cashTitle": "Dinheiro ao longo do tempo",
     "empty": "Este gráfico preenche-se após o primeiro fecho diário. Abrir a app todos os dias também regista um ponto.",
-    "ranges": { "30": "30D", "90": "90D", "180": "180D", "365": "1A" },
+    "ranges": { "30": "30D", "90": "90D", "180": "180D", "365": "1A", "all": "Sempre" },
     "series": {
       "marketValue": "Valor de Mercado",
       "totalCost": "Custo Total",

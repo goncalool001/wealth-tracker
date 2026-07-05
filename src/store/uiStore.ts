@@ -4,12 +4,12 @@ import { persist } from 'zustand/middleware';
 export type Theme = 'light' | 'dark';
 export type Language = 'en-GB' | 'pt-PT';
 export type QuickAction = 'account' | 'transaction' | 'goal' | 'monthly';
-/** History-chart time window in days. */
-export type ChartRangeDays = 30 | 90 | 180 | 365;
+/** History-chart time window in days, or 'all' for the full history. */
+export type ChartRangeDays = 30 | 90 | 180 | 365 | 'all';
 /** Geography breakdown view mode. */
 export type GeoView = 'map' | 'chart';
-/** Dashboard trailing-average window in months. */
-export type DashboardWindow = 3 | 6 | 12;
+/** Dashboard trailing-average window in months, or 'all' for every recorded month. */
+export type DashboardWindow = 3 | 6 | 12 | 'all';
 
 interface UiState {
   theme: Theme;

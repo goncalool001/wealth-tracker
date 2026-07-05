@@ -27,10 +27,10 @@ export function CashHistory({ snapshots }: CashHistoryProps) {
   const [open, setOpen] = useState(true);
 
   const rows = useMemo(() => {
+    const sorted = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
+    if (rangeDays === 'all') return sorted;
     const cutoff = addDays(todayIso(), -rangeDays);
-    return [...snapshots]
-      .filter((s) => s.date >= cutoff)
-      .sort((a, b) => a.date.localeCompare(b.date));
+    return sorted.filter((s) => s.date >= cutoff);
   }, [snapshots, rangeDays]);
 
   const option: EChartsOption = useMemo(() => {

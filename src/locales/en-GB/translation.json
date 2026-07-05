@@ -314,7 +314,13 @@
     "emptyBody": "Add accounts, investments and goals to see your dashboard come to life.",
     "noHistory": "History appears as daily snapshots accumulate.",
     "thisMonth": "This month",
-    "ofGoals": "across {{count}} goals"
+    "ofGoals": "across {{count}} goals",
+    "averagesTitle": "Monthly averages",
+    "avgSavingsRate": "Average savings rate",
+    "avgContribution": "Average contribution",
+    "avgOverMonths_one": "over {{count}} month",
+    "avgOverMonths_other": "over {{count}} months",
+    "windows": { "3": "3M", "6": "6M", "12": "12M", "all": "All" }
   },
   "quickActions": {
     "label": "Quick actions",
@@ -327,7 +333,7 @@
     "portfolioTitle": "Portfolio value",
     "cashTitle": "Cash over time",
     "empty": "This chart fills in after your first daily close. Opening the app each day also records a point.",
-    "ranges": { "30": "30D", "90": "90D", "180": "180D", "365": "1Y" },
+    "ranges": { "30": "30D", "90": "90D", "180": "180D", "365": "1Y", "all": "All" },
     "series": {
       "marketValue": "Market Value",
       "totalCost": "Total Cost",

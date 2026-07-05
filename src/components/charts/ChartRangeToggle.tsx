@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useUiStore, type ChartRangeDays } from '@/store/uiStore';
 import { cn } from '@/utils/cn';
 
-const RANGES: ChartRangeDays[] = [30, 90, 180, 365];
+const RANGES: ChartRangeDays[] = [30, 90, 180, 365, 'all'];
 
 /** Shared 30/90/180/365-day pill toggle for the history charts (Zustand UI state). */
 export function ChartRangeToggle() {

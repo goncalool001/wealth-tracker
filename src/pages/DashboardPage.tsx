@@ -7,6 +7,7 @@ import { StatCard } from '@/components/common/StatCard';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { TrendChart } from '@/components/charts/TrendChart';
 import { SavingsRateChart } from '@/components/charts/SavingsRateChart';
+import { DashboardAverages } from '@/components/dashboard/DashboardAverages';
 import { useSnapshots } from '@/hooks/useSnapshots';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { useFormatters } from '@/hooks/useFormatters';
@@ -103,6 +104,8 @@ export function DashboardPage() {
           loading={loading}
         />
       </div>
+
+      {monthlyRows.length > 0 && <DashboardAverages rows={monthlyRows} />}
 
       <ChartCard title={t('dashboard.netWorthHistory')}>
         {hasHistory ? (
