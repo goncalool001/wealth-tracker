@@ -49,5 +49,13 @@ service cloud.firestore {
     match /users/{uid}/accountSnapshots/{dayId} {
       allow read, write: if isOwner(uid);
     }
+
+    // Per-user asset metadata (sector/country/industry): scraper cache + manual overrides.
+    match /users/{uid}/assetMetadataCache/{symbol} {
+      allow read, write: if isOwner(uid);
+    }
+    match /users/{uid}/assetMetadataOverrides/{symbol} {
+      allow read, write: if isOwner(uid);
+    }
   }
 }
