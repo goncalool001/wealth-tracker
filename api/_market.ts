@@ -1,6 +1,8 @@
 // Shared market-data helpers for the serverless proxy. Files prefixed with `_`
 // are not exposed as routes. These functions hold the upstream API keys (server
-// env vars) so keys never reach the browser. Crypto → CoinGecko, stocks → Finnhub.
+// env vars) so keys never reach the browser. Crypto → CoinGecko; stocks/ETFs →
+// Finnhub, falling back to Yahoo's keyless chart endpoint for anything Finnhub
+// can't price (its free tier is US-only, so e.g. VWCE.DE or ASML.AS).
 
 export interface MarketQuote {
   symbol: string;
@@ -60,6 +62,7 @@ async function fetchStock(symbol: string, withName: boolean): Promise<MarketAsse
   if (typeof quote.c !== 'number' || quote.c === 0) return null;
 
   let name = symbol.toUpperCase();
+  // Without the profile call, assume USD: the free tier only quotes US listings.
   let currency = 'USD';
   if (withName) {
     const profileRes = await fetch(
@@ -75,6 +78,49 @@ async function fetchStock(symbol: string, withName: boolean): Promise<MarketAsse
   return { symbol: symbol.toUpperCase(), name, price: quote.c, currency, changePercent: quote.dp ?? 0 };
 }
 
+interface YahooChartMeta {
+  regularMarketPrice?: unknown;
+  chartPreviousClose?: unknown;
+  previousClose?: unknown;
+  currency?: unknown;
+  longName?: unknown;
+  shortName?: unknown;
+}
+
+/** A quote from Yahoo's v8 chart response, or null when it has no usable price. */
+export function quoteFromYahooChart(json: unknown, symbol: string): MarketAsset | null {
+  const meta = (json as { chart?: { result?: { meta?: YahooChartMeta }[] | null } } | null)?.chart
+    ?.result?.[0]?.meta;
+  const price = meta?.regularMarketPrice;
+  if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return null;
+
+  const prev = [meta?.chartPreviousClose, meta?.previousClose].find(
+    (v): v is number => typeof v === 'number' && v > 0,
+  );
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  return {
+    symbol: symbol.toUpperCase(),
+    name: str(meta?.longName) ?? str(meta?.shortName) ?? symbol.toUpperCase(),
+    price,
+    currency: str(meta?.currency)?.toUpperCase() ?? 'USD',
+    changePercent: prev ? ((price - prev) / prev) * 100 : 0,
+  };
+}
+
+async function fetchYahoo(symbol: string): Promise<MarketAsset | null> {
+  const res = await fetch(
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`,
+    {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      },
+    },
+  );
+  if (!res.ok) return null;
+  return quoteFromYahooChart(await res.json(), symbol);
+}
+
 /** Resolves a quote (and optionally the name) routing by asset type. */
 export async function resolveAsset(
   symbol: string,
@@ -82,5 +128,6 @@ export async function resolveAsset(
   withName: boolean,
 ): Promise<MarketAsset | null> {
   if (type === 'crypto') return fetchCrypto(symbol);
-  return fetchStock(symbol, withName);
+  const primary = await fetchStock(symbol, withName).catch(() => null);
+  return primary ?? fetchYahoo(symbol);
 }
