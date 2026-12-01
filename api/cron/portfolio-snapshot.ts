@@ -13,10 +13,10 @@ import {
 /**
  * Daily portfolio + account snapshot cron (scheduled in vercel.json at 18:00 UTC).
  *
- * NOT enabled by default. To enable on a Firebase-backed deployment:
- *   1. `pnpm add firebase-admin`
- *   2. Set `FIREBASE_SERVICE_ACCOUNT` to the service-account JSON (one line).
- *   3. Set `CRON_SECRET`; Vercel sends it as `Authorization: Bearer <secret>`.
+ * Dormant until configured: without `CRON_SECRET` every call is rejected, and
+ * without `FIREBASE_SERVICE_ACCOUNT` it returns early. To enable:
+ *   1. Set `FIREBASE_SERVICE_ACCOUNT` to the service-account JSON (one line).
+ *   2. Set `CRON_SECRET`; Vercel sends it as `Authorization: Bearer <secret>`.
  * The app also writes these same snapshots client-side on every open, so this is
  * a backfill for days a user doesn't open the app. Idempotent (doc id = date).
  */
@@ -30,8 +30,15 @@ function getDb() {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
-  if (req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+  // An unset secret must never match: `Bearer ${undefined}` would let anyone
+  // trigger the job by sending the literal header "Bearer undefined".
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
     res.status(401).json({ error: 'unauthorized' });
+    return;
+  }
+  if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+    res.status(200).json({ ok: false, skipped: 'FIREBASE_SERVICE_ACCOUNT is not set' });
     return;
   }
 

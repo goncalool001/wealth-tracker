@@ -114,9 +114,10 @@ The Portfolio value chart and Accounts cash chart read daily points from
 that is the primary mechanism. A **Vercel cron** (`api/cron/portfolio-snapshot.ts`, scheduled
 `0 18 * * *` in `vercel.json`) backfills points for days a user doesn't open the app.
 
-The cron is **scaffolded but not enabled by default** — it needs server-side Firestore writes,
-which require: (1) `pnpm add firebase-admin`, (2) a `FIREBASE_SERVICE_ACCOUNT` JSON env, and
-(3) `CRON_SECRET`. Verify locally with `vercel dev` then
+The cron is **deployed but dormant by default** — it needs server-side Firestore writes
+(via `firebase-admin`, already a dependency), so it does nothing until you set (1) a
+`FIREBASE_SERVICE_ACCOUNT` JSON env and (2) `CRON_SECRET`; without the secret every call is
+rejected. Verify locally with `vercel dev` then
 `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/portfolio-snapshot`.
 
 No composite Firestore index is required: the snapshot collections are read by fetching the
