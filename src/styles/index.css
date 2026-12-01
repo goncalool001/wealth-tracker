@@ -97,7 +97,9 @@
 
   .btn {
     @apply inline-flex h-9 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium
-      transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+      transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-content/30
+      focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
   }
 
   .btn-primary {
@@ -109,7 +111,7 @@
   }
 
   .btn-outline {
-    @apply btn border border-border bg-surface text-content hover:bg-surface-2;
+    @apply btn border border-content-subtle/40 bg-surface text-content hover:bg-surface-2;
   }
 
   /* Loading: a flat bar at the value's real size — no shimmer. */

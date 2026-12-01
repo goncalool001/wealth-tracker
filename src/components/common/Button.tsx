@@ -13,16 +13,16 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary: 'bg-primary text-primary-ink hover:bg-primary-hover',
-  outline: 'border border-border bg-surface text-content hover:bg-surface-2',
+  outline: 'border border-content-subtle/40 bg-surface text-content hover:bg-surface-2',
   ghost: 'bg-transparent text-content-muted hover:bg-surface-2 hover:text-content',
   danger: 'bg-negative text-white hover:opacity-90',
 };
 
 const sizeClasses: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm rounded-lg',
-  md: 'h-10 px-4 text-sm rounded-xl',
-  lg: 'h-12 px-6 text-base rounded-xl',
-  icon: 'h-10 w-10 rounded-xl',
+  sm: 'h-8 px-3 text-sm rounded-xl',
+  md: 'h-9 px-4 text-sm rounded-xl',
+  lg: 'h-11 px-5 text-[15px] rounded-xl',
+  icon: 'h-9 w-9 rounded-xl',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

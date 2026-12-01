@@ -14,11 +14,11 @@ export type DashboardWindow = 3 | 6 | 12 | 'all';
 interface UiState {
   theme: Theme;
   language: Language;
-  /** Mobile sidebar drawer open state (not persisted). */
-  sidebarOpen: boolean;
+  /** Phone/tablet navigation sheet open state (not persisted). */
+  menuOpen: boolean;
   /** Import/Export modal open state (not persisted). */
   importExportOpen: boolean;
-  /** Active quick-action modal from the FAB (not persisted). */
+  /** Active quick-add modal, opened from the New menu or the phone sheet (not persisted). */
   quickAction: QuickAction | null;
   /** History-chart range (Portfolio + Accounts), not persisted. */
   chartRangeDays: ChartRangeDays;
@@ -29,8 +29,7 @@ interface UiState {
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   setLanguage: (language: Language) => void;
-  setSidebarOpen: (open: boolean) => void;
-  toggleSidebar: () => void;
+  setMenuOpen: (open: boolean) => void;
   setImportExportOpen: (open: boolean) => void;
   setQuickAction: (action: QuickAction | null) => void;
   setChartRangeDays: (days: ChartRangeDays) => void;
@@ -47,7 +46,7 @@ export const useUiStore = create<UiState>()(
     (set) => ({
       theme: prefersDark() ? 'dark' : 'light',
       language: 'en-GB',
-      sidebarOpen: false,
+      menuOpen: false,
       importExportOpen: false,
       quickAction: null,
       chartRangeDays: 90,
@@ -56,8 +55,7 @@ export const useUiStore = create<UiState>()(
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setLanguage: (language) => set({ language }),
-      setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
-      toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+      setMenuOpen: (menuOpen) => set({ menuOpen }),
       setImportExportOpen: (importExportOpen) => set({ importExportOpen }),
       setQuickAction: (quickAction) => set({ quickAction }),
       setChartRangeDays: (chartRangeDays) => set({ chartRangeDays }),

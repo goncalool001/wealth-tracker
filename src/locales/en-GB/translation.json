@@ -3,6 +3,13 @@
     "name": "Wealth Tracker",
     "tagline": "Your money, beautifully tracked."
   },
+  "shell": {
+    "mainNav": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "new": "New",
+    "settings": "Settings"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "portfolio": "Portfolio",

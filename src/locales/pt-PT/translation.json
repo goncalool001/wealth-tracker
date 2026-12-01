@@ -3,6 +3,13 @@
     "name": "Wealth Tracker",
     "tagline": "O teu dinheiro, lindamente organizado."
   },
+  "shell": {
+    "mainNav": "Principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "new": "Novo",
+    "settings": "Definições"
+  },
   "nav": {
     "dashboard": "Painel",
     "portfolio": "Carteira",
