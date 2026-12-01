@@ -12,4 +12,6 @@ export interface MarketDataService {
   getPrice(symbol: string, assetType?: AssetType): Promise<PriceQuote | null>;
   /** Full asset metadata for a symbol, or null if unknown. */
   getAssetData(symbol: string, assetType?: AssetType): Promise<AssetData | null>;
+  /** The ticker for an ISIN, when the provider can look one up. */
+  lookupIsin?(isin: string): Promise<{ symbol: string; name: string } | null>;
 }

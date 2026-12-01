@@ -17,4 +17,12 @@ export interface Transaction extends BaseDoc {
   /** Optional ISIN — unlocks the JustETF country/sector breakdown for ETFs. */
   isin?: string;
   notes?: string;
+  /**
+   * Investment account this trade was made in. When set, the trade's quantity
+   * rolls into that account (so one fund held at two brokers splits between
+   * them); when absent, the holding→account map / class default decides.
+   */
+  accountId?: string;
+  /** Broker's own id for the trade (e.g. "xtb:1543252994"), so re-imports skip it. */
+  externalId?: string;
 }

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/common/Modal';
+import { BrokerImportSection } from '@/components/importExport/BrokerImportSection';
 import { EntitySection } from '@/components/importExport/EntitySection';
 import { useUiStore } from '@/store/uiStore';
 import { useAccounts } from '@/hooks/useAccounts';
@@ -29,8 +30,13 @@ export function ImportExportModal() {
       onClose={() => setOpen(false)}
       title={t('importExport.title')}
       description={t('importExport.subtitle')}
+      size="lg"
     >
       <div className="space-y-3">
+        <BrokerImportSection accounts={accounts} transactions={transactions} />
+        <p className="pt-3 text-xs font-medium text-content-subtle">
+          {t('importExport.spreadsheets')}
+        </p>
         <EntitySection io={accountsEntityIO} data={accounts} />
         <EntitySection io={transactionsEntityIO} data={transactions} />
         <EntitySection io={goalsEntityIO} data={goals} />

@@ -16,6 +16,8 @@ interface PositionsTableProps {
   holdingAccountMap: Record<string, string>;
   /** Assign a holding to an account, or null to reset it to the class default. */
   onAssign: (symbol: string, accountId: string | null) => void;
+  /** Accounts each holding's trades name (from imports); the select then only routes the rest. */
+  accountsBySymbol?: Record<string, { pinned: string[]; unpinned: boolean }>;
 }
 
 export function PositionsTable({
@@ -23,6 +25,7 @@ export function PositionsTable({
   accounts,
   holdingAccountMap,
   onAssign,
+  accountsBySymbol = {},
 }: PositionsTableProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
@@ -61,6 +64,9 @@ export function PositionsTable({
                 holdingAccountMap,
               );
               const autoName = resolvedId ? nameById.get(resolvedId) : undefined;
+              const split = accountsBySymbol[p.symbol.toUpperCase()];
+              const pinnedNames = (split?.pinned ?? []).flatMap((id) => nameById.get(id) ?? []);
+              const showSelect = !split || split.unpinned || pinnedNames.length === 0;
               return (
                 <tr key={p.symbol} className="border-b border-border/60 last:border-0">
                   <td className="px-5 py-3">
@@ -89,23 +95,32 @@ export function PositionsTable({
                     <div className="text-xs">{formatSigned(p.plPct, (v) => fmt.percent(v))}</div>
                   </td>
                   <td className="px-5 py-3">
-                    <select
-                      aria-label={t('portfolio.table.account')}
-                      value={selectValue}
-                      onChange={(e) => onAssign(p.symbol, e.target.value || null)}
-                      className="input-base h-9 w-full min-w-[150px] cursor-pointer py-0 text-sm"
-                    >
-                      <option value="">
-                        {autoName
-                          ? t('portfolio.account.autoNamed', { name: autoName })
-                          : t('portfolio.account.auto')}
-                      </option>
-                      {investmentAccounts.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.name}
+                    {pinnedNames.length > 0 && (
+                      <div className={cn('text-content', showSelect && 'mb-1.5')}>
+                        {pinnedNames.join(' · ')}
+                      </div>
+                    )}
+                    {showSelect && (
+                      <select
+                        aria-label={t('portfolio.table.account')}
+                        value={selectValue}
+                        onChange={(e) => onAssign(p.symbol, e.target.value || null)}
+                        className="input-base h-9 w-full min-w-[150px] cursor-pointer py-0 text-sm"
+                      >
+                        <option value="">
+                          {autoName
+                            ? t('portfolio.account.autoNamed', {
+                                name: autoName,
+                              })
+                            : t('portfolio.account.auto')}
                         </option>
-                      ))}
-                    </select>
+                        {investmentAccounts.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </td>
                 </tr>
               );

@@ -189,6 +189,7 @@ export function PortfolioPage() {
             accounts={accounts ?? []}
             holdingAccountMap={holdingMap.map}
             onAssign={holdingMap.setMapping}
+            accountsBySymbol={finance?.accountBalances.accountsBySymbol}
           />
         )}
 

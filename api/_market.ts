@@ -69,7 +69,10 @@ async function fetchStock(symbol: string, withName: boolean): Promise<MarketAsse
       `https://finnhub.io/api/v1/stock/profile2?symbol=${encodeURIComponent(symbol)}&token=${key}`,
     );
     if (profileRes.ok) {
-      const profile = (await profileRes.json()) as { name?: string; currency?: string };
+      const profile = (await profileRes.json()) as {
+        name?: string;
+        currency?: string;
+      };
       if (profile.name) name = profile.name;
       if (profile.currency) currency = profile.currency;
     }
@@ -130,4 +133,67 @@ export async function resolveAsset(
   if (type === 'crypto') return fetchCrypto(symbol);
   const primary = await fetchStock(symbol, withName).catch(() => null);
   return primary ?? fetchYahoo(symbol);
+}
+
+export interface IsinMatch {
+  symbol: string;
+  name: string;
+}
+
+// Listings preferred for a euro investor, in order; anything else comes after.
+const PREFERRED_SUFFIXES = ['.DE', '.AS', '.PA', '.MI', '.L', ''];
+
+/** Picks the best listing from a Yahoo search response for an ISIN. */
+export function pickIsinMatch(json: unknown): IsinMatch | null {
+  const quotes = (json as { quotes?: unknown[] } | null)?.quotes;
+  if (!Array.isArray(quotes)) return null;
+  const candidates = quotes
+    .map(
+      (q) =>
+        q as {
+          symbol?: unknown;
+          longname?: unknown;
+          shortname?: unknown;
+          quoteType?: unknown;
+        },
+    )
+    // Yahoo also lists placeholder rows named after the ISIN itself ("IE00….SG").
+    .filter(
+      (q) =>
+        typeof q.symbol === 'string' &&
+        q.symbol &&
+        q.quoteType !== 'OPTION' &&
+        !/^[A-Z]{2}[A-Z0-9]{9}\d/.test(q.symbol),
+    )
+    .map((q) => {
+      const symbol = String(q.symbol).toUpperCase();
+      const dot = symbol.lastIndexOf('.');
+      const suffix = dot > 0 ? symbol.slice(dot) : '';
+      const rank = PREFERRED_SUFFIXES.indexOf(suffix);
+      const name = [q.longname, q.shortname].find((n) => typeof n === 'string' && n.trim());
+      return {
+        symbol,
+        name: typeof name === 'string' ? name.trim() : symbol,
+        rank: rank === -1 ? 99 : rank,
+      };
+    });
+  if (candidates.length === 0) return null;
+  // Stable: Yahoo's own relevance order breaks ties.
+  const best = candidates.reduce((a, b) => (b.rank < a.rank ? b : a));
+  return { symbol: best.symbol, name: best.name };
+}
+
+/** Finds the ticker for an ISIN via Yahoo's search. */
+export async function lookupIsin(isin: string): Promise<IsinMatch | null> {
+  const res = await fetch(
+    `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(isin)}&quotesCount=10&newsCount=0`,
+    {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      },
+    },
+  );
+  if (!res.ok) return null;
+  return pickIsinMatch(await res.json());
 }

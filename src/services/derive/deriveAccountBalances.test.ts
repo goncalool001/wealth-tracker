@@ -132,9 +132,27 @@ describe('deriveAccountBalances', () => {
       ...over,
     });
     const transactions = [
-      tx({ symbol: 'AAPL', assetType: 'stock', quantity: 10, price: 150, currency: 'USD' }),
-      tx({ symbol: 'VWCE', assetType: 'etf', quantity: 25, price: 105, currency: 'EUR' }),
-      tx({ symbol: 'BTC', assetType: 'crypto', quantity: 0.05, price: 38000, currency: 'EUR' }),
+      tx({
+        symbol: 'AAPL',
+        assetType: 'stock',
+        quantity: 10,
+        price: 150,
+        currency: 'USD',
+      }),
+      tx({
+        symbol: 'VWCE',
+        assetType: 'etf',
+        quantity: 25,
+        price: 105,
+        currency: 'EUR',
+      }),
+      tx({
+        symbol: 'BTC',
+        assetType: 'crypto',
+        quantity: 0.05,
+        price: 38000,
+        currency: 'EUR',
+      }),
     ];
     const prices = new Map<string, PriceQuote>([
       ['AAPL', { symbol: 'AAPL', price: 170, currency: 'USD', changePercent: 0 }],
@@ -153,5 +171,86 @@ describe('deriveAccountBalances', () => {
       portfolio.summary.totalValueEur,
     );
     expect(investedReconciles(b, portfolio.summary.totalValueEur)).toBe(true);
+  });
+});
+
+describe('deriveAccountBalances — trades pinned to an account', () => {
+  const accounts = [
+    account({ id: 'xtb', type: 'broker', createdAt: 100 }),
+    account({ id: 'tr', type: 'broker', createdAt: 200 }),
+  ];
+  const tx = (accountId: string | undefined, quantity: number, side: 'buy' | 'sell' = 'buy') => ({
+    symbol: 'VWCE.DE',
+    side,
+    quantity,
+    ...(accountId ? { accountId } : {}),
+  });
+
+  it('splits one fund held at two brokers by the quantity bought in each', () => {
+    const positions = [
+      position({
+        symbol: 'VWCE.DE',
+        assetType: 'etf',
+        quantity: 4,
+        marketValueEur: 400,
+      }),
+    ];
+    const b = deriveAccountBalances(positions, accounts, {}, [tx('xtb', 3), tx('tr', 1)]);
+    expect(b.byAccountId.xtb).toBeCloseTo(300, 6);
+    expect(b.byAccountId.tr).toBeCloseTo(100, 6);
+    expect(b.accountsBySymbol['VWCE.DE']).toEqual({
+      pinned: ['xtb', 'tr'],
+      unpinned: false,
+    });
+    expect(investedReconciles(b, 400)).toBe(true);
+  });
+
+  it('sends unpinned quantity through the map / class default', () => {
+    const positions = [
+      position({
+        symbol: 'VWCE.DE',
+        assetType: 'etf',
+        quantity: 2,
+        marketValueEur: 200,
+      }),
+    ];
+    const b = deriveAccountBalances(positions, accounts, { 'VWCE.DE': 'tr' }, [
+      tx('xtb', 1),
+      tx(undefined, 1),
+    ]);
+    expect(b.byAccountId.xtb).toBeCloseTo(100, 6);
+    expect(b.byAccountId.tr).toBeCloseTo(100, 6);
+    expect(b.accountsBySymbol['VWCE.DE']).toEqual({
+      pinned: ['xtb'],
+      unpinned: true,
+    });
+  });
+
+  it('nets sells within an account and ignores an account that sold out', () => {
+    const positions = [
+      position({
+        symbol: 'VWCE.DE',
+        assetType: 'etf',
+        quantity: 1,
+        marketValueEur: 150,
+      }),
+    ];
+    const b = deriveAccountBalances(positions, accounts, {}, [
+      tx('xtb', 2),
+      tx('xtb', 2, 'sell'),
+      tx('tr', 1),
+    ]);
+    expect(b.byAccountId.xtb).toBe(0);
+    expect(b.byAccountId.tr).toBe(150);
+  });
+
+  it('treats a trade pinned to a deleted account as unpinned', () => {
+    const positions = [position({ symbol: 'VWCE.DE', assetType: 'etf', marketValueEur: 100 })];
+    const b = deriveAccountBalances(positions, accounts, {}, [tx('gone', 1)]);
+    expect(b.byAccountId.xtb).toBe(100);
+    expect(b.accountsBySymbol['VWCE.DE']).toEqual({
+      pinned: [],
+      unpinned: true,
+    });
   });
 });

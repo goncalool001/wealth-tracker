@@ -20,6 +20,7 @@ const balances = (byAccountId: Record<string, number>): DerivedAccountBalances =
   holdingsByAccountId: {},
   unassignedEur: 0,
   unassignedHoldings: [],
+  accountsBySymbol: {},
   totalCashEur: 0,
   investmentBalanceEur: 0,
   totalInvestedEur: 0,

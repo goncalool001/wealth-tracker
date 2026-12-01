@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useClickOutside } from '@/hooks/useClickOutside';
+import { cn } from '@/utils/cn';
 
 interface ModalProps {
   open: boolean;
@@ -10,9 +11,19 @@ interface ModalProps {
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** 'lg' widens the panel for tables. */
+  size?: 'md' | 'lg';
 }
 
-export function Modal({ open, onClose, title, description, children, footer }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  size = 'md',
+}: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   useClickOutside(panelRef, onClose, open);
 
@@ -37,7 +48,10 @@ export function Modal({ open, onClose, title, description, children, footer }: M
       <div className="absolute inset-0 bg-black/50 animate-fade-in" />
       <div
         ref={panelRef}
-        className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-float animate-slide-up sm:rounded-2xl"
+        className={cn(
+          'relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-float animate-slide-up sm:rounded-2xl',
+          size === 'lg' ? 'max-w-2xl' : 'max-w-lg',
+        )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border p-5">
           <div>

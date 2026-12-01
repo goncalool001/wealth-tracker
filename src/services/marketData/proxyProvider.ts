@@ -24,4 +24,6 @@ export const proxyMarketDataProvider: MarketDataService = {
     fetchJson<PriceQuote>(`/api/price?${query(symbol, assetType)}`),
   getAssetData: (symbol, assetType) =>
     fetchJson<AssetData>(`/api/asset?${query(symbol, assetType)}`),
+  lookupIsin: (isin) =>
+    fetchJson<{ symbol: string; name: string }>(`/api/isin?isin=${encodeURIComponent(isin)}`),
 };

@@ -29,7 +29,12 @@ export function deriveFinance(input: DeriveFinanceInput): DerivedFinance {
   // Investment-account balances are derived read-only from the portfolio; cash
   // accounts keep their manual balance. Total Invested therefore equals the
   // total portfolio value by construction (see the reconciliation guard below).
-  const accountBalances = deriveAccountBalances(portfolio.positions, accounts, holdingAccountMap);
+  const accountBalances = deriveAccountBalances(
+    portfolio.positions,
+    accounts,
+    holdingAccountMap,
+    transactions,
+  );
   const accountTotals = {
     totalCashEur: accountBalances.totalCashEur,
     totalInvestedEur: accountBalances.totalInvestedEur,
