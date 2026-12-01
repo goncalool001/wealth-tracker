@@ -4,6 +4,9 @@ interface AxisFormatters {
   month: (yearMonth: string) => string;
 }
 
+const MONTH_STEPS = [1, 2, 3, 6, 12] as const;
+const MAX_LABELS = 8;
+
 export interface DailyAxisLabels {
   interval: (index: number) => boolean;
   formatter: (value: string) => string;
@@ -12,9 +15,10 @@ export interface DailyAxisLabels {
 
 /**
  * Labels for a daily category axis that never repeat: over a long range only
- * the first day of each month is labelled ("Sep 26"); over a short one, about
- * six evenly spaced days ("15 Nov"). Labelling every point with its month
- * printed the same month five times in a row.
+ * month starts are labelled ("Sep 26"), thinned to every 2/3/6/12 months so
+ * they don't collide; over a short one, about six evenly spaced days
+ * ("15 Nov"). Labelling every point with its month printed the same month
+ * five times in a row.
  */
 export function dailyAxisLabels(dates: readonly string[], fmt: AxisFormatters): DailyAxisLabels {
   if (dates.length <= 45) {
@@ -28,9 +32,16 @@ export function dailyAxisLabels(dates: readonly string[], fmt: AxisFormatters): 
   }
   // A boundary in the last few points would sit on the plot's edge and be cut off.
   const lastLabelled = dates.length - 1 - Math.ceil(dates.length * 0.04);
+  const isBoundary = (i: number) =>
+    i > 0 && dates[i]?.slice(0, 7) !== dates[i - 1]?.slice(0, 7);
+  // Over a long range every month is too many: label every 2/3/6/12 months,
+  // aligned to the calendar (quarters, half-years, years), at most ~8 labels.
+  const boundaries = dates.filter((_, i) => isBoundary(i)).length;
+  const step = MONTH_STEPS.find((n) => boundaries / n <= MAX_LABELS) ?? 12;
+  const monthIndex = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1;
   return {
     interval: (i) =>
-      i > 0 && i <= lastLabelled && dates[i]?.slice(0, 7) !== dates[i - 1]?.slice(0, 7),
+      i <= lastLabelled && isBoundary(i) && monthIndex(dates[i]) % step === 0,
     formatter: (v) => fmt.month(v.slice(0, 7)),
     hideOverlap: true,
   };

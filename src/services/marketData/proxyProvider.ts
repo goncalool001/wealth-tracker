@@ -1,6 +1,7 @@
 import type { AssetType } from '@/constants/finance';
 import type { MarketDataService } from '@/services/marketData/MarketDataService';
 import type { AssetData, PriceQuote } from '@/types/market';
+import type { PriceHistory } from '@/services/calc/history';
 
 async function fetchJson<T>(path: string): Promise<T | null> {
   try {
@@ -26,4 +27,6 @@ export const proxyMarketDataProvider: MarketDataService = {
     fetchJson<AssetData>(`/api/asset?${query(symbol, assetType)}`),
   lookupIsin: (isin) =>
     fetchJson<{ symbol: string; name: string }>(`/api/isin?isin=${encodeURIComponent(isin)}`),
+  getHistory: (symbol, assetType, from) =>
+    fetchJson<PriceHistory>(`/api/history?${query(symbol, assetType)}&from=${encodeURIComponent(from)}`),
 };

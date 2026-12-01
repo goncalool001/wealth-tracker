@@ -197,3 +197,59 @@ export async function lookupIsin(isin: string): Promise<IsinMatch | null> {
   if (!res.ok) return null;
   return pickIsinMatch(await res.json());
 }
+
+export interface PriceHistory {
+  symbol: string;
+  currency: string;
+  /** [YYYY-MM-DD, close] in ascending date order, in `currency`. */
+  points: [string, number][];
+}
+
+/**
+ * Daily closes from a Yahoo v8 chart response. Dates are the exchange's local
+ * trading day (timestamp + gmtoffset); London pence ("GBp") become pounds.
+ */
+export function historyFromYahooChart(json: unknown, symbol: string): PriceHistory | null {
+  const result = (json as { chart?: { result?: unknown[] } } | null)?.chart?.result?.[0] as
+    | {
+        meta?: { currency?: unknown; gmtoffset?: unknown };
+        timestamp?: unknown;
+        indicators?: { quote?: { close?: unknown }[] };
+      }
+    | undefined;
+  const stamps = result?.timestamp;
+  const closes = result?.indicators?.quote?.[0]?.close;
+  if (!Array.isArray(stamps) || !Array.isArray(closes)) return null;
+  const offset = typeof result?.meta?.gmtoffset === 'number' ? result.meta.gmtoffset : 0;
+  let currency = typeof result?.meta?.currency === 'string' ? result.meta.currency : 'USD';
+  const scale = currency === 'GBp' || currency === 'GBX' ? 0.01 : 1;
+  if (scale !== 1) currency = 'GBP';
+
+  const byDate = new Map<string, number>();
+  stamps.forEach((ts, i) => {
+    const close = closes[i];
+    if (typeof ts !== 'number' || typeof close !== 'number' || !Number.isFinite(close) || close <= 0) return;
+    byDate.set(new Date((ts + offset) * 1000).toISOString().slice(0, 10), close * scale);
+  });
+  const points = [...byDate].sort((a, b) => a[0].localeCompare(b[0]));
+  return points.length > 0 ? { symbol: symbol.toUpperCase(), currency: currency.toUpperCase(), points } : null;
+}
+
+/** Daily closes since `from` (YYYY-MM-DD). Crypto is read as its EUR pair on Yahoo. */
+export async function fetchHistory(symbol: string, type: string, from: string): Promise<PriceHistory | null> {
+  const yahooSymbol = type === 'crypto' ? `${symbol.toUpperCase()}-EUR` : symbol;
+  const period1 = Math.floor(Date.parse(`${from}T00:00:00Z`) / 1000) - 7 * 86_400;
+  const period2 = Math.floor(Date.now() / 1000);
+  const res = await fetch(
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?period1=${period1}&period2=${period2}&interval=1d`,
+    {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      },
+    },
+  );
+  if (!res.ok) return null;
+  const history = historyFromYahooChart(await res.json(), symbol);
+  return history ? { ...history, symbol: symbol.toUpperCase() } : null;
+}

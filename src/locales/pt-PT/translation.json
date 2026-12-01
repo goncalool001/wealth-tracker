@@ -321,6 +321,7 @@
     "deleteError": "Não foi possível eliminar o registo. Tenta novamente."
   },
   "dashboard": {
+    "cashAssumed": "A liquidez antes de {{date}} usa o teu primeiro saldo registado.",
     "netWorth": "Património Líquido",
     "portfolioValue": "Valor da Carteira",
     "cash": "Dinheiro Disponível",
@@ -350,6 +351,9 @@
     "monthly": "Adicionar mês"
   },
   "charts": {
+    "updateNow": "Atualizar agora",
+    "updateNowHint": "Atualizar preços e registar já os valores de hoje",
+    "updated": "Preços atualizados e valores de hoje registados",
     "portfolioTitle": "Valor da carteira",
     "cashTitle": "Dinheiro ao longo do tempo",
     "empty": "Este gráfico preenche-se após o primeiro fecho diário. Abrir a app todos os dias também regista um ponto.",
@@ -370,6 +374,8 @@
     "other": "Outros: {{weight}}%",
     "otherName": "Outros",
     "noCountry": "Sem país (cripto)",
+    "lookingUp_one": "A obter dados de países e setores para {{count}} posição…",
+    "lookingUp_other": "A obter dados de países e setores para {{count}} posições…",
     "coverage_one": "{{count}} posição sem metadados (≈{{weight}}% da carteira)",
     "coverage_other": "{{count}} posições sem metadados (≈{{weight}}% da carteira)",
     "editManually": "Editar metadados",

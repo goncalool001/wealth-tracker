@@ -48,20 +48,26 @@ export function SectorDonut({ sectors, contributors, height = 300 }: SectorDonut
           return `<b>${name}</b>: ${value.toFixed(1)}%${top ? `<br/><span style="opacity:.7">${top}</span>` : ''}`;
         },
       },
-      legend: {
-        type: 'scroll',
-        bottom: 0,
-        icon: 'circle',
-        textStyle: { color: theme.textMuted },
-      },
       series: [
         {
           type: 'pie',
-          radius: ['62%', '70%'],
-          center: ['50%', '44%'],
+          // A full pie: the ring left its middle empty. Each slice is labelled
+          // with its name and share, so no legend is needed.
+          radius: '62%',
+          center: ['50%', '50%'],
           avoidLabelOverlap: true,
           itemStyle: { borderColor: theme.tooltipBg, borderWidth: 2 },
-          label: { show: false },
+          label: {
+            show: true,
+            // The slice's share of the pie, so the label always matches its size
+            // (portfolio weights can sum below 100% when some holdings lack data).
+            formatter: (p) => `{name|${p.name}}\n{pct|${Math.round(p.percent ?? 0)}%}`,
+            rich: {
+              name: { color: theme.textMuted, fontSize: 12, lineHeight: 16 },
+              pct: { color: theme.text, fontSize: 13, fontWeight: 500, lineHeight: 18 },
+            },
+          },
+          labelLine: { length: 10, length2: 12, lineStyle: { color: theme.axisLine } },
           data: parts.map((s, i) => ({
             name: s.name,
             value: s.weight,

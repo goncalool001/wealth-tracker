@@ -8,7 +8,7 @@ import { TrendChart } from '@/components/charts/TrendChart';
 import { SavingsRateChart } from '@/components/charts/SavingsRateChart';
 import { DashboardAverages } from '@/components/dashboard/DashboardAverages';
 import { NetWorthLead, type NetWorthChange } from '@/components/dashboard/NetWorthLead';
-import { useSnapshots } from '@/hooks/useSnapshots';
+import { useNetWorthHistory } from '@/hooks/useWealthHistory';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { useFormatters } from '@/hooks/useFormatters';
 import { ROUTES } from '@/constants/routes';
@@ -21,27 +21,31 @@ export function DashboardPage() {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const { finance, isLoading: loading } = useDerivedFinance();
-  const { data: snapshotsData } = useSnapshots();
+  const history = useNetWorthHistory();
 
   const netWorth = finance.netWorth;
   const portfolioSummary = finance.portfolio.summary;
   const goals = finance.goals;
   const monthlyRows = finance.monthly.rows;
   const latestMonth = finance.monthly.latest;
-  const snapshots = useMemo(
-    () => [...(snapshotsData ?? [])].sort((a, b) => a.date.localeCompare(b.date)),
-    [snapshotsData],
+  const netWorthPoints = useMemo(
+    () => history.points.map((p) => ({ date: p.date, value: p.netWorth })),
+    [history.points],
+  );
+  const portfolioPoints = useMemo(
+    () => history.points.map((p) => ({ date: p.date, value: p.portfolio })),
+    [history.points],
   );
 
-  // Live net worth against the stored snapshot nearest the 30-day mark, labelled
-  // with that snapshot's real age (history can be sparse).
+  // Live net worth against the history point nearest the 30-day mark, labelled
+  // with that point's real age (history can be sparse).
   const today = todayIso();
-  const baseline = nearestByDate(snapshots, addDays(today, -CHANGE_DAYS));
+  const baseline = nearestByDate(netWorthPoints, addDays(today, -CHANGE_DAYS));
   const change: NetWorthChange | null =
     baseline && baseline.date < today
       ? {
-          amount: netWorth.netWorthEur - baseline.netWorthEur,
-          pct: pctChange(netWorth.netWorthEur, baseline.netWorthEur),
+          amount: netWorth.netWorthEur - baseline.value,
+          pct: pctChange(netWorth.netWorthEur, baseline.value),
           days: daysBetweenIso(baseline.date, today),
         }
       : null;
@@ -62,7 +66,7 @@ export function DashboardPage() {
     );
   }
 
-  const hasHistory = snapshots.length >= 2;
+  const hasHistory = portfolioPoints.length >= 2;
 
   return (
     <div className="animate-slide-up space-y-6">
@@ -71,7 +75,8 @@ export function DashboardPage() {
       <NetWorthLead
         netWorthEur={netWorth.netWorthEur}
         change={change}
-        snapshots={snapshots}
+        points={netWorthPoints}
+        cashAssumedBefore={history.cashAssumedBefore}
         loading={loading}
         rows={[
           {
@@ -103,10 +108,7 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ChartCard title={t('dashboard.portfolioGrowth')}>
           {hasHistory ? (
-            <TrendChart
-              points={snapshots.map((s) => ({ date: s.date, value: s.portfolioValueEur }))}
-              colorIndex={2}
-            />
+            <TrendChart points={portfolioPoints} colorIndex={2} />
           ) : (
             <p className="py-16 text-center text-sm text-content-muted">
               {t('dashboard.noHistory')}

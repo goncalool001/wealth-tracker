@@ -321,6 +321,7 @@
     "deleteError": "Couldn't delete the entry. Please try again."
   },
   "dashboard": {
+    "cashAssumed": "Cash before {{date}} uses your first recorded balance.",
     "netWorth": "Net Worth",
     "portfolioValue": "Portfolio Value",
     "cash": "Cash Available",
@@ -350,6 +351,9 @@
     "monthly": "Add month"
   },
   "charts": {
+    "updateNow": "Update now",
+    "updateNowHint": "Refresh prices and record today's figures now",
+    "updated": "Prices refreshed and today's figures recorded",
     "portfolioTitle": "Portfolio value",
     "cashTitle": "Cash over time",
     "empty": "This chart fills in after your first daily close. Opening the app each day also records a point.",
@@ -370,6 +374,8 @@
     "other": "Other: {{weight}}%",
     "otherName": "Other",
     "noCountry": "No country (crypto)",
+    "lookingUp_one": "Looking up country and sector data for {{count}} holding…",
+    "lookingUp_other": "Looking up country and sector data for {{count}} holdings…",
     "coverage_one": "{{count}} holding missing metadata (≈{{weight}}% of portfolio)",
     "coverage_other": "{{count}} holdings missing metadata (≈{{weight}}% of portfolio)",
     "editManually": "Edit metadata",

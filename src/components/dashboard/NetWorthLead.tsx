@@ -7,7 +7,7 @@ import { TrendChart } from '@/components/charts/TrendChart';
 import { useFormatters } from '@/hooks/useFormatters';
 import { formatSigned } from '@/utils/format';
 import { cn } from '@/utils/cn';
-import type { DailySnapshot } from '@/types/snapshot';
+import { ForceUpdateButton } from '@/components/common/ForceUpdateButton';
 
 export interface LeadRow {
   label: string;
@@ -26,7 +26,10 @@ export interface NetWorthChange {
 interface NetWorthLeadProps {
   netWorthEur: number;
   change: NetWorthChange | null;
-  snapshots: DailySnapshot[];
+  /** Net worth per day, oldest first. */
+  points: { date: string; value: number }[];
+  /** When set, days before this date use the first recorded cash balance. */
+  cashAssumedBefore?: string | null;
   rows: LeadRow[];
   loading?: boolean;
 }
@@ -37,10 +40,17 @@ interface NetWorthLeadProps {
  * history in the one data hue, and beside it the parts that make it up — each
  * a link to the screen that explains it.
  */
-export function NetWorthLead({ netWorthEur, change, snapshots, rows, loading }: NetWorthLeadProps) {
+export function NetWorthLead({
+  netWorthEur,
+  change,
+  points,
+  cashAssumedBefore,
+  rows,
+  loading,
+}: NetWorthLeadProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
-  const hasHistory = snapshots.length >= 2;
+  const hasHistory = points.length >= 2;
   const tone =
     change === null || Math.abs(change.amount) < 0.005
       ? 'text-content-muted'
@@ -51,7 +61,10 @@ export function NetWorthLead({ netWorthEur, change, snapshots, rows, loading }: 
   return (
     <Card className="grid overflow-hidden lg:grid-cols-3">
       <div className="min-w-0 p-5 lg:col-span-2">
-        <h2 className="text-sm text-content-muted">{t('dashboard.netWorth')}</h2>
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="text-sm text-content-muted">{t('dashboard.netWorth')}</h2>
+          <ForceUpdateButton className="-mr-2 -mt-1.5" />
+        </div>
         {loading ? (
           <Skeleton className="mt-2 h-10 w-56" />
         ) : (
@@ -70,12 +83,14 @@ export function NetWorthLead({ netWorthEur, change, snapshots, rows, loading }: 
         )}
         <div className="mt-4">
           {hasHistory ? (
-            <TrendChart
-              points={snapshots.map((s) => ({ date: s.date, value: s.netWorthEur }))}
-              area
-              colorIndex={0}
-              height={220}
-            />
+            <>
+              <TrendChart points={points} area colorIndex={0} height={220} />
+              {cashAssumedBefore && (
+                <p className="mt-1 text-xs text-content-subtle">
+                  {t('dashboard.cashAssumed', { date: fmt.date(cashAssumedBefore) })}
+                </p>
+              )}
+            </>
           ) : (
             <p className="py-12 text-center text-sm text-content-muted">{t('dashboard.noHistory')}</p>
           )}

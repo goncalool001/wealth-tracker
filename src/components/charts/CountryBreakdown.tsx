@@ -27,6 +27,27 @@ const topHoldings = (contributors: Map<string, Contributor[]>, name: string): st
     .map((c) => `${c.symbol} ${c.weight.toFixed(1)}%`)
     .join(' · ');
 
+/**
+ * Width of an element, kept current as it resizes. A callback ref, so it also
+ * picks up an element that mounts later (switching from Chart to Map).
+ */
+function useWidth(): [(el: HTMLDivElement | null) => void, number] {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!el) return;
+    const update = () => setWidth(el.clientWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [setEl, width];
+}
+
+// Natural Earth without Antarctica is about twice as wide as it is tall.
+const MAP_ASPECT = 2;
+
 /** Shapes are loaded once per session; null until then, 'failed' if they can't be. */
 function useWorldShapes(enabled: boolean): ReadonlySet<string> | null | 'failed' {
   const [shapes, setShapes] = useState<ReadonlySet<string> | null | 'failed'>(null);
@@ -50,6 +71,10 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
   const view = useUiStore((s) => s.geoView);
   const setView = useUiStore((s) => s.setGeoView);
   const shapes = useWorldShapes(view === 'map' && countries.length > 0);
+  const [boxRef, boxWidth] = useWidth();
+  // The map keeps its proportions: height follows the card's width (capped), so
+  // a wide desktop card no longer stretches the countries sideways.
+  const mapHeight = boxWidth > 0 ? Math.round(Math.min(480, Math.max(160, boxWidth / MAP_ASPECT))) : height;
 
   const rawMax = countries.length > 0 ? Math.max(...countries.map((c) => c.weight)) : 1;
   const maxWeight = rawMax > 0 ? rawMax : 1; // guard against all-zero → NaN colours
@@ -110,10 +135,10 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
         // Clicking must not "select" a country (ECharts' default is yellow with a red label).
         selectedMode: false,
         select: { disabled: true },
+        // Height fixed by top/bottom and width left free, so ECharts keeps the aspect.
         top: 4,
         bottom: 4,
-        left: 0,
-        right: 0,
+        left: 'center',
         itemStyle: { areaColor: land, borderColor: surface, borderWidth: 0.6 },
         // No hover recolouring (ECharts' default paints the country white or
         // yellow); the tooltip already says which country is under the cursor.
@@ -158,7 +183,8 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
   const barOption: EChartsOption = useMemo(() => {
     const rows = [...countries].reverse();
     return {
-      grid: { left: 8, right: 48, top: 8, bottom: 8, containLabel: true },
+      // Extra left room: ECharts under-measures flag glyphs and clipped the first letter.
+      grid: { left: 24, right: 48, top: 8, bottom: 8, containLabel: true },
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
@@ -246,11 +272,13 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
         <p className="py-12 text-center text-sm text-content-muted">{t('common.empty')}</p>
       ) : view === 'map' && shapes !== 'failed' ? (
         <>
-          {shapes ? (
-            <Chart option={mapOption} height={height} />
-          ) : (
-            <div className="animate-pulse rounded-lg bg-surface-2" style={{ height }} />
-          )}
+          <div ref={boxRef}>
+            {shapes ? (
+              <Chart option={mapOption} height={mapHeight} />
+            ) : (
+              <div className="animate-pulse rounded-lg bg-surface-2" style={{ height: mapHeight }} />
+            )}
+          </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-content-subtle">
             <div className="flex items-center gap-2">
               <span className="tabular-nums">0%</span>

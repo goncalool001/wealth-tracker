@@ -18,7 +18,8 @@ export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
   const top = positions.slice(0, limit).reverse();
 
   const option: EChartsOption = {
-    grid: { left: 8, right: 16, top: 10, bottom: 8, containLabel: true },
+    // Room on the right for the value labels; they replace the value axis.
+    grid: { left: 8, right: 112, top: 6, bottom: 6, containLabel: true },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -32,15 +33,7 @@ export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
         return `${d.name}<br/><b>${fmt.currency(value)}</b>`;
       },
     },
-    xAxis: {
-      type: 'value',
-      axisLabel: {
-        color: theme.textMuted,
-        formatter: (v: number) => fmt.currencyCompact(v),
-      },
-      axisLine: { lineStyle: { color: theme.axisLine } },
-      splitLine: { lineStyle: { color: theme.splitLine } },
-    },
+    xAxis: { type: 'value', show: false },
     yAxis: {
       type: 'category',
       data: top.map((p) => p.symbol),
@@ -53,6 +46,17 @@ export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
         type: 'bar',
         barWidth: '58%',
         itemStyle: { borderRadius: [0, 6, 6, 0] },
+        label: {
+          show: true,
+          position: 'right',
+          color: theme.textMuted,
+          fontSize: 12,
+          formatter: (p) => {
+            const holding = top[p.dataIndex];
+            const value = fmt.currency(Number(p.value), 'EUR', { maximumFractionDigits: 0 });
+            return holding ? `${value} · ${holding.allocationPct.toFixed(0)}%` : value;
+          },
+        },
         data: top.map((p) => ({
           value: Math.round(p.marketValueEur * 100) / 100,
           itemStyle: { color: theme.ramp[ASSET_TYPE_RAMP_INDEX[p.assetType]] },

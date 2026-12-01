@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickIsinMatch, quoteFromYahooChart } from './_market.js';
+import { historyFromYahooChart, pickIsinMatch, quoteFromYahooChart } from './_market.js';
 
 const chart = (meta: Record<string, unknown>) => ({
   chart: { result: [{ meta }], error: null },
@@ -67,5 +67,27 @@ describe('pickIsinMatch', () => {
     });
     expect(pickIsinMatch({ quotes: [q('IE00BK5BQT80.SG', null, 'MUTUALFUND')] })).toBeNull();
     expect(pickIsinMatch(null)).toBeNull();
+  });
+});
+
+describe('historyFromYahooChart', () => {
+  const chartOf = (meta: Record<string, unknown>, timestamp: unknown[], close: unknown[]) => ({
+    chart: { result: [{ meta, timestamp, indicators: { quote: [{ close }] } }], error: null },
+  });
+
+  it('dates closes by the exchange day and drops gaps', () => {
+    // 1746169200 = 2025-05-02 07:00 UTC = 09:00 Berlin.
+    const h = historyFromYahooChart(
+      chartOf({ currency: 'EUR', gmtoffset: 7200 }, [1746169200, 1746428400, 1746514800], [124.14, null, 125]),
+      'vwce.de',
+    );
+    expect(h).toEqual({ symbol: 'VWCE.DE', currency: 'EUR', points: [['2025-05-02', 124.14], ['2025-05-06', 125]] });
+  });
+
+  it('turns London pence into pounds and rejects empty responses', () => {
+    const h = historyFromYahooChart(chartOf({ currency: 'GBp', gmtoffset: 0 }, [1746169200], [512]), 'VOD.L');
+    expect(h?.currency).toBe('GBP');
+    expect(h?.points[0]?.[1]).toBeCloseTo(5.12);
+    expect(historyFromYahooChart({ chart: { result: null, error: { code: 'Not Found' } } }, 'X')).toBeNull();
   });
 });

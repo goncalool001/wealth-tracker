@@ -24,4 +24,14 @@ describe('dailyAxisLabels', () => {
     expect(shown.length).toBeLessThanOrEqual(7);
     expect(axis.formatter('2026-11-15')).toBe('15 Nov');
   });
+
+  it('thins month labels over a multi-year range, aligned to the calendar', () => {
+    const dates = days('2024-01-10', 1056); // to late 2026
+    const axis = dailyAxisLabels(dates, fmt);
+    const shown = dates.filter((_, i) => axis.interval(i)).map(axis.formatter);
+    expect(shown.length).toBeLessThanOrEqual(8);
+    expect(shown.length).toBeGreaterThanOrEqual(4);
+    // Every 6 months: January and July only.
+    expect(shown.every((m) => m.endsWith('-01') || m.endsWith('-07'))).toBe(true);
+  });
 });

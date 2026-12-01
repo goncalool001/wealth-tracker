@@ -11,14 +11,18 @@ import { useUiStore } from '@/store/uiStore';
 import { addDays, todayIso } from '@/utils/date';
 import { cn } from '@/utils/cn';
 import { hexAlpha } from '@/utils/color';
-import type { PortfolioSnapshot } from '@/types/snapshot';
+import type { PortfolioHistoryPoint } from '@/services/calc/history';
+import { ForceUpdateButton } from '@/components/common/ForceUpdateButton';
+import { Skeleton } from '@/components/common/Skeleton';
 import { dailyAxisLabels } from '@/utils/dateAxis';
 
 interface PortfolioHistoryProps {
-  snapshots: PortfolioSnapshot[];
+  /** One point per day since the first trade (see usePortfolioHistory). */
+  points: PortfolioHistoryPoint[];
+  loading?: boolean;
 }
 
-export function PortfolioHistory({ snapshots }: PortfolioHistoryProps) {
+export function PortfolioHistory({ points, loading }: PortfolioHistoryProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const theme = useChartTheme();
@@ -26,11 +30,10 @@ export function PortfolioHistory({ snapshots }: PortfolioHistoryProps) {
   const [open, setOpen] = useState(true);
 
   const rows = useMemo(() => {
-    const sorted = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
-    if (rangeDays === 'all') return sorted;
+    if (rangeDays === 'all') return points;
     const cutoff = addDays(todayIso(), -rangeDays);
-    return sorted.filter((s) => s.date >= cutoff);
-  }, [snapshots, rangeDays]);
+    return points.filter((s) => s.date >= cutoff);
+  }, [points, rangeDays]);
 
   const option: EChartsOption = useMemo(() => {
     const dates = rows.map((r) => r.date);
@@ -125,11 +128,18 @@ export function PortfolioHistory({ snapshots }: PortfolioHistoryProps) {
           <ChevronDown className={cn('h-4 w-4 transition', open ? '' : '-rotate-90')} />
           {t('charts.portfolioTitle')}
         </button>
-        {open && <ChartRangeToggle />}
+        {open && (
+          <div className="flex items-center gap-2">
+            <ForceUpdateButton />
+            <ChartRangeToggle />
+          </div>
+        )}
       </div>
 
       {open &&
-        (rows.length < 2 ? (
+        (loading && rows.length < 2 ? (
+          <Skeleton className="mt-3 h-[300px] rounded-xl" />
+        ) : rows.length < 2 ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
             <LineChartIcon className="h-8 w-8 text-content-subtle" aria-hidden />
             <p className="max-w-md text-sm text-content-muted">{t('charts.empty')}</p>

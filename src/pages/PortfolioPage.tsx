@@ -18,7 +18,7 @@ import { PositionsTable } from '@/components/portfolio/PositionsTable';
 import { TransactionsList } from '@/components/portfolio/TransactionsList';
 import { TransactionForm } from '@/components/forms/TransactionForm';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
-import { usePortfolioSnapshots } from '@/hooks/usePortfolioSnapshots';
+import { usePortfolioHistory } from '@/hooks/useWealthHistory';
 import { useAccounts } from '@/hooks/useAccounts';
 import { useHoldingAccountMap } from '@/hooks/useHoldingAccountMap';
 import type { MetadataHolding } from '@/hooks/useAssetMetadata';
@@ -43,8 +43,7 @@ export function PortfolioPage() {
   const { data: txData, refetch } = useTransactions();
   const transactions = useMemo(() => txData ?? [], [txData]);
   const { data: accounts } = useAccounts();
-  const { data: snapshotsData } = usePortfolioSnapshots();
-  const snapshots = snapshotsData ?? [];
+  const history = usePortfolioHistory();
   const holdingMap = useHoldingAccountMap();
   const createTx = useCreateTransaction();
   const updateTx = useUpdateTransaction();
@@ -168,7 +167,7 @@ export function PortfolioPage() {
       <div className="space-y-6">
         <PortfolioSummaryCards summary={summary} />
 
-        <PortfolioHistory snapshots={snapshots} />
+        <PortfolioHistory points={history.points} loading={history.isLoading} />
 
         {hasPositions && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
