@@ -276,13 +276,13 @@ Scope decisions: **client-first + scaffold server** (charts + on-open snapshots 
 
 ## Deployment (2026-12-01)
 - [x] Firebase project `wealthtracker-4c157` (Google auth + Firestore, rules published); local `.env.local` (git-ignored)
-- [x] Vercel project `wealth-tracker` (CLI-deployed, no Git integration) → https://wealth-tracker-tawny.vercel.app; `VITE_FIREBASE_*` set for production + development
+- [x] Vercel project `wealth-tracker` → https://wealth-tracker-tawny.vercel.app; `VITE_FIREBASE_*` set for production + development
 - [x] Pre-deploy fixes: metadata Firestore rules, `ignoreUndefinedProperties`, `firebase-admin` dep, cron auth hole (`Bearer undefined`), ESM `.js` import extensions in `api/`, tests forced to local backend, specific sign-in error messages
 - [x] Verified in prod: Firestore read/write on a real account (local), cron 401, crypto price proxy live (CoinGecko, no key)
-- [ ] Add `wealth-tracker-tawny.vercel.app` to Firebase → Authentication → Authorized domains (owner)
+- [x] Add `wealth-tracker-tawny.vercel.app` to Firebase → Authentication → Authorized domains (owner)
 - [ ] `FINNHUB_API_KEY` on Vercel (owner) → then set `VITE_USE_MARKET_PROXY=true` + redeploy (stock/ETF prices 404 until then)
 - [ ] Metadata scrapers return empty against the live sites (Yahoo "no profile parsed", JustETF "no breakdown parsed") — investigate real markup/blocking; manual overrides work meanwhile (empty results are never cached)
-- [ ] Optional: GitHub repo + Vercel Git integration for auto-deploys (today: `npx vercel deploy --prod`)
+- [x] Private GitHub repo `goncalool001/wealth-tracker` connected to Vercel — every push to `main` deploys to production
 
 ## Deferred (with reason)
 - `userService` / cloud user-settings doc (`users/{uid}`): rules + type exist, but theme/language already persist locally via Zustand. Wire cloud sync when multi-device settings are needed.
