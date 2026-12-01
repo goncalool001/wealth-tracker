@@ -1,14 +1,14 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { resolveAsset } from '../_market';
+import { resolveAsset } from '../_market.js';
 import {
   computeCashEur,
   computePortfolioTotals,
   type AccountLike,
   type Quote,
   type TxLike,
-} from '../_derive';
+} from '../_derive.js';
 
 /**
  * Daily portfolio + account snapshot cron (scheduled in vercel.json at 18:00 UTC).

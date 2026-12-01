@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { fetchHtml, parseWeightedRows, rateLimit, sliceSection, sortDesc } from './_scrape';
+import { fetchHtml, parseWeightedRows, rateLimit, sliceSection, sortDesc } from './_scrape.js';
 
 /**
  * GET /api/etf-metadata?isin=IE00B3RBWM25

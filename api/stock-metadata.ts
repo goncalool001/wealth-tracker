@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { fetchHtml, rateLimit } from './_scrape';
+import { fetchHtml, rateLimit } from './_scrape.js';
 
 /**
  * GET /api/stock-metadata?symbol=AAPL  (or 7203.T for non-US — Yahoo symbols use

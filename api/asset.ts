@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { resolveAsset } from './_market';
+import { resolveAsset } from './_market.js';
 
 /** GET /api/asset?symbol=AAPL&type=stock → { symbol, name, price, currency, changePercent } */
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
