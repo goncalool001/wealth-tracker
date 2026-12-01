@@ -50,6 +50,12 @@
     "demo": "Explore the demo",
     "demoHint": "Firebase isn't configured, so you'll explore with realistic sample data stored only in this browser.",
     "error": "Sign-in failed. Please try again.",
+    "errors": {
+      "unauthorizedDomain": "This domain isn't authorised for sign-in. Add it in Firebase → Authentication → Settings → Authorized domains.",
+      "operationNotAllowed": "Google sign-in isn't enabled. Turn it on in Firebase → Authentication → Sign-in method.",
+      "popupBlocked": "The sign-in popup was blocked. Allow popups for this site and try again.",
+      "network": "Couldn't reach Google. Check your connection and try again."
+    },
     "features": {
       "networth": "See your complete net worth at a glance",
       "portfolio": "Track investments with live-style prices",

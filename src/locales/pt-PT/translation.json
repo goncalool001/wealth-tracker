@@ -50,6 +50,12 @@
     "demo": "Explorar a demonstração",
     "demoHint": "O Firebase não está configurado, por isso vais explorar com dados de exemplo guardados apenas neste navegador.",
     "error": "Falha ao iniciar sessão. Tenta novamente.",
+    "errors": {
+      "unauthorizedDomain": "Este domínio não está autorizado para iniciar sessão. Adiciona-o em Firebase → Authentication → Settings → Authorized domains.",
+      "operationNotAllowed": "O início de sessão com Google não está ativo. Ativa-o em Firebase → Authentication → Sign-in method.",
+      "popupBlocked": "A janela de início de sessão foi bloqueada. Permite popups neste site e tenta novamente.",
+      "network": "Não foi possível contactar a Google. Verifica a ligação e tenta novamente."
+    },
     "features": {
       "networth": "Vê o teu património completo num relance",
       "portfolio": "Acompanha investimentos com preços realistas",

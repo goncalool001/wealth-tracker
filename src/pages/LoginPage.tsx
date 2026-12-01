@@ -33,6 +33,20 @@ function GoogleIcon() {
   );
 }
 
+// The user closed or re-opened the popup themselves — not worth an error banner.
+const DISMISSED_CODES = new Set(['auth/popup-closed-by-user', 'auth/cancelled-popup-request']);
+
+// Setup problems that need a specific hint rather than "try again".
+const ERROR_KEYS = {
+  'auth/unauthorized-domain': 'login.errors.unauthorizedDomain',
+  'auth/operation-not-allowed': 'login.errors.operationNotAllowed',
+  'auth/popup-blocked': 'login.errors.popupBlocked',
+  'auth/network-request-failed': 'login.errors.network',
+} as const;
+
+const errorKeyFor = (code: string) =>
+  code in ERROR_KEYS ? ERROR_KEYS[code as keyof typeof ERROR_KEYS] : null;
+
 const FEATURES = [
   { icon: Sparkles, key: 'login.features.networth' as const },
   { icon: PieChart, key: 'login.features.portfolio' as const },
@@ -43,13 +57,13 @@ export function LoginPage() {
   const { t } = useTranslation();
   const { status, isAuthenticated, isConfigured, signInWithGoogle, signInDemo } = useAuth();
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (status === 'loading') return <FullScreenLoader />;
   if (isAuthenticated) return <Navigate to={ROUTES.dashboard} replace />;
 
   const handleSignIn = async () => {
-    setError(false);
+    setError(null);
     setSubmitting(true);
     try {
       if (isConfigured) {
@@ -57,9 +71,14 @@ export function LoginPage() {
       } else {
         await signInDemo();
       }
-    } catch {
-      setError(true);
+    } catch (err) {
       setSubmitting(false);
+      const code = (err as { code?: unknown } | null)?.code;
+      const codeStr = typeof code === 'string' ? code : 'unknown';
+      console.error('[auth] sign-in failed:', codeStr, err);
+      if (DISMISSED_CODES.has(codeStr)) return;
+      const key = errorKeyFor(codeStr);
+      setError(key ? t(key) : `${t('login.error')} (${codeStr})`);
     }
   };
 
@@ -126,7 +145,7 @@ export function LoginPage() {
             {error && (
               <div className="mt-4 flex items-center gap-2 rounded-xl bg-negative/10 px-3 py-2.5 text-sm text-negative">
                 <AlertCircle className="h-4 w-4 shrink-0" />
-                {t('login.error')}
+                {error}
               </div>
             )}
           </div>
