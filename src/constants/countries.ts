@@ -1,10 +1,8 @@
 /**
  * Static country lookup for the geography breakdown: ISO alpha-2 code + an
- * approximate [longitude, latitude] centroid. ECharts 5 ships no built-in world
- * map and we avoid a large GeoJSON asset / new dependency, so the "map" view
- * places weight bubbles at these centroids on a hidden lng/lat grid. Covers the
- * countries that actually show up in ETF/stock exposure; others fall back to no
- * flag and are dropped from the map (still shown in the bar view).
+ * approximate [longitude, latitude] centroid. The map view draws real country
+ * shapes (see components/charts/worldMap.ts); the centroid places a dot for
+ * places too small to have a shape at that scale (Hong Kong, Singapore).
  */
 interface CountryInfo {
   code: string; // ISO 3166-1 alpha-2
@@ -65,10 +63,29 @@ const ALIASES: Record<string, string> = {
   Korea: 'South Korea',
   'Korea, Republic of': 'South Korea',
   UAE: 'United Arab Emirates',
+  'Republic of Korea': 'South Korea',
+  // Natural Earth (world map) and other source spellings.
+  'United States of America': 'United States',
+  Czechia: 'Czech Republic',
+  'Russian Federation': 'Russia',
+  Türkiye: 'Turkey',
+  Macedonia: 'North Macedonia',
+  'Bosnia and Herz.': 'Bosnia and Herzegovina',
+  'Dominican Rep.': 'Dominican Republic',
+  'Dem. Rep. Congo': 'Democratic Republic of the Congo',
+  'Central African Rep.': 'Central African Republic',
+  'Eq. Guinea': 'Equatorial Guinea',
+  'S. Sudan': 'South Sudan',
+  'Solomon Is.': 'Solomon Islands',
+  'Falkland Is.': 'Falkland Islands',
+  'W. Sahara': 'Western Sahara',
+  eSwatini: 'Eswatini',
 };
 
-const lookup = (name: string): CountryInfo | undefined =>
-  COUNTRIES[name] ?? COUNTRIES[ALIASES[name] ?? ''];
+/** The app's spelling of a country name (aliases resolved; unknown names unchanged). */
+export const canonicalCountry = (name: string): string => ALIASES[name.trim()] ?? name.trim();
+
+const lookup = (name: string): CountryInfo | undefined => COUNTRIES[canonicalCountry(name)];
 
 /** Emoji flag for a country name, or '' if unknown. */
 export function countryFlag(name: string): string {

@@ -1,12 +1,13 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Map as MapIcon, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
+import { loadWorldMap, WORLD_MAP } from '@/components/charts/worldMap';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useUiStore } from '@/store/uiStore';
-import { countryCentroid, countryFlag } from '@/constants/countries';
-import { hexAlpha } from '@/utils/color';
+import { canonicalCountry, countryCentroid, countryFlag } from '@/constants/countries';
+import { mixHex } from '@/utils/color';
 import { cn } from '@/utils/cn';
 import type { WeightedItem } from '@/types/assetMetadata';
 import type { Contributor } from '@/services/derive/aggregateExposure';
@@ -17,35 +18,79 @@ interface CountryBreakdownProps {
   height?: number;
 }
 
+/** Crypto carries no country; its metadata uses this placeholder. */
+const NO_COUNTRY = '—';
+
 const topHoldings = (contributors: Map<string, Contributor[]>, name: string): string =>
   (contributors.get(name) ?? [])
     .slice(0, 3)
     .map((c) => `${c.symbol} ${c.weight.toFixed(1)}%`)
     .join(' · ');
 
+/** Shapes are loaded once per session; null until then, 'failed' if they can't be. */
+function useWorldShapes(enabled: boolean): ReadonlySet<string> | null | 'failed' {
+  const [shapes, setShapes] = useState<ReadonlySet<string> | null | 'failed'>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    loadWorldMap().then(
+      (names) => alive && setShapes(names),
+      () => alive && setShapes('failed'),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [enabled]);
+  return shapes;
+}
+
 export function CountryBreakdown({ countries, contributors, height = 320 }: CountryBreakdownProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
   const view = useUiStore((s) => s.geoView);
   const setView = useUiStore((s) => s.setGeoView);
+  const shapes = useWorldShapes(view === 'map' && countries.length > 0);
 
   const rawMax = countries.length > 0 ? Math.max(...countries.map((c) => c.weight)) : 1;
-  const maxWeight = rawMax > 0 ? rawMax : 1; // guard against all-zero → NaN sizes/colours
+  const maxWeight = rawMax > 0 ? rawMax : 1; // guard against all-zero → NaN colours
 
-  // Map: bubbles for ≥1% countries with a known centroid; the rest roll into "Other".
-  const { bubbles, otherWeight } = useMemo(() => {
-    const placed: { name: string; value: [number, number, number] }[] = [];
+  // Map colours: countries with no exposure are neutral land; exposure blends
+  // from the card surface to the data hue. The curve lifts small weights so a
+  // 2% country is still visibly tinted next to a 60% one.
+  const land = theme.dark ? '#262626' : '#e8e8e8';
+  const surface = theme.dark ? '#111111' : '#ffffff';
+  const hue = theme.palette[0];
+  const shade = (weight: number) => mixHex(surface, hue, 0.22 + 0.78 * (weight / maxWeight) ** 0.6);
+
+  // Countries with a shape are filled; tiny ones with only a centroid get a dot;
+  // anything unplaceable rolls into "Other".
+  const { filled, dots, otherWeight, noCountryWeight } = useMemo(() => {
+    const filledRows: WeightedItem[] = [];
+    const dotRows: { name: string; value: [number, number, number] }[] = [];
     let other = 0;
-    for (const c of countries) {
-      const centroid = countryCentroid(c.name);
-      if (c.weight >= 1 && centroid) placed.push({ name: c.name, value: [centroid[0], centroid[1], c.weight] });
-      else other += c.weight;
+    let none = 0;
+    if (shapes && shapes !== 'failed') {
+      for (const c of countries) {
+        if (c.name === NO_COUNTRY) {
+          none += c.weight;
+          continue;
+        }
+        const name = canonicalCountry(c.name);
+        const centroid = countryCentroid(name);
+        if (shapes.has(name)) filledRows.push({ name, weight: c.weight });
+        else if (centroid) dotRows.push({ name, value: [centroid[0], centroid[1], c.weight] });
+        else other += c.weight;
+      }
     }
-    return { bubbles: placed, otherWeight: other };
-  }, [countries]);
+    return { filled: filledRows, dots: dotRows, otherWeight: other, noCountryWeight: none };
+  }, [countries, shapes]);
 
-  const mapOption: EChartsOption = useMemo(
-    () => ({
+  const mapOption: EChartsOption = useMemo(() => {
+    const tooltipFor = (name: string, value: number) => {
+      const top = topHoldings(contributors, name);
+      return `${countryFlag(name)} <b>${name}</b>: ${value.toFixed(1)}%${top ? `<br/><span style="opacity:.7">${top}</span>` : ''}`;
+    };
+    return {
       tooltip: {
         trigger: 'item',
         backgroundColor: theme.tooltipBg,
@@ -53,37 +98,62 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
         textStyle: { color: theme.text },
         formatter: (p) => {
           const params = Array.isArray(p) ? p[0] : p;
-          const name = String(params.name);
-          const value = Array.isArray(params.value) ? Number(params.value[2]) : 0;
-          const top = topHoldings(contributors, name);
-          return `${countryFlag(name)} <b>${name}</b>: ${value.toFixed(1)}%${top ? `<br/><span style="opacity:.7">${top}</span>` : ''}`;
+          const raw = Array.isArray(params.value) ? params.value[2] : params.value;
+          const value = Number(raw);
+          // Countries without exposure have no value: no tooltip for them.
+          return Number.isFinite(value) ? tooltipFor(String(params.name), value) : '';
         },
       },
-      grid: { left: 0, right: 0, top: 0, bottom: 0 },
-      xAxis: { type: 'value', min: -180, max: 180, show: false },
-      yAxis: { type: 'value', min: -60, max: 85, show: false },
+      geo: {
+        map: WORLD_MAP,
+        roam: false,
+        // Clicking must not "select" a country (ECharts' default is yellow with a red label).
+        selectedMode: false,
+        select: { disabled: true },
+        top: 4,
+        bottom: 4,
+        left: 0,
+        right: 0,
+        itemStyle: { areaColor: land, borderColor: surface, borderWidth: 0.6 },
+        // No hover recolouring (ECharts' default paints the country white or
+        // yellow); the tooltip already says which country is under the cursor.
+        emphasis: { disabled: true },
+        // With a shared geo, per-country styling lives here, not on the series.
+        regions: filled.map((c) => {
+          const color = shade(c.weight);
+          return {
+            name: c.name,
+            itemStyle: { areaColor: color },
+          };
+        }),
+      },
       series: [
         {
+          type: 'map',
+          map: WORLD_MAP,
+          geoIndex: 0,
+          selectedMode: false,
+          select: { disabled: true },
+          emphasis: { disabled: true },
+          data: filled.map((c) => ({ name: c.name, value: c.weight })),
+        },
+        {
           type: 'scatter',
-          data: bubbles.map((b) => ({
-            name: b.name,
-            value: b.value,
-            itemStyle: { color: hexAlpha(theme.palette[0], 0.4 + 0.6 * (b.value[2] / maxWeight)) },
+          coordinateSystem: 'geo',
+          data: dots.map((d) => ({
+            name: d.name,
+            value: d.value,
+            itemStyle: { color: shade(d.value[2]) },
           })),
-          symbolSize: (val) => {
-            const w = Array.isArray(val) ? Number(val[2]) : 0;
-            return 6 + 34 * (w / maxWeight);
-          },
-          label: {
-            show: true,
-            formatter: (p) => countryFlag(String(p.name)),
-            fontSize: 12,
-          },
+          symbolSize: 7,
+          itemStyle: { borderColor: surface, borderWidth: 1 },
+          emphasis: { scale: 1.4 },
         },
       ],
-    }),
-    [bubbles, contributors, theme, maxWeight],
-  );
+    };
+    // shade depends on surface/hue/maxWeight, all derived from theme + countries.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filled, dots, contributors, theme, maxWeight]);
 
   const barOption: EChartsOption = useMemo(() => {
     const rows = [...countries].reverse();
@@ -99,6 +169,10 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
           const arr = Array.isArray(p) ? p : [p];
           if (arr.length === 0) return '';
           const name = String(arr[0].name);
+          if (name === NO_COUNTRY) {
+            const weight = typeof arr[0].value === 'number' ? arr[0].value : 0;
+            return `${t('breakdown.noCountry')}: <b>${weight.toFixed(1)}%</b>`;
+          }
           const v = typeof arr[0].value === 'number' ? arr[0].value : 0;
           const top = topHoldings(contributors, name);
           return `${countryFlag(name)} ${name}: <b>${v.toFixed(1)}%</b>${top ? `<br/><span style="opacity:.7">${top}</span>` : ''}`;
@@ -110,7 +184,8 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
         data: rows.map((r) => r.name),
         axisLabel: {
           color: theme.textMuted,
-          formatter: (name: string) => `${countryFlag(name)} ${name}`,
+          formatter: (name: string) =>
+            name === NO_COUNTRY ? t('breakdown.noCountry') : `${countryFlag(name)} ${name}`,
         },
         axisLine: { show: false },
         axisTick: { show: false },
@@ -131,12 +206,15 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
         },
       ],
     };
-  }, [countries, contributors, theme]);
+  }, [countries, contributors, theme, t]);
 
   return (
     <div>
       <div className="mb-2 flex items-center justify-end">
-        <div className="inline-flex rounded-lg border border-border bg-surface-2 p-0.5" role="group">
+        <div
+          className="inline-flex rounded-lg border border-border bg-surface-2 p-0.5"
+          role="group"
+        >
           <button
             type="button"
             aria-pressed={view === 'map'}
@@ -154,7 +232,9 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
             onClick={() => setView('chart')}
             className={cn(
               'flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition',
-              view === 'chart' ? 'bg-surface text-content' : 'text-content-muted hover:text-content',
+              view === 'chart'
+                ? 'bg-surface text-content'
+                : 'text-content-muted hover:text-content',
             )}
           >
             <BarChart3 className="h-3.5 w-3.5" /> {t('breakdown.chart')}
@@ -164,14 +244,33 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
 
       {countries.length === 0 ? (
         <p className="py-12 text-center text-sm text-content-muted">{t('common.empty')}</p>
-      ) : view === 'map' ? (
+      ) : view === 'map' && shapes !== 'failed' ? (
         <>
-          <Chart option={mapOption} height={height} />
-          {otherWeight >= 0.05 && (
-            <p className="mt-1 text-center text-xs text-content-subtle">
-              {t('breakdown.other', { weight: otherWeight.toFixed(1) })}
-            </p>
+          {shapes ? (
+            <Chart option={mapOption} height={height} />
+          ) : (
+            <div className="animate-pulse rounded-lg bg-surface-2" style={{ height }} />
           )}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-content-subtle">
+            <div className="flex items-center gap-2">
+              <span className="tabular-nums">0%</span>
+              <span
+                aria-hidden
+                className="h-1.5 w-24 rounded-full"
+                style={{ background: `linear-gradient(to right, ${shade(0)}, ${hue})` }}
+              />
+              <span className="tabular-nums">{maxWeight.toFixed(0)}%</span>
+            </div>
+            <span>
+              {[
+                noCountryWeight >= 0.05 &&
+                  `${t('breakdown.noCountry')}: ${noCountryWeight.toFixed(1)}%`,
+                otherWeight >= 0.05 && t('breakdown.other', { weight: otherWeight.toFixed(1) }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </div>
         </>
       ) : (
         <Chart option={barOption} height={height} />
