@@ -274,6 +274,14 @@ Scope decisions: **client-first + scaffold server** (charts + on-open snapshots 
 - IncomeExpenseChart "stacks to income" visual is imperfect for overspend (negative-savings) months — figures are correct in cards/list/tooltip; chart redesign deferred
 - migrateMonthly: a mid-loop write failure on retry can mis-seed the chain for remaining months (rare; recoverable by editing) — left best-effort
 
+## Design restyle — achromatic ledger (2026-12-01) ✅ done
+Design-taste review (inspector: 3–4 FAIL per screen before → 0 FAIL on all six after) and restyle in three phases:
+- [x] Foundation: ink/grey chrome, near-black primary (white in dark), one data hue `--c-data` (#1d5fbf / #5b8def) on each screen's main series; Geist (now actually loaded); tabular figures; no resting shadows (`shadow-float` only on menus/dialogs); 8/6px radii; `KpiStrip` (one hairline-divided container) replaces icon-tile KPIs; neutral ramp for part-of-whole charts
+- [x] Shell: top bar with text links over a centred 1200px column; New menu (quick add) + account menu (theme, language, import/export); phone sheet mounted only while open; floating button and sidebar removed
+- [x] Hierarchy: Dashboard `NetWorthLead` (net worth + 30-day change + chart + linked rows); finding subtitles on Portfolio/Accounts/Goals/Monthly; accounts as one list above their history; goals grid sized by count; shared daily date-axis helper; simpler portfolio chart
+- Remaining inspector WARNs (defensible): chart tick labels count toward "tiny text"; Portfolio is a long analysis screen (blocks below the fold); Goals page ends after one row of three
+- Follow-ups: format Planning inputs (thousands separators / units); scenario pill colours; a PWA prompt-to-reload so a new deploy shows on the first open
+
 ## Deployment (2026-12-01)
 - [x] Firebase project `wealthtracker-4c157` (Google auth + Firestore, rules published); local `.env.local` (git-ignored)
 - [x] Vercel project `wealth-tracker` → https://wealth-tracker-tawny.vercel.app; `VITE_FIREBASE_*` set for production + development
