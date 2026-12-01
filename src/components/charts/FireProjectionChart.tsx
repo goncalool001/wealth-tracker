@@ -75,7 +75,6 @@ export function FireProjectionChart({
       lines={lines}
       references={references}
       height={height}
-      showLegend={scenarios.length > 0}
       xFormatter={(v) => `${v}`}
       tooltipTitle={(v) => `${t('planning.chart.age')} ${v}`}
     />

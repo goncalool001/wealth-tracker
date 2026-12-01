@@ -13,6 +13,7 @@ import { addDays, todayIso } from '@/utils/date';
 import { cn } from '@/utils/cn';
 import { hexAlpha } from '@/utils/color';
 import type { AccountSnapshot } from '@/types/snapshot';
+import { dailyAxisLabels } from '@/utils/dateAxis';
 
 interface CashHistoryProps {
   snapshots: AccountSnapshot[];
@@ -57,7 +58,7 @@ export function CashHistory({ snapshots }: CashHistoryProps) {
         type: 'category',
         data: dates,
         boundaryGap: false,
-        axisLabel: { color: theme.textMuted, formatter: (v: string) => fmt.month(v.slice(0, 7)) },
+        axisLabel: { color: theme.textMuted, ...dailyAxisLabels(dates, fmt) },
         axisLine: { lineStyle: { color: theme.axisLine } },
         axisTick: { show: false },
       },

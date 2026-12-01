@@ -17,9 +17,11 @@ import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { toast } from '@/store/toastStore';
 import type { MonthlyEntry } from '@/types/monthly';
 import type { CreateInput } from '@/types/common';
+import { useFormatters } from '@/hooks/useFormatters';
 
 export function MonthlyPage() {
   const { t } = useTranslation();
+  const fmt = useFormatters();
   const { isLoading, isError, refetch } = useMonthly();
   const { finance } = useDerivedFinance();
   const upsertMonthly = useUpsertMonthly();
@@ -31,6 +33,16 @@ export function MonthlyPage() {
 
   const rows = finance.monthly.rows;
   const latest = finance.monthly.latest;
+  const avgRate = finance.monthly.averages.savingsRate;
+  const subtitle =
+    latest && latest.savingsRate !== null && avgRate !== null
+      ? t('monthly.finding', {
+          // In a sentence the month reads as "Jun 2026", not the axis form "Jun 26".
+          month: fmt.monthYear(`${latest.month}-01`),
+          rate: fmt.percent(latest.savingsRate),
+          avg: fmt.percent(avgRate),
+        })
+      : t('pages.monthly.subtitle');
   const defaultEndCash = finance.accountTotals.totalCashEur;
   const submitting = upsertMonthly.isPending;
 
@@ -113,7 +125,7 @@ export function MonthlyPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.monthly.title')}
-        subtitle={t('pages.monthly.subtitle')}
+        subtitle={subtitle}
         actions={rows.length > 0 ? addButton : undefined}
       />
 

@@ -3,6 +3,7 @@ import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import { hexAlpha } from '@/utils/color';
+import { dailyAxisLabels } from '@/utils/dateAxis';
 
 export interface TrendPoint {
   /** YYYY-MM-DD */
@@ -43,9 +44,7 @@ export function TrendChart({ points, area = false, colorIndex = 0, height = 280 
       boundaryGap: false,
       axisLabel: {
         color: theme.textMuted,
-        // Thin daily labels down to ~7 evenly spaced months.
-        interval: Math.max(0, Math.floor(points.length / 7)),
-        formatter: (v: string) => fmt.month(String(v).slice(0, 7)),
+        ...dailyAxisLabels(points.map((p) => p.date), fmt),
       },
       axisLine: { lineStyle: { color: theme.axisLine } },
       axisTick: { show: false },

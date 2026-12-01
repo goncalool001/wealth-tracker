@@ -31,9 +31,11 @@ import {
 import { toast } from '@/store/toastStore';
 import type { Transaction } from '@/types/transaction';
 import type { CreateInput } from '@/types/common';
+import { useFormatters } from '@/hooks/useFormatters';
 
 export function PortfolioPage() {
   const { t } = useTranslation();
+  const fmt = useFormatters();
   // Read the portfolio from the single derivation layer; the editable
   // transactions list (and refetch) comes straight from the query.
   const { finance, isLoading, isError } = useDerivedFinance();
@@ -100,6 +102,20 @@ export function PortfolioPage() {
 
   const { positions, summary } = portfolio;
   const hasPositions = positions.length > 0;
+
+  // The finding under the title: how concentrated the portfolio is.
+  const largest = positions.reduce<(typeof positions)[number] | null>(
+    (max, p) => (max === null || p.marketValueEur > max.marketValueEur ? p : max),
+    null,
+  );
+  const subtitle =
+    largest && summary.totalValueEur > 0
+      ? t('portfolio.finding', {
+          count: positions.length,
+          symbol: largest.symbol,
+          pct: fmt.percent((largest.marketValueEur / summary.totalValueEur) * 100, 0),
+        })
+      : t('pages.portfolio.subtitle');
 
   // Holdings for the exposure breakdown: market value + ISIN (from any transaction
   // of that symbol) so ETFs can be looked up on JustETF.
@@ -185,7 +201,7 @@ export function PortfolioPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.portfolio.title')}
-        subtitle={t('pages.portfolio.subtitle')}
+        subtitle={subtitle}
         actions={transactions.length > 0 ? addButton : undefined}
       />
 

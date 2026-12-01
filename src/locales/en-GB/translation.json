@@ -117,6 +117,7 @@
     "cash": "Cash"
   },
   "accounts": {
+    "finding": "{{pct}} of your cash sits in {{name}}",
     "add": "Add account",
     "new": "New account",
     "edit": "Edit account",
@@ -161,6 +162,8 @@
     "cash": "Cash"
   },
   "portfolio": {
+    "finding_one": "{{count}} holding · {{symbol}} is {{pct}} of the portfolio",
+    "finding_other": "{{count}} holdings · {{symbol}} is {{pct}} of the portfolio",
     "add": "Add transaction",
     "new": "New transaction",
     "edit": "Edit transaction",
@@ -226,6 +229,9 @@
     "no_target": "No deadline"
   },
   "goals": {
+    "findingBehind_one": "{{count}} of {{total}} goals is behind schedule",
+    "findingBehind_other": "{{count}} of {{total}} goals are behind schedule",
+    "findingOnTrack": "No goal is behind schedule",
     "add": "Add goal",
     "new": "New goal",
     "edit": "Edit goal",
@@ -262,6 +268,7 @@
     "deleteError": "Couldn't delete the goal. Please try again."
   },
   "monthly": {
+    "finding": "In {{month}} you kept {{rate}} of your income, against an all-time average of {{avg}}",
     "add": "Add month",
     "new": "New month",
     "edit": "Edit month",

@@ -12,6 +12,7 @@ import { addDays, todayIso } from '@/utils/date';
 import { cn } from '@/utils/cn';
 import { hexAlpha } from '@/utils/color';
 import type { PortfolioSnapshot } from '@/types/snapshot';
+import { dailyAxisLabels } from '@/utils/dateAxis';
 
 interface PortfolioHistoryProps {
   snapshots: PortfolioSnapshot[];
@@ -33,14 +34,21 @@ export function PortfolioHistory({ snapshots }: PortfolioHistoryProps) {
 
   const option: EChartsOption = useMemo(() => {
     const dates = rows.map((r) => r.date);
-    const positive = theme.palette[1];
-    const negative = theme.palette[5];
+    // Value against cost on one axis: the gap between the lines is the P/L
+    // (stated in the KPI above), so it needs no bars or second axis.
     return {
-      grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
-      legend: { top: 0, icon: 'roundRect', textStyle: { color: theme.textMuted } },
+      grid: { left: 8, right: 16, top: 28, bottom: 8, containLabel: true },
+      legend: {
+        top: 0,
+        right: 0,
+        icon: 'circle',
+        itemWidth: 8,
+        itemHeight: 8,
+        textStyle: { color: theme.textMuted, fontSize: 12 },
+      },
       tooltip: {
         trigger: 'axis',
-        axisPointer: { type: 'cross', label: { backgroundColor: theme.tooltipBorder } },
+        axisPointer: { type: 'line', lineStyle: { color: theme.axisLine } },
         backgroundColor: theme.tooltipBg,
         borderColor: theme.tooltipBorder,
         textStyle: { color: theme.text },
@@ -60,43 +68,20 @@ export function PortfolioHistory({ snapshots }: PortfolioHistoryProps) {
         type: 'category',
         data: dates,
         boundaryGap: false,
-        axisLabel: { color: theme.textMuted, formatter: (v: string) => fmt.month(v.slice(0, 7)) },
+        axisLabel: { color: theme.textMuted, ...dailyAxisLabels(dates, fmt) },
         axisLine: { lineStyle: { color: theme.axisLine } },
         axisTick: { show: false },
       },
-      yAxis: [
-        {
-          type: 'value',
-          axisLabel: { color: theme.textMuted, formatter: (v: number) => fmt.currencyCompact(v) },
-          splitLine: { lineStyle: { color: theme.splitLine } },
-          scale: true,
-        },
-        {
-          type: 'value',
-          name: t('charts.series.pl'),
-          nameTextStyle: { color: theme.textMuted, align: 'right' },
-          position: 'right',
-          axisLabel: { color: theme.textMuted, formatter: (v: number) => fmt.currencyCompact(v) },
-          splitLine: { show: false },
-          scale: true,
-        },
-      ],
+      yAxis: {
+        type: 'value',
+        axisLabel: { color: theme.textMuted, formatter: (v: number) => fmt.currencyCompact(v) },
+        splitLine: { lineStyle: { color: theme.splitLine } },
+        scale: true,
+      },
       series: [
-        {
-          name: t('charts.series.pl'),
-          type: 'bar',
-          yAxisIndex: 1,
-          data: rows.map((r) => Math.round(r.pl)),
-          barWidth: '40%',
-          itemStyle: {
-            color: (p) => ((typeof p.value === 'number' ? p.value : 0) >= 0 ? positive : negative),
-            opacity: 0.45,
-          },
-        },
         {
           name: t('charts.series.totalCost'),
           type: 'line',
-          yAxisIndex: 0,
           data: rows.map((r) => Math.round(r.totalCost)),
           showSymbol: false,
           lineStyle: { color: theme.textMuted, width: 1.5, type: 'dashed' },
@@ -105,11 +90,10 @@ export function PortfolioHistory({ snapshots }: PortfolioHistoryProps) {
         {
           name: t('charts.series.marketValue'),
           type: 'line',
-          yAxisIndex: 0,
           data: rows.map((r) => Math.round(r.marketValue)),
           showSymbol: false,
           smooth: false,
-          lineStyle: { color: theme.palette[0], width: 2.5 },
+          lineStyle: { color: theme.palette[0], width: 2 },
           itemStyle: { color: theme.palette[0] },
           areaStyle: {
             color: {

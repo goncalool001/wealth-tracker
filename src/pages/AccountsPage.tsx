@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Skeleton } from '@/components/common/Skeleton';
 import { Button } from '@/components/common/Button';
+import { Card } from '@/components/common/Card';
 import { Modal } from '@/components/common/Modal';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { CashInvestedSummary } from '@/components/accounts/CashInvestedSummary';
@@ -26,6 +27,7 @@ import { ROUTES } from '@/constants/routes';
 import { toast } from '@/store/toastStore';
 import type { Account } from '@/types/account';
 import type { CreateInput } from '@/types/common';
+import { INVESTED_ACCOUNT_TYPES } from '@/constants/finance';
 
 export function AccountsPage() {
   const { t } = useTranslation();
@@ -50,6 +52,16 @@ export function AccountsPage() {
     [data, balances],
   );
   const totals = finance.accountTotals;
+  const cashAccounts = accounts.filter((a) => !INVESTED_ACCOUNT_TYPES.includes(a.type));
+  const topCash = cashAccounts[0];
+  const topCashEur = topCash ? (balances.byAccountId[topCash.id] ?? 0) : 0;
+  const subtitle =
+    cashAccounts.length >= 2 && totals.totalCashEur > 0 && topCashEur > 0
+      ? t('accounts.finding', {
+          name: topCash.name,
+          pct: fmt.percent((topCashEur / totals.totalCashEur) * 100, 0),
+        })
+      : t('pages.accounts.subtitle');
   const accountSnapshots = useMemo(() => snapData ?? [], [snapData]);
   const submitting = createAccount.isPending || updateAccount.isPending;
 
@@ -101,12 +113,8 @@ export function AccountsPage() {
       return (
         <div className="space-y-6">
           <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-80 rounded-2xl" />
           <Skeleton className="h-72 rounded-2xl" />
-          <div className="space-y-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-[76px] rounded-2xl" />
-            ))}
-          </div>
         </div>
       );
     }
@@ -129,35 +137,40 @@ export function AccountsPage() {
     return (
       <div className="space-y-6">
         <CashInvestedSummary totals={totals} snapshots={accountSnapshots} />
-        <CashHistory snapshots={accountSnapshots} />
-        <div className="space-y-3">
-          <p className="text-sm text-content-muted">
+
+        {/* The accounts themselves come before their history: one list, row rules. */}
+        <section>
+          <h2 className="mb-3 text-sm font-medium text-content-muted">
             {t('accounts.count', { count: accounts.length })}
-          </p>
-          {accounts.map((account) => (
-            <AccountCard
-              key={account.id}
-              account={account}
-              balanceEur={balances.byAccountId[account.id] ?? 0}
-              holdings={balances.holdingsByAccountId[account.id]}
-              onEdit={openEdit}
-              onDelete={setDeleting}
-            />
-          ))}
-          {balances.unassignedEur > 0.01 && (
-            <Link
-              to={ROUTES.portfolio}
-              className="flex items-center gap-4 rounded-2xl border border-dashed border-border bg-surface-2 p-4 transition hover:border-content-subtle/40"
-            >
-              <PieChart className="h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-content">{t('accounts.unassigned')}</p>
-                <p className="text-xs text-content-subtle">{t('accounts.unassignedHint')}</p>
-              </div>
-              <p className="font-semibold text-content">{fmt.currency(balances.unassignedEur)}</p>
-            </Link>
-          )}
-        </div>
+          </h2>
+          <Card className="divide-y divide-border overflow-hidden">
+            {accounts.map((account) => (
+              <AccountCard
+                key={account.id}
+                account={account}
+                balanceEur={balances.byAccountId[account.id] ?? 0}
+                holdings={balances.holdingsByAccountId[account.id]}
+                onEdit={openEdit}
+                onDelete={setDeleting}
+              />
+            ))}
+            {balances.unassignedEur > 0.01 && (
+              <Link
+                to={ROUTES.portfolio}
+                className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-surface-2/60"
+              >
+                <PieChart className="h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-content">{t('accounts.unassigned')}</p>
+                  <p className="text-xs text-content-subtle">{t('accounts.unassignedHint')}</p>
+                </div>
+                <p className="font-semibold text-content">{fmt.currency(balances.unassignedEur)}</p>
+              </Link>
+            )}
+          </Card>
+        </section>
+
+        <CashHistory snapshots={accountSnapshots} />
       </div>
     );
   };
@@ -166,7 +179,7 @@ export function AccountsPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.accounts.title')}
-        subtitle={t('pages.accounts.subtitle')}
+        subtitle={subtitle}
         actions={accounts.length > 0 ? addButton : undefined}
       />
 

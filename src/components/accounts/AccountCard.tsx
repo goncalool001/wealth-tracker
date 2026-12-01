@@ -32,7 +32,7 @@ export function AccountCard({ account, balanceEur, holdings, onEdit, onDelete }:
       : undefined;
 
   return (
-    <div className="group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-content-subtle/40">
+    <div className="group flex items-center gap-4 px-5 py-3.5 transition hover:bg-surface-2/60">
       <Icon className="h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
 
       <div className="min-w-0 flex-1">
@@ -40,7 +40,26 @@ export function AccountCard({ account, balanceEur, holdings, onEdit, onDelete }:
         <p className="text-xs text-content-subtle">{t(`accountTypes.${account.type}`)}</p>
       </div>
 
-      <div className="text-right">
+      <div className="flex items-center gap-1 transition lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
+        <button
+          type="button"
+          onClick={() => onEdit(account)}
+          aria-label={t('common.edit')}
+          className="grid h-9 w-9 place-items-center rounded-lg text-content-muted transition hover:bg-surface-2 hover:text-content"
+        >
+          <Pencil className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(account)}
+          aria-label={t('common.delete')}
+          className="grid h-9 w-9 place-items-center rounded-lg text-content-muted transition hover:bg-negative/10 hover:text-negative"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="min-w-[7.5rem] text-right">
         {isInvestment ? (
           <>
             <p className="font-semibold text-content">{fmt.currency(balanceEur)}</p>
@@ -68,24 +87,6 @@ export function AccountCard({ account, balanceEur, holdings, onEdit, onDelete }:
         )}
       </div>
 
-      <div className="flex items-center gap-1 transition lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
-        <button
-          type="button"
-          onClick={() => onEdit(account)}
-          aria-label={t('common.edit')}
-          className="grid h-9 w-9 place-items-center rounded-lg text-content-muted transition hover:bg-surface-2 hover:text-content"
-        >
-          <Pencil className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(account)}
-          aria-label={t('common.delete')}
-          className="grid h-9 w-9 place-items-center rounded-lg text-content-muted transition hover:bg-negative/10 hover:text-negative"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
-      </div>
     </div>
   );
 }

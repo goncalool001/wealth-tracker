@@ -50,7 +50,7 @@ export const useUiStore = create<UiState>()(
       importExportOpen: false,
       quickAction: null,
       chartRangeDays: 90,
-      geoView: 'map',
+      geoView: 'chart',
       dashboardWindow: 3,
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),

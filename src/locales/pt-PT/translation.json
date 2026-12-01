@@ -117,6 +117,7 @@
     "cash": "Dinheiro"
   },
   "accounts": {
+    "finding": "{{pct}} do teu dinheiro está em {{name}}",
     "add": "Adicionar conta",
     "new": "Nova conta",
     "edit": "Editar conta",
@@ -161,6 +162,8 @@
     "cash": "Dinheiro"
   },
   "portfolio": {
+    "finding_one": "{{count}} posição · {{symbol}} representa {{pct}} da carteira",
+    "finding_other": "{{count}} posições · {{symbol}} representa {{pct}} da carteira",
     "add": "Adicionar transação",
     "new": "Nova transação",
     "edit": "Editar transação",
@@ -226,6 +229,9 @@
     "no_target": "Sem prazo"
   },
   "goals": {
+    "findingBehind_one": "{{count}} de {{total}} objetivos está atrasado",
+    "findingBehind_other": "{{count}} de {{total}} objetivos estão atrasados",
+    "findingOnTrack": "Nenhum objetivo está atrasado",
     "add": "Adicionar objetivo",
     "new": "Novo objetivo",
     "edit": "Editar objetivo",
@@ -262,6 +268,7 @@
     "deleteError": "Não foi possível eliminar o objetivo. Tenta novamente."
   },
   "monthly": {
+    "finding": "Em {{month}} guardaste {{rate}} do teu rendimento, face a uma média de sempre de {{avg}}",
     "add": "Adicionar mês",
     "new": "Novo mês",
     "edit": "Editar mês",

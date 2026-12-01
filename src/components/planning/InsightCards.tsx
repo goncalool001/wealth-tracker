@@ -2,17 +2,16 @@ import { TrendingUp, Sparkles, Info, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { useFormatters } from '@/hooks/useFormatters';
-import { cn } from '@/utils/cn';
 import type { Insight, InsightKey, InsightTone } from '@/services/calc/insights';
 
 interface InsightCardsProps {
   insights: Insight[];
 }
 
-const TONE: Record<InsightTone, { chip: string; icon: LucideIcon }> = {
-  positive: { chip: 'bg-positive/15 text-positive', icon: TrendingUp },
-  primary: { chip: 'bg-primary/15 text-primary', icon: Sparkles },
-  muted: { chip: 'bg-surface-2 text-content-muted', icon: Info },
+const TONE: Record<InsightTone, { icon: LucideIcon }> = {
+  positive: { icon: TrendingUp },
+  primary: { icon: Sparkles },
+  muted: { icon: Info },
 };
 
 /** 2–4 plain-language insight cards with worked numbers. */
@@ -54,11 +53,9 @@ export function InsightCards({ insights }: InsightCardsProps) {
         return (
           <Card
             key={insight.key}
-            className="flex items-start gap-3 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary/30"
+            className="flex items-start gap-3 p-4 transition hover:border-content-subtle/40"
           >
-            <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl', tone.chip)}>
-              <Icon className="h-[18px] w-[18px]" aria-hidden />
-            </span>
+            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
             <p className="text-sm leading-relaxed text-content">
               {t(`planning.insights.${insight.key}`, format(insight.key, insight.params))}
             </p>

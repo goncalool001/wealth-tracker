@@ -39,7 +39,7 @@ export function AllocationDonut({ allocationByType }: AllocationDonutProps) {
     series: [
       {
         type: 'pie',
-        radius: ['58%', '82%'],
+        radius: ['66%', '74%'],
         center: ['50%', '44%'],
         avoidLabelOverlap: false,
         itemStyle: { borderColor: theme.tooltipBg, borderWidth: 2, borderRadius: 6 },

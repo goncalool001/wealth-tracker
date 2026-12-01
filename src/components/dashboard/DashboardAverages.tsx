@@ -36,6 +36,14 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
   const contrib = deriveMonthlyAverages(saved);
 
   const pct = (v: number | null): string => (v !== null ? fmt.percent(v) : '—');
+  // The latest month beside each average, so the comparison is on the card.
+  const latest = rows.length > 0 ? rows[rows.length - 1] : null;
+  const latestRate =
+    latest && latest.savingsRate !== null ? `${fmt.month(latest.month)} · ${pct(latest.savingsRate)}` : null;
+  const latestSaved =
+    latest && latest.savingsEur !== null
+      ? `${fmt.month(latest.month)} · ${fmt.currency(latest.savingsEur)}`
+      : null;
 
   const savedRate = rate.savedRate ?? 0;
   const investedRate = rate.investedRate ?? 0;
@@ -86,6 +94,7 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
               </div>
               <p className="mt-3 text-xs text-content-subtle">
                 {t('dashboard.avgOverMonths', { count: rated.length })}
+                {latestRate && <span className="ml-2 text-content-muted">{latestRate}</span>}
               </p>
             </>
           )}
@@ -118,6 +127,7 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
               </div>
               <p className="mt-3 text-xs text-content-subtle">
                 {t('dashboard.avgOverMonths', { count: saved.length })}
+                {latestSaved && <span className="ml-2 text-content-muted">{latestSaved}</span>}
               </p>
             </>
           )}

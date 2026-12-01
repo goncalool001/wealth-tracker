@@ -15,6 +15,7 @@ import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { toast } from '@/store/toastStore';
 import type { Goal } from '@/types/goal';
 import type { CreateInput } from '@/types/common';
+import { cn } from '@/utils/cn';
 
 export function GoalsPage() {
   const { t } = useTranslation();
@@ -29,6 +30,13 @@ export function GoalsPage() {
   const [deleting, setDeleting] = useState<Goal | null>(null);
 
   const rows = finance.goals;
+  const behind = rows.filter((r) => r.derived.status === 'behind').length;
+  const subtitle =
+    rows.length === 0
+      ? t('pages.goals.subtitle')
+      : behind > 0
+        ? t('goals.findingBehind', { count: behind, total: rows.length })
+        : t('goals.findingOnTrack');
   // Count how many goals each account funds, to flag shared funding sources.
   const accountUsage = useMemo(() => {
     const counts = new Map<string, number>();
@@ -103,8 +111,11 @@ export function GoalsPage() {
         />
       );
     }
+    // Columns follow the count so no goal is left alone in a row: 2 or 4 pair
+    // up, 3 sit in one row, larger sets use three columns.
+    const cols = rows.length === 2 || rows.length === 4 ? 'lg:grid-cols-2' : rows.length >= 3 ? 'lg:grid-cols-3' : '';
     return (
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className={cn('grid grid-cols-1 gap-4', cols)}>
         {rows.map((row) => (
           <GoalCard
             key={row.goal.id}
@@ -126,7 +137,7 @@ export function GoalsPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.goals.title')}
-        subtitle={t('pages.goals.subtitle')}
+        subtitle={subtitle}
         actions={rows.length > 0 ? addButton : undefined}
       />
 
