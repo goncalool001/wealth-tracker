@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Pencil } from 'lucide-react';
+import { AlertTriangle, Loader2, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { SectorDonut } from '@/components/charts/SectorDonut';
@@ -22,7 +22,7 @@ interface PortfolioBreakdownProps {
 export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
-  const { metadata, isLoading, missing } = useAssetMetadata(holdings);
+  const { metadata, isLoading, missing, pending } = useAssetMetadata(holdings);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<MetadataHolding | null>(null);
 
@@ -33,6 +33,8 @@ export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
   const contributors = useMemo(() => exposureContributors(holdings, metadata), [holdings, metadata]);
 
   const total = holdings.reduce((s, h) => s + h.marketValue, 0);
+  const lookingUp =
+    missing.length > 0 && missing.every((h) => pending.has(h.symbol.toUpperCase()));
   const missingWeight = total > 0 ? (missing.reduce((s, h) => s + h.marketValue, 0) / total) * 100 : 0;
 
   const openEditor = (holding?: MetadataHolding) => {
@@ -55,7 +57,14 @@ export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
 
   return (
     <div className="space-y-4">
-      {missing.length > 0 && (
+      {lookingUp && (
+        <p className="flex items-center gap-2 text-sm text-content-muted">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          {t('breakdown.lookingUp', { count: missing.length })}
+        </p>
+      )}
+
+      {missing.length > 0 && !lookingUp && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
           <span className="flex items-center gap-2 text-content">
             <AlertTriangle className="h-4 w-4 shrink-0 text-warning" aria-hidden />
@@ -74,14 +83,22 @@ export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {/* ETF data has sectors but no industries: an all-ETF portfolio has none
+          to show, so the sector chart takes the full width instead. */}
+      {exposure.industries.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <ChartCard title={t('breakdown.sectors')}>
+            <SectorDonut sectors={exposure.sectors} contributors={contributors.sectors} />
+          </ChartCard>
+          <ChartCard title={t('breakdown.industries')}>
+            <IndustryBar industries={exposure.industries} />
+          </ChartCard>
+        </div>
+      ) : (
         <ChartCard title={t('breakdown.sectors')}>
           <SectorDonut sectors={exposure.sectors} contributors={contributors.sectors} />
         </ChartCard>
-        <ChartCard title={t('breakdown.industries')}>
-          <IndustryBar industries={exposure.industries} />
-        </ChartCard>
-      </div>
+      )}
 
       <ChartCard title={t('breakdown.geography')}>
         <CountryBreakdown countries={exposure.countries} contributors={contributors.countries} />

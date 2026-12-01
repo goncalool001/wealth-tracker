@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   assetMetadataCacheService,
@@ -46,6 +46,8 @@ export interface UseAssetMetadata {
   isLoading: boolean;
   /** Holdings with no usable metadata yet (missing/empty, or an ETF awaiting an ISIN). */
   missing: MetadataHolding[];
+  /** Uppercase symbols whose lookup is in flight right now. */
+  pending: ReadonlySet<string>;
 }
 
 /**
@@ -58,6 +60,8 @@ export function useAssetMetadata(holdings: MetadataHolding[]): UseAssetMetadata 
   const uid = useCurrentUid();
   const qc = useQueryClient();
   const attempts = useRef<Map<string, number>>(new Map());
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
+  const inFlight = useRef<Set<string>>(new Set());
 
   const overridesQuery = useQuery({
     queryKey: queryKeys.assetMetadataOverrides(uid ?? 'anon'),
@@ -108,55 +112,57 @@ export function useAssetMetadata(holdings: MetadataHolding[]): UseAssetMetadata 
     // ETFs need an ISIN to look up; without one they stay missing (UI prompts).
     // Retry a symbol up to MAX_ATTEMPTS so a transient failure isn't permanent,
     // but a persistently-unreachable endpoint (e.g. demo mode) still stops.
-    const toFetch = missing.filter(
-      (h) =>
-        (attempts.current.get(h.symbol.toUpperCase()) ?? 0) < MAX_ATTEMPTS &&
-        (h.assetType !== 'etf' || h.isin),
-    );
+    const toFetch = missing.filter((h) => {
+      const key = h.symbol.toUpperCase();
+      return (
+        !inFlight.current.has(key) &&
+        (attempts.current.get(key) ?? 0) < MAX_ATTEMPTS &&
+        (h.assetType !== 'etf' || h.isin)
+      );
+    });
     if (toFetch.length === 0) return;
+
+    const markPending = () => setPending(new Set(inFlight.current));
     for (const h of toFetch) {
       const key = h.symbol.toUpperCase();
       attempts.current.set(key, (attempts.current.get(key) ?? 0) + 1);
+      inFlight.current.add(key);
     }
+    markPending();
 
-    let cancelled = false;
-    void (async () => {
-      const results = await Promise.allSettled(
-        toFetch.map(async (h) => {
-          const url =
-            h.assetType === 'etf'
-              ? `/api/etf-metadata?isin=${encodeURIComponent(h.isin ?? '')}`
-              : `/api/stock-metadata?symbol=${encodeURIComponent(h.symbol)}`;
+    // Each lookup runs to completion and is saved on its own. This effect
+    // re-runs whenever prices refresh (new `missing` array); an earlier version
+    // cancelled in-flight lookups on every re-run, so slow scrapes never landed.
+    for (const h of toFetch) {
+      const key = h.symbol.toUpperCase();
+      const url =
+        h.assetType === 'etf'
+          ? `/api/etf-metadata?isin=${encodeURIComponent(h.isin ?? '')}`
+          : `/api/stock-metadata?symbol=${encodeURIComponent(h.symbol)}`;
+      void (async () => {
+        try {
           const res = await fetch(url);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data: unknown = await res.json();
           if (!isValidMetadata(data)) throw new Error('malformed metadata');
-          return { symbol: h.symbol.toUpperCase(), data };
-        }),
-      );
-      if (cancelled) return;
-
-      let wrote = false;
-      for (const result of results) {
-        if (result.status === 'fulfilled' && !isEmptyMetadata(result.value.data)) {
-          await assetMetadataCacheService.set(uid, result.value.symbol, {
-            ...result.value.data,
-            symbol: result.value.symbol,
-          });
-          wrote = true;
+          if (!isEmptyMetadata(data)) {
+            await assetMetadataCacheService.set(uid, key, { ...data, symbol: key });
+            await qc.invalidateQueries({ queryKey: queryKeys.assetMetadataCache(uid) });
+          }
+        } catch {
+          // Left missing; retried on a later render until MAX_ATTEMPTS.
+        } finally {
+          inFlight.current.delete(key);
+          markPending();
         }
-      }
-      if (wrote) void qc.invalidateQueries({ queryKey: queryKeys.assetMetadataCache(uid) });
-    })();
-
-    return () => {
-      cancelled = true;
-    };
+      })();
+    }
   }, [uid, missing, qc]);
 
   return {
     metadata,
     isLoading: overridesQuery.isLoading || cacheQuery.isLoading,
     missing,
+    pending,
   };
 }
