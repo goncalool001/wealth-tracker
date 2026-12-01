@@ -1,14 +1,5 @@
 import { useMemo } from 'react';
-import {
-  Wallet,
-  PiggyBank,
-  TrendingUp,
-  Sparkles,
-  Target,
-  RotateCcw,
-  AlertCircle,
-  Info,
-} from 'lucide-react';
+import { Target, RotateCcw, AlertCircle, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { ChartCard } from '@/components/charts/ChartCard';
@@ -192,8 +183,6 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
                 value: compact(projection.endBalanceNominal / realFactor),
               })
             : t('planning.investment.kpiAfterYears', { years: inv.years }),
-          icon: Wallet,
-          accent: 'bg-primary/15 text-primary',
         },
         {
           label: t('planning.investment.totalInvested'),
@@ -202,8 +191,6 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
           countTo: projection.startingAmount,
           format: compact,
           hint: t('planning.investment.kpiStartingCapital'),
-          icon: PiggyBank,
-          accent: 'bg-teal-500/15 text-teal-500',
         },
         {
           label: t('planning.investment.totalContributions'),
@@ -212,8 +199,6 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
           countTo: projection.totalContributions,
           format: compact,
           hint: t('planning.investment.kpiOverYears', { years: inv.years }),
-          icon: Sparkles,
-          accent: 'bg-violet-500/15 text-violet-500',
         },
         {
           label: t('planning.investment.totalGrowth'),
@@ -222,8 +207,6 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
           countTo: projection.totalGrowthNominal,
           format: compact,
           hint: t('planning.investment.kpiPctOfTotal', { pct: fmt.percent(growthPct, 0) }),
-          icon: TrendingUp,
-          accent: 'bg-positive/15 text-positive',
         },
       ]
     : [];
@@ -441,7 +424,7 @@ export function InvestmentCalculator({ defaults }: InvestmentCalculatorProps) {
                         : `${t('planning.investment.result')}: ${t(`planning.solve.${inv.solveFor}`)}`}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-3xl font-bold tracking-tight text-primary">
+                  <p className="mt-1 truncate text-3xl font-semibold tracking-tight text-content">
                     {solvedHeadline()}
                   </p>
                   {goalMode && (

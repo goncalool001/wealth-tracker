@@ -42,7 +42,7 @@ export function SegmentedControl<T extends string>({
             className={cn(
               'flex-1 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition sm:flex-none',
               active
-                ? 'bg-surface text-content shadow-sm'
+                ? 'bg-surface text-content'
                 : 'text-content-muted hover:text-content',
             )}
           >

@@ -26,7 +26,10 @@ export default {
           DEFAULT: withAlpha('--c-primary'),
           hover: withAlpha('--c-primary-hover'),
           soft: withAlpha('--c-primary-soft'),
+          ink: withAlpha('--c-on-primary'),
         },
+        // The one data hue: the screen's main series and nothing in the chrome.
+        data: withAlpha('--c-data'),
         positive: withAlpha('--c-positive'),
         negative: withAlpha('--c-negative'),
         warning: withAlpha('--c-warning'),
@@ -34,6 +37,7 @@ export default {
       },
       fontFamily: {
         sans: [
+          'Geist',
           'Inter',
           'system-ui',
           '-apple-system',
@@ -44,15 +48,24 @@ export default {
           'sans-serif',
         ],
       },
-      borderRadius: {
-        xl: '0.875rem',
-        '2xl': '1.125rem',
-        '3xl': '1.5rem',
+      // Geist ships at 400/500/700 and 700 is reserved for money, so titles and
+      // labels marked semibold render at 500.
+      fontWeight: {
+        semibold: '500',
       },
+      // Tight, bimodal radii: 8px for cards and panels, 6px for controls.
+      borderRadius: {
+        xl: '6px',
+        '2xl': '8px',
+        '3xl': '8px',
+      },
+      // Surfaces at rest carry no shadow (a 1px border separates them); only what
+      // truly floats — menus, dialogs, popovers — gets `shadow-float`.
       boxShadow: {
-        card: '0 1px 2px 0 rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12)',
-        'card-dark': '0 1px 2px 0 rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6)',
-        glow: '0 0 0 1px rgb(var(--c-primary) / 0.25), 0 8px 30px -8px rgb(var(--c-primary) / 0.35)',
+        card: 'none',
+        'card-dark': 'none',
+        glow: 'none',
+        float: '0 8px 24px -8px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.06)',
       },
       keyframes: {
         'fade-in': {

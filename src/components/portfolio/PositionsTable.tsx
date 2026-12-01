@@ -38,7 +38,7 @@ export function PositionsTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-content-subtle">
+            <tr className="border-b border-border text-left text-xs font-normal text-content-subtle">
               <th className="px-5 py-3 font-semibold">{t('portfolio.table.asset')}</th>
               <th className="px-5 py-3 text-right font-semibold">{t('portfolio.table.quantity')}</th>
               <th className="px-5 py-3 text-right font-semibold">{t('portfolio.table.avgCost')}</th>

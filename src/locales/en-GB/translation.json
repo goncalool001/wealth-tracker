@@ -354,6 +354,7 @@
     "map": "Map",
     "chart": "Chart",
     "other": "Other: {{weight}}%",
+    "otherName": "Other",
     "coverage_one": "{{count}} holding missing metadata (≈{{weight}}% of portfolio)",
     "coverage_other": "{{count}} holdings missing metadata (≈{{weight}}% of portfolio)",
     "editManually": "Edit metadata",

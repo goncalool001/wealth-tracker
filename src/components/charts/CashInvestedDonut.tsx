@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
+import { useCompositionColors } from '@/hooks/useCompositionColors';
 import { useFormatters } from '@/hooks/useFormatters';
 import { round2 } from '@/utils/round';
 
@@ -14,11 +15,6 @@ interface CashInvestedDonutProps {
   height?: number;
 }
 
-// Fixed hues that match the cash (teal) / invested (violet) accents used across
-// the Accounts page, so the donut, KPI dots and legend all read as one system.
-export const CASH_COLOR = '#14b8a6';
-export const INVESTED_COLOR = '#8b5cf6';
-
 /** Two-segment donut of cash vs invested, with net worth in the ring centre. */
 export function CashInvestedDonut({
   totalCash,
@@ -29,6 +25,7 @@ export function CashInvestedDonut({
   const { t } = useTranslation();
   const fmt = useFormatters();
   const theme = useChartTheme();
+  const colors = useCompositionColors();
 
   const option: EChartsOption = useMemo(() => {
     // ECharts pie drops negative slices, so clamp each component to ≥0 (an
@@ -54,23 +51,23 @@ export function CashInvestedDonut({
       series: [
         {
           type: 'pie',
-          radius: ['62%', '86%'],
+          radius: ['80%', '87%'],
           center: ['50%', '50%'],
           avoidLabelOverlap: false,
           itemStyle: { borderColor: theme.tooltipBg, borderWidth: 3 },
           label: { show: false },
           data: [
-            { name: t('accounts.totalCash'), value: cash, itemStyle: { color: CASH_COLOR } },
+            { name: t('accounts.totalCash'), value: cash, itemStyle: { color: colors.cash } },
             {
               name: t('accounts.totalInvested'),
               value: invested,
-              itemStyle: { color: INVESTED_COLOR },
+              itemStyle: { color: colors.invested },
             },
           ],
         },
       ],
     };
-  }, [totalCash, totalInvested, theme, fmt, t]);
+  }, [totalCash, totalInvested, theme, colors, fmt, t]);
 
   return (
     <div className="relative">
@@ -78,7 +75,7 @@ export function CashInvestedDonut({
       <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
         <div>
           <p className="text-xs font-medium text-content-muted">{t('accounts.netWorth')}</p>
-          <p className="text-xl font-bold tracking-tight text-content">{fmt.currency(netWorth)}</p>
+          <p className="text-xl font-semibold tracking-tight text-content">{fmt.currency(netWorth)}</p>
         </div>
       </div>
     </div>

@@ -60,7 +60,7 @@ export function TrendChart({ points, area = false, colorIndex = 0, height = 280 
       {
         type: 'line',
         data: points.map((p) => Math.round(p.value * 100) / 100),
-        smooth: true,
+        smooth: false,
         showSymbol: false,
         lineStyle: { color, width: 2.5 },
         itemStyle: { color },

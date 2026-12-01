@@ -36,7 +36,7 @@ export function LanguageSelector() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-border bg-surface p-1 shadow-card dark:shadow-card-dark animate-scale-in"
+          className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-border bg-surface p-1 shadow-float animate-scale-in"
         >
           {SUPPORTED_LANGUAGES.map((lng) => (
             <button

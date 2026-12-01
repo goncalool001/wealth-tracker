@@ -4,7 +4,7 @@ import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import { ASSET_TYPES, type AssetType } from '@/constants/finance';
-import { ASSET_TYPE_PALETTE_INDEX } from '@/constants/assetMeta';
+import { ASSET_TYPE_RAMP_INDEX } from '@/constants/assetMeta';
 
 interface AllocationDonutProps {
   allocationByType: Record<AssetType, number>;
@@ -18,7 +18,7 @@ export function AllocationDonut({ allocationByType }: AllocationDonutProps) {
   const data = ASSET_TYPES.map((type) => ({
     name: t(`assetTypes.${type}`),
     value: Math.round(allocationByType[type] * 100) / 100,
-    itemStyle: { color: theme.palette[ASSET_TYPE_PALETTE_INDEX[type]] },
+    itemStyle: { color: theme.ramp[ASSET_TYPE_RAMP_INDEX[type]] },
   })).filter((d) => d.value > 0);
 
   const total = data.reduce((sum, d) => sum + d.value, 0);

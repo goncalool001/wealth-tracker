@@ -5,7 +5,7 @@ import type { EChartsOption } from 'echarts';
 import { Card } from '@/components/common/Card';
 import { Chart } from '@/components/charts/Chart';
 import { ChartRangeToggle } from '@/components/charts/ChartRangeToggle';
-import { CASH_COLOR } from '@/components/charts/CashInvestedDonut';
+import { useCompositionColors } from '@/hooks/useCompositionColors';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useUiStore } from '@/store/uiStore';
@@ -23,6 +23,7 @@ export function CashHistory({ snapshots }: CashHistoryProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const theme = useChartTheme();
+  const { cash: cashColor } = useCompositionColors();
   const rangeDays = useUiStore((s) => s.chartRangeDays);
   const [open, setOpen] = useState(true);
 
@@ -72,9 +73,8 @@ export function CashHistory({ snapshots }: CashHistoryProps) {
           type: 'line',
           data: rows.map((r) => Math.round(r.totalCash)),
           showSymbol: false,
-          smooth: true,
-          lineStyle: { color: CASH_COLOR, width: 2.5 },
-          itemStyle: { color: CASH_COLOR },
+          lineStyle: { color: cashColor, width: 2 },
+          itemStyle: { color: cashColor },
           areaStyle: {
             color: {
               type: 'linear',
@@ -83,15 +83,15 @@ export function CashHistory({ snapshots }: CashHistoryProps) {
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: hexAlpha(CASH_COLOR, 0.18) },
-                { offset: 1, color: hexAlpha(CASH_COLOR, 0) },
+                { offset: 0, color: hexAlpha(cashColor, 0.18) },
+                { offset: 1, color: hexAlpha(cashColor, 0) },
               ],
             },
           },
         },
       ],
     };
-  }, [rows, theme, fmt, t]);
+  }, [rows, theme, cashColor, fmt, t]);
 
   return (
     <Card className="p-5">

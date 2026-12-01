@@ -1,4 +1,3 @@
-import { PiggyBank, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { DashboardWindowToggle } from '@/components/dashboard/DashboardWindowToggle';
@@ -60,11 +59,8 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
             <p className="text-sm font-medium text-content-muted">
               {t('dashboard.avgSavingsRate')}
             </p>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-500">
-              <PiggyBank className="h-[18px] w-[18px]" aria-hidden />
-            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-content">
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-content">
             {rated.length > 0 ? pct(rate.savingsRate) : '—'}
           </p>
 
@@ -72,18 +68,18 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
             <>
               {showBar && (
                 <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-surface-2">
-                  <div className="h-full bg-emerald-500" style={{ width: `${savedWidth}%` }} />
-                  <div className="h-full bg-primary" style={{ width: `${investedWidth}%` }} />
+                  <div className="h-full bg-content" style={{ width: `${savedWidth}%` }} />
+                  <div className="h-full bg-content-subtle/50" style={{ width: `${investedWidth}%` }} />
                 </div>
               )}
               <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
                 <span className="inline-flex items-center gap-1.5 text-xs text-content-muted">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+                  <span className="h-2 w-2 rounded-full bg-content" aria-hidden />
                   {t('monthly.savedRate')}
                   <b className="text-content tabular-nums">{pct(rate.savedRate)}</b>
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-xs text-content-muted">
-                  <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
+                  <span className="h-2 w-2 rounded-full bg-content-subtle/50" aria-hidden />
                   {t('monthly.investedRate')}
                   <b className="text-content tabular-nums">{pct(rate.investedRate)}</b>
                 </span>
@@ -100,11 +96,8 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
             <p className="text-sm font-medium text-content-muted">
               {t('dashboard.avgContribution')}
             </p>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-500/15 text-blue-500">
-              <TrendingUp className="h-[18px] w-[18px]" aria-hidden />
-            </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-content">
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-content">
             {saved.length > 0 ? fmt.currency(contrib.savingsEur) : '—'}
           </p>
           {saved.length > 0 && (

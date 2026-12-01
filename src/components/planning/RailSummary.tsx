@@ -39,7 +39,7 @@ export function RailSummaryFire({ progressPct, invested, fireNumber }: RailSumma
               transform="rotate(-90 60 60)"
             />
           </svg>
-          <div className="absolute inset-0 grid place-items-center text-base font-bold text-content">
+          <div className="absolute inset-0 grid place-items-center text-base font-semibold text-content">
             {fmt.percent(progressPct, 0)}
           </div>
         </div>
@@ -78,15 +78,15 @@ export function RailSummaryInvestment({ endValue, moneyIn, growth }: RailSummary
     <Card className="flex flex-col justify-center gap-3 p-5">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-xs font-medium text-content-muted">{t('planning.rail.builds')}</span>
-        <span className="text-[15px] font-bold text-content">{fmt.currencyCompact(endValue)}</span>
+        <span className="text-[15px] font-semibold text-content">{fmt.currencyCompact(endValue)}</span>
       </div>
       <div className="flex h-3 overflow-hidden rounded-full bg-surface-2">
-        <div className="bg-amber-500" style={{ width: `${contribPct}%` }} />
-        <div className="bg-primary" style={{ width: `${growthPct}%` }} />
+        <div className="bg-content-subtle/50" style={{ width: `${contribPct}%` }} />
+        <div className="bg-data" style={{ width: `${growthPct}%` }} />
       </div>
       <div className="flex flex-col gap-2.5">
-        <LegendRow color="bg-amber-500" label={t('planning.series.contributions')} value={fmt.currencyCompact(moneyIn)} />
-        <LegendRow color="bg-primary" label={t('planning.series.growth')} value={fmt.currencyCompact(growth)} />
+        <LegendRow color="bg-content-subtle/50" label={t('planning.series.contributions')} value={fmt.currencyCompact(moneyIn)} />
+        <LegendRow color="bg-data" label={t('planning.series.growth')} value={fmt.currencyCompact(growth)} />
       </div>
     </Card>
   );

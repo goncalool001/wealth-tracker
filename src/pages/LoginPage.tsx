@@ -85,31 +85,23 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen bg-bg">
       {/* Brand panel */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-primary p-12 text-white lg:flex">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            background:
-              'radial-gradient(60% 60% at 20% 10%, rgba(255,255,255,0.25), transparent), radial-gradient(50% 50% at 90% 90%, rgba(255,255,255,0.18), transparent)',
-          }}
-        />
-        <div className="relative">
-          <Logo className="[&_span:last-child]:text-white" />
-        </div>
-        <div className="relative space-y-6">
-          <h2 className="max-w-sm text-3xl font-bold leading-tight">{t('login.subtitle')}</h2>
-          <ul className="space-y-4">
+      {/* A fixed ink field in both themes (the mark inverts locally to stay visible). */}
+      <div className="hidden w-1/2 flex-col justify-between border-r border-white/10 bg-[#0a0a0a] p-12 text-white lg:flex">
+        <Logo className="[&_span:first-child]:bg-white [&_span:first-child]:text-[#0a0a0a] [&_span:last-child]:text-white" />
+        <div className="space-y-6">
+          <h2 className="max-w-sm text-3xl font-semibold leading-tight tracking-tight">
+            {t('login.subtitle')}
+          </h2>
+          <ul className="space-y-3">
             {FEATURES.map(({ icon: Icon, key }) => (
-              <li key={key} className="flex items-center gap-3 text-white/90">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/15">
-                  <Icon className="h-[18px] w-[18px]" />
-                </span>
+              <li key={key} className="flex items-center gap-3 text-white/85">
+                <Icon className="h-4 w-4 shrink-0 text-white/60" aria-hidden />
                 {t(key)}
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-white/70">{t('app.tagline')}</p>
+        <p className="text-sm text-white/70">{t('app.tagline')}</p>
       </div>
 
       {/* Sign-in panel */}
@@ -123,7 +115,7 @@ export function LoginPage() {
           <div className="mb-8 flex flex-col items-center text-center lg:hidden">
             <Logo withText={false} className="mb-4" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-content">{t('login.welcome')}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-content">{t('login.welcome')}</h1>
           <p className="mt-2 text-sm text-content-muted">{t('login.subtitle')}</p>
 
           <div className="mt-8">

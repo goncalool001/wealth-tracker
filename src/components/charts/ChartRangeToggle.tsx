@@ -21,7 +21,7 @@ export function ChartRangeToggle() {
           className={cn(
             'rounded-md px-2.5 py-1 text-xs font-medium transition',
             rangeDays === days
-              ? 'bg-surface text-content shadow-sm'
+              ? 'bg-surface text-content'
               : 'text-content-muted hover:text-content',
           )}
         >

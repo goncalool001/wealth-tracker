@@ -2,7 +2,7 @@ import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
-import { ASSET_TYPE_PALETTE_INDEX } from '@/constants/assetMeta';
+import { ASSET_TYPE_RAMP_INDEX } from '@/constants/assetMeta';
 import type { Position } from '@/services/calc/portfolio';
 
 interface TopHoldingsBarProps {
@@ -55,7 +55,7 @@ export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
         itemStyle: { borderRadius: [0, 6, 6, 0] },
         data: top.map((p) => ({
           value: Math.round(p.marketValueEur * 100) / 100,
-          itemStyle: { color: theme.palette[ASSET_TYPE_PALETTE_INDEX[p.assetType]] },
+          itemStyle: { color: theme.ramp[ASSET_TYPE_RAMP_INDEX[p.assetType]] },
         })),
       },
     ],

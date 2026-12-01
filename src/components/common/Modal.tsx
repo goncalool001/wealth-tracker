@@ -34,14 +34,14 @@ export function Modal({ open, onClose, title, description, children, footer }: M
       aria-modal="true"
       aria-label={title}
     >
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in" />
+      <div className="absolute inset-0 bg-black/50 animate-fade-in" />
       <div
         ref={panelRef}
-        className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-card-dark animate-slide-up sm:rounded-2xl"
+        className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-float animate-slide-up sm:rounded-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border p-5">
           <div>
-            <h2 className="text-lg font-bold text-content">{title}</h2>
+            <h2 className="text-lg font-semibold text-content">{title}</h2>
             {description && <p className="mt-1 text-sm text-content-muted">{description}</p>}
           </div>
           <button

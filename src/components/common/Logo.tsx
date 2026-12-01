@@ -9,7 +9,7 @@ interface LogoProps {
 export function Logo({ className, withText = true }: LogoProps) {
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-white shadow-glow">
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-ink">
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
           <path
             d="M4 15.5 9 10l3.5 3.5L20 6"

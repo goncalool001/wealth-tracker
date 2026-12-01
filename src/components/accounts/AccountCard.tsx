@@ -1,7 +1,7 @@
 import { Pencil, Trash2, PieChart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ACCOUNT_TYPE_META } from '@/constants/accountMeta';
+import { ACCOUNT_TYPE_ICON } from '@/constants/accountMeta';
 import { INVESTED_ACCOUNT_TYPES } from '@/constants/finance';
 import { ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
@@ -22,7 +22,7 @@ interface AccountCardProps {
 export function AccountCard({ account, balanceEur, holdings, onEdit, onDelete }: AccountCardProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
-  const { icon: Icon, accent } = ACCOUNT_TYPE_META[account.type];
+  const Icon = ACCOUNT_TYPE_ICON[account.type];
   const isInvestment = INVESTED_ACCOUNT_TYPES.includes(account.type);
   const showEur = !isInvestment && account.currency !== 'EUR';
 
@@ -33,13 +33,11 @@ export function AccountCard({ account, balanceEur, holdings, onEdit, onDelete }:
 
   return (
     <div className="group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-content-subtle/40">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${accent}`}>
-        <Icon className="h-5 w-5" aria-hidden />
-      </span>
+      <Icon className="h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
 
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold text-content">{account.name}</p>
-        <p className="text-xs text-content-muted">{t(`accountTypes.${account.type}`)}</p>
+        <p className="truncate font-medium text-content">{account.name}</p>
+        <p className="text-xs text-content-subtle">{t(`accountTypes.${account.type}`)}</p>
       </div>
 
       <div className="text-right">
@@ -50,7 +48,7 @@ export function AccountCard({ account, balanceEur, holdings, onEdit, onDelete }:
               to={ROUTES.portfolio}
               title={holdingsTooltip ?? t('accounts.viewHoldings')}
               aria-label={t('accounts.viewHoldings')}
-              className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-500 transition hover:bg-violet-500/20"
+              className="mt-0.5 inline-flex items-center gap-1 rounded bg-surface-2 px-1.5 py-0.5 text-[11px] font-medium text-content-muted transition hover:text-content"
             >
               <PieChart className="h-3 w-3" aria-hidden />
               {t('accounts.fromPortfolio')}

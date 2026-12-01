@@ -143,7 +143,7 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
             onClick={() => setView('map')}
             className={cn(
               'flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition',
-              view === 'map' ? 'bg-surface text-content shadow-sm' : 'text-content-muted hover:text-content',
+              view === 'map' ? 'bg-surface text-content' : 'text-content-muted hover:text-content',
             )}
           >
             <MapIcon className="h-3.5 w-3.5" /> {t('breakdown.map')}
@@ -154,7 +154,7 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
             onClick={() => setView('chart')}
             className={cn(
               'flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition',
-              view === 'chart' ? 'bg-surface text-content shadow-sm' : 'text-content-muted hover:text-content',
+              view === 'chart' ? 'bg-surface text-content' : 'text-content-muted hover:text-content',
             )}
           >
             <BarChart3 className="h-3.5 w-3.5" /> {t('breakdown.chart')}

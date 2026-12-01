@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Flame, CalendarClock, TrendingUp, Target, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { ChartCard } from '@/components/charts/ChartCard';
@@ -126,8 +126,6 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
       countTo: result.fireNumber,
       format: compact,
       hint: t('planning.fire.kpiSwr', { swr: fmt.percent(fire.swrPct, 1) }),
-      icon: Flame,
-      accent: 'bg-amber-500/15 text-amber-500',
     },
     {
       label: t('planning.fire.progress'),
@@ -135,8 +133,6 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
       countTo: result.progressPct,
       format: (n: number) => fmt.percent(n),
       progress: result.progressPct,
-      icon: Target,
-      accent: 'bg-primary/15 text-primary',
     },
     {
       label: t('planning.fire.yearsToFi'),
@@ -144,15 +140,11 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
       countTo: result.alreadyFi || result.yearsToFi === null ? undefined : result.yearsToFi,
       format: (n: number) => `${fmt.number(n, 1)} ${yrs}`,
       hint: result.fiAge !== null ? t('planning.fire.kpiReachAge', { age: Math.round(result.fiAge) }) : undefined,
-      icon: TrendingUp,
-      accent: 'bg-positive/15 text-positive',
     },
     {
       label: t('planning.fire.fiDate'),
       value: result.fiDate ? fmt.monthYear(result.fiDate) : '—',
       hint: result.fiDate ? t('planning.fire.kpiIfUnchanged') : undefined,
-      icon: CalendarClock,
-      accent: 'bg-violet-500/15 text-violet-500',
     },
   ];
 
@@ -292,36 +284,24 @@ export function FireCalculator({ defaults }: FireCalculatorProps) {
           <>
             {advanced && (
               <Card className="space-y-3 p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-content-muted">{t('planning.fire.coast')}</p>
-                    <p
-                      title={exact(result.coastFireNumber)}
-                      className="mt-1 truncate text-2xl font-bold tracking-tight text-content"
-                    >
-                      {compact(result.coastFireNumber)}
-                    </p>
-                    <p
-                      className={cn(
-                        'mt-1 text-sm font-medium',
-                        result.coastReached ? 'text-positive' : 'text-amber-500',
-                      )}
-                    >
-                      {result.coastReached
-                        ? t('planning.fire.coastReached')
-                        : t('planning.fire.coastNotReached')}
-                    </p>
-                  </div>
-                  <span
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-content-muted">{t('planning.fire.coast')}</p>
+                  <p
+                    title={exact(result.coastFireNumber)}
+                    className="mt-1 truncate text-2xl font-semibold tracking-tight text-content"
+                  >
+                    {compact(result.coastFireNumber)}
+                  </p>
+                  <p
                     className={cn(
-                      'grid h-9 w-9 shrink-0 place-items-center rounded-xl',
-                      result.coastReached
-                        ? 'bg-positive/15 text-positive'
-                        : 'bg-amber-500/15 text-amber-500',
+                      'mt-1 text-sm font-medium',
+                      result.coastReached ? 'text-positive' : 'text-warning',
                     )}
                   >
-                    <Flame className="h-[18px] w-[18px]" aria-hidden />
-                  </span>
+                    {result.coastReached
+                      ? t('planning.fire.coastReached')
+                      : t('planning.fire.coastNotReached')}
+                  </p>
                 </div>
                 <p className="border-t border-border pt-3 text-sm leading-relaxed text-content-muted">
                   {t('planning.fire.coastExplain')}

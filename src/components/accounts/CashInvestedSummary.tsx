@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { TrendBadge } from '@/components/common/TrendBadge';
-import {
-  CashInvestedDonut,
-  CASH_COLOR,
-  INVESTED_COLOR,
-} from '@/components/charts/CashInvestedDonut';
+import { CashInvestedDonut } from '@/components/charts/CashInvestedDonut';
+import { useCompositionColors } from '@/hooks/useCompositionColors';
 import { useFormatters } from '@/hooks/useFormatters';
 import { addDays, daysBetweenIso, todayIso } from '@/utils/date';
 import { nearestByDate, pctChange } from '@/utils/trend';
@@ -33,6 +30,7 @@ const clampPct = (n: number): number => Math.max(0, Math.min(100, n));
 export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
+  const colors = useCompositionColors();
 
   const net = totals.totalEur;
   const hasData = net > 0;
@@ -52,7 +50,7 @@ export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryPr
   const rows = [
     {
       key: 'cash',
-      color: CASH_COLOR,
+      color: colors.cash,
       label: t('accounts.totalCash'),
       value: totals.totalCashEur,
       share: net > 0 ? clampPct((totals.totalCashEur / net) * 100) : 0,
@@ -60,7 +58,7 @@ export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryPr
     },
     {
       key: 'invested',
-      color: INVESTED_COLOR,
+      color: colors.invested,
       label: t('accounts.totalInvested'),
       value: totals.totalInvestedEur,
       share: net > 0 ? clampPct((totals.totalInvestedEur / net) * 100) : 0,
@@ -101,7 +99,7 @@ export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryPr
                 )}
               </div>
               <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pl-[18px]">
-                <span className="text-xl font-bold tracking-tight text-content">
+                <span className="text-xl font-semibold tracking-tight text-content">
                   {fmt.currency(row.value)}
                 </span>
                 {row.trend !== null && <TrendBadge pct={row.trend} label={trendLabel} />}

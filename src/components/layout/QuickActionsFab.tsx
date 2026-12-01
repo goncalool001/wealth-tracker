@@ -39,14 +39,14 @@ export function QuickActionsFab() {
             className="flex items-center gap-3 animate-slide-up"
             style={{ animationDelay: `${i * 30}ms` }}
           >
-            <span className="rounded-lg bg-surface px-2.5 py-1 text-sm font-medium text-content shadow-card dark:shadow-card-dark">
+            <span className="rounded-lg bg-surface px-2.5 py-1 text-sm font-medium text-content shadow-float">
               {t(labelKey)}
             </span>
             <button
               type="button"
               onClick={() => choose(key)}
               aria-label={t(labelKey)}
-              className="grid h-11 w-11 place-items-center rounded-full border border-border bg-surface text-content shadow-card transition hover:bg-surface-2 dark:shadow-card-dark"
+              className="grid h-11 w-11 place-items-center rounded-full border border-border bg-surface text-content shadow-float transition hover:bg-surface-2"
             >
               <Icon className="h-5 w-5" />
             </button>
@@ -58,7 +58,7 @@ export function QuickActionsFab() {
         onClick={() => setExpanded((v) => !v)}
         aria-label={t('quickActions.label')}
         aria-expanded={expanded}
-        className="grid h-14 w-14 place-items-center rounded-full bg-primary text-white shadow-glow transition hover:bg-primary-hover active:scale-95"
+        className="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-ink shadow-float transition hover:bg-primary-hover active:scale-95"
       >
         <Plus className={cn('h-6 w-6 transition-transform', expanded && 'rotate-45')} aria-hidden />
       </button>

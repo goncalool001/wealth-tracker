@@ -3,51 +3,58 @@
 @tailwind utilities;
 
 /**
- * Theme tokens. Channels are space-separated RGB so Tailwind's
- * rgb(var(--token) / <alpha-value>) opacity modifiers keep working.
- * Light theme is the default; .dark on <html> swaps the palette.
+ * Theme tokens — "achromatic ledger". Channels are space-separated RGB so
+ * Tailwind's rgb(var(--token) / <alpha-value>) opacity modifiers keep working.
+ * The chrome holds no colour: ink, greys and a near-black primary. The one hue
+ * (--c-data) marks a screen's main data element; positive/negative are small
+ * change signals. Every text grey clears 4.5:1 on its surface.
+ * Light theme is the default; .dark on <html> swaps to true neutral blacks.
  */
 @layer base {
   :root {
-    --c-bg: 247 248 250;
+    --c-bg: 248 248 248;
     --c-surface: 255 255 255;
-    --c-surface-2: 241 243 247;
-    --c-border: 226 230 236;
+    --c-surface-2: 238 238 238;
+    --c-border: 230 230 230;
 
-    --c-text: 17 24 39;
-    --c-text-muted: 100 110 124;
-    --c-text-subtle: 148 156 170;
+    --c-text: 10 10 10;
+    --c-text-muted: 82 82 82;
+    --c-text-subtle: 107 107 107;
 
-    --c-primary: 79 70 229;
-    --c-primary-hover: 67 56 202;
-    --c-primary-soft: 224 222 252;
+    --c-primary: 20 20 20;
+    --c-primary-hover: 51 51 51;
+    --c-primary-soft: 238 238 238;
+    --c-on-primary: 255 255 255;
 
-    --c-positive: 5 150 105;
-    --c-negative: 220 38 38;
-    --c-warning: 217 119 6;
-    --c-accent: 147 51 234;
+    --c-data: 29 95 191;
+    --c-positive: 46 125 50;
+    --c-negative: 196 36 42;
+    --c-warning: 146 64 14;
+    --c-accent: 29 95 191;
 
     color-scheme: light;
   }
 
   .dark {
-    --c-bg: 8 10 15;
-    --c-surface: 17 20 28;
-    --c-surface-2: 25 30 41;
-    --c-border: 38 44 57;
+    --c-bg: 0 0 0;
+    --c-surface: 17 17 17;
+    --c-surface-2: 34 34 34;
+    --c-border: 38 38 38;
 
-    --c-text: 237 240 245;
-    --c-text-muted: 156 164 178;
-    --c-text-subtle: 110 118 132;
+    --c-text: 245 245 245;
+    --c-text-muted: 180 180 180;
+    --c-text-subtle: 148 148 148;
 
-    --c-primary: 129 124 255;
-    --c-primary-hover: 153 149 255;
-    --c-primary-soft: 39 36 74;
+    --c-primary: 245 245 245;
+    --c-primary-hover: 212 212 212;
+    --c-primary-soft: 34 34 34;
+    --c-on-primary: 10 10 10;
 
-    --c-positive: 52 211 153;
-    --c-negative: 248 113 113;
-    --c-warning: 251 191 36;
-    --c-accent: 192 132 252;
+    --c-data: 91 141 239;
+    --c-positive: 63 192 122;
+    --c-negative: 229 86 111;
+    --c-warning: 224 168 46;
+    --c-accent: 91 141 239;
 
     color-scheme: dark;
   }
@@ -66,6 +73,8 @@
     @apply bg-bg text-content font-sans antialiased;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* Money is read in columns: every figure keeps its width as values update. */
+    font-variant-numeric: tabular-nums;
   }
 
   /* Pleasant, theme-aware scrollbars */
@@ -77,22 +86,22 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-border bg-surface shadow-card dark:shadow-card-dark;
+    @apply rounded-2xl border border-border bg-surface;
   }
 
   .input-base {
-    @apply w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-content
+    @apply w-full rounded-xl border border-content-subtle/40 bg-surface px-3.5 py-2.5 text-sm text-content
       placeholder:text-content-subtle outline-none transition
-      focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:opacity-60;
+      focus:border-content focus:ring-2 focus:ring-content/10 disabled:opacity-60;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+    @apply inline-flex h-9 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium
       transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-primary text-white hover:bg-primary-hover shadow-sm;
+    @apply btn bg-primary text-primary-ink hover:bg-primary-hover;
   }
 
   .btn-ghost {
@@ -103,20 +112,8 @@
     @apply btn border border-border bg-surface text-content hover:bg-surface-2;
   }
 
+  /* Loading: a flat bar at the value's real size — no shimmer. */
   .skeleton {
-    @apply relative overflow-hidden rounded-md bg-surface-2;
-  }
-
-  .skeleton::after {
-    @apply absolute inset-0;
-    content: '';
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(var(--c-text) / 0.06),
-      transparent
-    );
-    transform: translateX(-100%);
-    animation: shimmer 1.4s infinite;
+    @apply rounded-md bg-surface-2;
   }
 }

@@ -79,16 +79,16 @@ export function ProjectionChart({
   const markPointData = milestones.map((m) => ({
     name: m.label,
     coord: [m.x, m.y] as [number, number],
-    label: { formatter: m.label, color: '#ffffff', fontSize: 10, fontWeight: 'bold' as const },
+    label: { formatter: m.label, color: theme.text, fontSize: 11, position: 'top' as const, distance: 6 },
     itemStyle: { color: m.color ?? theme.palette[3] },
-    symbol: 'pin',
-    symbolSize: 38,
+    symbol: 'circle',
+    symbolSize: 8,
   }));
 
   const series = lines.map((line, i) => ({
     name: line.name,
     type: 'line' as const,
-    smooth: true,
+    smooth: false,
     showSymbol: false,
     data: line.points.map((v) => Math.round(v * 100) / 100),
     lineStyle: {

@@ -101,7 +101,7 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
 
       {isInvestment ? (
         <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-2 p-3 text-sm text-content-muted">
-          <LineChart className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" aria-hidden />
+          <LineChart className="mt-0.5 h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
           <p>{t('accounts.derivedBalanceHint')}</p>
         </div>
       ) : (

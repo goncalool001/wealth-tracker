@@ -354,6 +354,7 @@
     "map": "Mapa",
     "chart": "Gráfico",
     "other": "Outros: {{weight}}%",
+    "otherName": "Outros",
     "coverage_one": "{{count}} posição sem metadados (≈{{weight}}% da carteira)",
     "coverage_other": "{{count}} posições sem metadados (≈{{weight}}% da carteira)",
     "editManually": "Editar metadados",

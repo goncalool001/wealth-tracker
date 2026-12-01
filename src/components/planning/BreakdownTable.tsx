@@ -55,7 +55,7 @@ export function BreakdownTable({ input, horizonYears, fireNumber }: BreakdownTab
       <div className="max-h-96 overflow-auto">
         <table className="w-full min-w-[520px] text-sm">
           <thead className="sticky top-0 bg-surface">
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-content-subtle">
+            <tr className="border-b border-border text-left text-xs font-normal text-content-subtle">
               <th className="px-5 py-2.5 font-semibold">{t('planning.breakdown.period')}</th>
               <th className="px-5 py-2.5 text-right font-semibold">
                 {t('planning.table.contributions')}

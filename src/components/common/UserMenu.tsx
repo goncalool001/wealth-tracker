@@ -41,7 +41,7 @@ export function UserMenu() {
         {user.photoURL ? (
           <img src={user.photoURL} alt="" className="h-8 w-8 rounded-lg object-cover" />
         ) : (
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-white">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-surface-2 text-xs font-medium text-content">
             {initialsFor(user.displayName, user.email)}
           </span>
         )}
@@ -53,7 +53,7 @@ export function UserMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-surface p-1 shadow-card dark:shadow-card-dark animate-scale-in"
+          className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-surface p-1 shadow-float animate-scale-in"
         >
           <div className="border-b border-border px-3 py-2.5">
             <p className="truncate text-sm font-semibold text-content">
@@ -61,7 +61,7 @@ export function UserMenu() {
             </p>
             <p className="truncate text-xs text-content-muted">{user.email}</p>
             {user.isDemo && (
-              <span className="mt-1.5 inline-block rounded-md bg-warning/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">
+              <span className="mt-1.5 inline-block rounded bg-surface-2 px-1.5 py-0.5 text-[11px] font-medium text-content-muted">
                 {t('auth.demoBadge')}
               </span>
             )}

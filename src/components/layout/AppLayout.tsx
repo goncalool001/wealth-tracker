@@ -41,14 +41,14 @@ export function AppLayout() {
       >
         <div
           className={cn(
-            'absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity',
+            'absolute inset-0 bg-black/40 transition-opacity',
             sidebarOpen ? 'opacity-100' : 'opacity-0',
           )}
           onClick={() => setSidebarOpen(false)}
         />
         <div
           className={cn(
-            'absolute left-0 top-0 h-full w-72 max-w-[80%] border-r border-border bg-surface shadow-card-dark transition-transform',
+            'absolute left-0 top-0 h-full w-72 max-w-[80%] border-r border-border bg-surface shadow-float transition-transform',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full',
           )}
         >

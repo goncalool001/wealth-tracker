@@ -12,12 +12,25 @@ interface SectorDonutProps {
   height?: number;
 }
 
+// A ring reads up to five parts; the long tail (and any source "Other") folds in.
+const MAX_PARTS = 5;
+
 export function SectorDonut({ sectors, contributors, height = 300 }: SectorDonutProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
 
+  const parts = useMemo(() => {
+    const isOther = (s: WeightedItem) => s.name.toLowerCase() === 'other';
+    const named = sectors.filter((s) => !isOther(s)).sort((a, b) => b.weight - a.weight);
+    const sourceOther = sectors.filter(isOther).reduce((sum, s) => sum + s.weight, 0);
+    if (named.length <= MAX_PARTS && sourceOther < 0.05) return named;
+    const head = named.slice(0, MAX_PARTS - 1);
+    const rest = named.slice(MAX_PARTS - 1).reduce((sum, s) => sum + s.weight, 0) + sourceOther;
+    return [...head, { name: t('breakdown.otherName'), weight: rest }];
+  }, [sectors, t]);
+
   const option: EChartsOption = useMemo(() => {
-    const palette = theme.palette;
+    const ramp = theme.ramp;
     return {
       tooltip: {
         trigger: 'item',
@@ -44,20 +57,20 @@ export function SectorDonut({ sectors, contributors, height = 300 }: SectorDonut
       series: [
         {
           type: 'pie',
-          radius: ['45%', '72%'],
+          radius: ['62%', '70%'],
           center: ['50%', '44%'],
           avoidLabelOverlap: true,
           itemStyle: { borderColor: theme.tooltipBg, borderWidth: 2 },
           label: { show: false },
-          data: sectors.map((s, i) => ({
+          data: parts.map((s, i) => ({
             name: s.name,
             value: s.weight,
-            itemStyle: { color: palette[i % palette.length] },
+            itemStyle: { color: ramp[Math.min(i, ramp.length - 1)] },
           })),
         },
       ],
     };
-  }, [sectors, contributors, theme]);
+  }, [parts, contributors, theme]);
 
   if (sectors.length === 0) {
     return <p className="py-12 text-center text-sm text-content-muted">{t('common.empty')}</p>;

@@ -108,7 +108,7 @@ export function PortfolioHistory({ snapshots }: PortfolioHistoryProps) {
           yAxisIndex: 0,
           data: rows.map((r) => Math.round(r.marketValue)),
           showSymbol: false,
-          smooth: true,
+          smooth: false,
           lineStyle: { color: theme.palette[0], width: 2.5 },
           itemStyle: { color: theme.palette[0] },
           areaStyle: {

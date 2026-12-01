@@ -149,12 +149,10 @@ export function AccountsPage() {
               to={ROUTES.portfolio}
               className="flex items-center gap-4 rounded-2xl border border-dashed border-border bg-surface-2 p-4 transition hover:border-content-subtle/40"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-500/15 text-violet-500">
-                <PieChart className="h-5 w-5" aria-hidden />
-              </span>
+              <PieChart className="h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-content">{t('accounts.unassigned')}</p>
-                <p className="text-xs text-content-muted">{t('accounts.unassignedHint')}</p>
+                <p className="font-medium text-content">{t('accounts.unassigned')}</p>
+                <p className="text-xs text-content-subtle">{t('accounts.unassignedHint')}</p>
               </div>
               <p className="font-semibold text-content">{fmt.currency(balances.unassignedEur)}</p>
             </Link>

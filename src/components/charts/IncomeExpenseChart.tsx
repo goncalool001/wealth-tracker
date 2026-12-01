@@ -57,12 +57,12 @@ export function IncomeExpenseChart({ rows, height = 280 }: IncomeExpenseChartPro
         type: 'bar',
         stack: 'income',
         data: rows.map((r) => (r.expensesEur === null ? null : Math.round(r.expensesEur))),
-        itemStyle: { color: theme.palette[5], borderRadius: [0, 0, 4, 4] },
+        itemStyle: { color: theme.ramp[4], borderRadius: 0 },
         label: {
           show: true,
           position: 'inside',
-          color: '#fff',
-          fontSize: 10,
+          color: theme.text,
+          fontSize: 11,
           formatter: (p) => {
             const v = typeof p.value === 'number' ? p.value : 0;
             return v > 0 ? fmt.currencyCompact(v) : '';
@@ -74,12 +74,13 @@ export function IncomeExpenseChart({ rows, height = 280 }: IncomeExpenseChartPro
         type: 'bar',
         stack: 'income',
         data: rows.map((r) => (r.savingsEur === null ? null : Math.round(r.savingsEur))),
-        itemStyle: { color: theme.palette[1], borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color: theme.palette[0], borderRadius: [4, 4, 0, 0] },
         label: {
           show: true,
           position: 'inside',
-          color: '#fff',
-          fontSize: 10,
+          // Reads at 4.5:1+ on the data hue in each theme.
+          color: theme.dark ? '#0a0a0a' : '#ffffff',
+          fontSize: 11,
           formatter: (p) => {
             const v = typeof p.value === 'number' ? p.value : 0;
             return v > 0 ? fmt.currencyCompact(v) : '';

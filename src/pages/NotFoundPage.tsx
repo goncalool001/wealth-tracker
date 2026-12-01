@@ -12,7 +12,7 @@ export function NotFoundPage() {
           <Compass className="h-7 w-7" />
         </span>
         <p className="text-sm font-semibold text-primary">404</p>
-        <h1 className="mt-1 text-2xl font-bold text-content">{t('notFound.title')}</h1>
+        <h1 className="mt-1 text-2xl font-semibold text-content">{t('notFound.title')}</h1>
         <p className="mt-2 text-sm text-content-muted">{t('notFound.body')}</p>
         <Link to={ROUTES.dashboard} className="btn-primary mt-6">
           {t('notFound.back')}

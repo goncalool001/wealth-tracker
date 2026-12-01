@@ -29,7 +29,7 @@ export function Toaster() {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-border bg-surface p-3.5 shadow-card dark:shadow-card-dark animate-slide-up"
+            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-border bg-surface p-3.5 shadow-float animate-slide-up"
           >
             <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', ACCENT[toast.type])} aria-hidden />
             <p className="flex-1 text-sm text-content">{toast.message}</p>

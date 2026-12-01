@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { Wallet, PieChart, Coins, PiggyBank, Target, TrendingUp, LayoutDashboard } from 'lucide-react';
+import { LayoutDashboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/EmptyState';
-import { StatCard } from '@/components/common/StatCard';
+import { KpiStrip } from '@/components/common/KpiStrip';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { TrendChart } from '@/components/charts/TrendChart';
 import { SavingsRateChart } from '@/components/charts/SavingsRateChart';
@@ -53,57 +53,32 @@ export function DashboardPage() {
     <div className="animate-slide-up space-y-6">
       <PageHeader title={t('pages.dashboard.title')} subtitle={t('pages.dashboard.subtitle')} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard
-          label={t('dashboard.netWorth')}
-          value={fmt.currency(netWorth.netWorthEur)}
-          icon={Wallet}
-          accent="bg-primary/15 text-primary"
-          loading={loading}
-        />
-        <StatCard
-          label={t('dashboard.portfolioValue')}
-          value={fmt.currency(portfolioSummary.totalValueEur)}
-          icon={PieChart}
-          accent="bg-violet-500/15 text-violet-500"
-          loading={loading}
-        />
-        <StatCard
-          label={t('dashboard.cash')}
-          value={fmt.currency(netWorth.cashEur)}
-          icon={Coins}
-          accent="bg-teal-500/15 text-teal-500"
-          loading={loading}
-        />
-        <StatCard
-          label={t('dashboard.savingsRate')}
-          value={
-            latestMonth && latestMonth.savingsRate !== null
-              ? fmt.percent(latestMonth.savingsRate)
-              : '—'
-          }
-          icon={PiggyBank}
-          accent="bg-emerald-500/15 text-emerald-500"
-          hint={latestMonth ? fmt.month(latestMonth.month) : undefined}
-          loading={loading}
-        />
-        <StatCard
-          label={t('dashboard.goalProgress')}
-          value={fmt.percent(goalProgress)}
-          icon={Target}
-          accent="bg-amber-500/15 text-amber-500"
-          hint={goals.length > 0 ? t('dashboard.ofGoals', { count: goals.length }) : undefined}
-          loading={loading}
-        />
-        <StatCard
-          label={t('dashboard.contribution')}
-          value={fmt.currency(monthlyContribution)}
-          icon={TrendingUp}
-          accent="bg-blue-500/15 text-blue-500"
-          hint={latestMonth ? fmt.month(latestMonth.month) : undefined}
-          loading={loading}
-        />
-      </div>
+      <KpiStrip
+        loading={loading}
+        items={[
+          { label: t('dashboard.netWorth'), value: fmt.currency(netWorth.netWorthEur), lead: true },
+          { label: t('dashboard.portfolioValue'), value: fmt.currency(portfolioSummary.totalValueEur) },
+          { label: t('dashboard.cash'), value: fmt.currency(netWorth.cashEur) },
+          {
+            label: t('dashboard.savingsRate'),
+            value:
+              latestMonth && latestMonth.savingsRate !== null
+                ? fmt.percent(latestMonth.savingsRate)
+                : '—',
+            hint: latestMonth ? fmt.month(latestMonth.month) : undefined,
+          },
+          {
+            label: t('dashboard.goalProgress'),
+            value: fmt.percent(goalProgress),
+            hint: goals.length > 0 ? t('dashboard.ofGoals', { count: goals.length }) : undefined,
+          },
+          {
+            label: t('dashboard.contribution'),
+            value: fmt.currency(monthlyContribution),
+            hint: latestMonth ? fmt.month(latestMonth.month) : undefined,
+          },
+        ]}
+      />
 
       {monthlyRows.length > 0 && <DashboardAverages rows={monthlyRows} />}
 

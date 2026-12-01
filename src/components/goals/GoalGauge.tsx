@@ -10,11 +10,13 @@ interface GoalGaugeProps {
 }
 
 // palette: [indigo, emerald, violet, amber, teal, rose, sky]
+// Progress is the data: every ring takes the one hue, and only a reached goal
+// turns positive. "Behind" is said by the status pill, not by the ring.
 const STATUS_PALETTE_INDEX: Record<GoalStatus, number> = {
-  on_track: 1, // emerald
-  achieved: 1, // emerald
-  behind: 3, // amber
-  no_target: 0, // indigo
+  on_track: 0,
+  achieved: 1,
+  behind: 0,
+  no_target: 0,
 };
 
 export function GoalGauge({ progressPct, status, height = 170 }: GoalGaugeProps) {

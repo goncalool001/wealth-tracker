@@ -24,7 +24,7 @@ export function ScenarioPills({ bands, onToggle }: ScenarioPillsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-content-muted">
-        <span className="h-2 w-2 rounded-full bg-primary" />
+        <span className="h-2 w-2 rounded-full bg-data" />
         {t('planning.scenarios.current')}
       </span>
       <button

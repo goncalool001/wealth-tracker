@@ -12,7 +12,7 @@ export function Topbar() {
   const setImportExportOpen = useUiStore((s) => s.setImportExportOpen);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-bg px-4 lg:px-8">
       <div className="flex items-center gap-3">
         <button
           type="button"

@@ -17,11 +17,7 @@ export function TrendBadge({ pct, label, className }: TrendBadgeProps) {
   const flat = Math.abs(pct) < FLAT_EPS;
   const up = pct > 0;
   const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight;
-  const tone = flat
-    ? 'text-content-muted'
-    : up
-      ? 'text-emerald-600 dark:text-emerald-400'
-      : 'text-red-600 dark:text-red-400';
+  const tone = flat ? 'text-content-muted' : up ? 'text-positive' : 'text-negative';
   const sign = pct > 0 ? '+' : ''; // negatives already carry '-'
 
   return (
