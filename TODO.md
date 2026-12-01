@@ -280,8 +280,9 @@ Scope decisions: **client-first + scaffold server** (charts + on-open snapshots 
 - [x] Pre-deploy fixes: metadata Firestore rules, `ignoreUndefinedProperties`, `firebase-admin` dep, cron auth hole (`Bearer undefined`), ESM `.js` import extensions in `api/`, tests forced to local backend, specific sign-in error messages
 - [x] Verified in prod: Firestore read/write on a real account (local), cron 401, crypto price proxy live (CoinGecko, no key)
 - [x] Add `wealth-tracker-tawny.vercel.app` to Firebase → Authentication → Authorized domains (owner)
-- [ ] `FINNHUB_API_KEY` on Vercel (owner) → then set `VITE_USE_MARKET_PROXY=true` + redeploy (stock/ETF prices 404 until then)
-- [ ] Metadata scrapers return empty against the live sites (Yahoo "no profile parsed", JustETF "no breakdown parsed") — investigate real markup/blocking; manual overrides work meanwhile (empty results are never cached)
+- [x] `FINNHUB_API_KEY` on Vercel (owner) + `VITE_USE_MARKET_PROXY=true` (production only — `vite dev` doesn't serve `/api`, so local stays on mock prices)
+- [x] Live prices: Finnhub for US listings, Yahoo v8 chart fallback for everything else (Finnhub free tier is US-only) — EU symbols need Yahoo exchange suffixes (`VWCE.DE`, `IWDA.AS`, `MEUD.PA`)
+- [x] Metadata scrapers fixed against the live sites: Yahoo profile via the embedded double-encoded quoteSummary JSON; JustETF holdings via `data-testid` rows (top 4 + "Other"). ETFs need the ISIN on the transaction for a breakdown.
 - [x] Private GitHub repo `goncalool001/wealth-tracker` connected to Vercel — every push to `main` deploys to production
 
 ## Deferred (with reason)
