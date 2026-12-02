@@ -33,7 +33,11 @@ export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryPr
   const colors = useCompositionColors();
 
   const net = totals.totalEur;
-  const hasData = net > 0;
+  const assets = totals.totalCashEur + totals.totalInvestedEur;
+  const hasDebt = totals.totalDebtEur > 0.005;
+  const hasData = assets > 0;
+  // With debt, net worth is smaller than the assets, so shares are of assets.
+  const shareKey = hasDebt ? 'accounts.shareOfAssets' : 'accounts.shareOfNetWorth';
 
   const today = todayIso();
   // Sort ascending so nearestByDate's earlier-date tie-break is deterministic
@@ -53,7 +57,7 @@ export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryPr
       color: colors.cash,
       label: t('accounts.totalCash'),
       value: totals.totalCashEur,
-      share: net > 0 ? clampPct((totals.totalCashEur / net) * 100) : 0,
+      share: assets > 0 ? clampPct((totals.totalCashEur / assets) * 100) : 0,
       trend: baseline ? pctChange(totals.totalCashEur, baseline.totalCash) : null,
     },
     {
@@ -61,7 +65,7 @@ export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryPr
       color: colors.invested,
       label: t('accounts.totalInvested'),
       value: totals.totalInvestedEur,
-      share: net > 0 ? clampPct((totals.totalInvestedEur / net) * 100) : 0,
+      share: assets > 0 ? clampPct((totals.totalInvestedEur / assets) * 100) : 0,
       trend: baseline ? pctChange(totals.totalInvestedEur, baseline.totalInvested) : null,
     },
   ];
@@ -94,7 +98,7 @@ export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryPr
                 <span className="text-sm text-content-muted">{row.label}</span>
                 {hasData && (
                   <span className="ml-auto text-xs font-medium text-content-subtle tabular-nums">
-                    {t('accounts.shareOfNetWorth', { pct: fmt.percent(row.share) })}
+                    {t(shareKey, { pct: fmt.percent(row.share) })}
                   </span>
                 )}
               </div>
@@ -106,6 +110,19 @@ export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryPr
               </div>
             </div>
           ))}
+          {hasDebt && (
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-content-subtle" aria-hidden />
+                <span className="text-sm text-content-muted">{t('accounts.totalDebt')}</span>
+              </div>
+              <div className="mt-1 pl-[18px]">
+                <span className="text-xl font-semibold tracking-tight text-content">
+                  −{fmt.currency(totals.totalDebtEur)}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </Card>

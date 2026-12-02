@@ -38,6 +38,16 @@ export function MonthlySummaryCards({ latest, averages }: MonthlySummaryCardsPro
             value: pct(latest.investedRate),
             hint: avgPct(averages.investedRate),
           },
+          // Only when loans are being repaid; otherwise it would always read 0%.
+          ...((averages.repaidRate ?? 0) > 0.05 || (latest.repaidRate ?? 0) > 0.05
+            ? [
+                {
+                  label: t('monthly.repaidRate'),
+                  value: pct(latest.repaidRate),
+                  hint: avgPct(averages.repaidRate),
+                },
+              ]
+            : []),
           {
             label: t('monthly.savings'),
             value: cur(latest.savingsEur),

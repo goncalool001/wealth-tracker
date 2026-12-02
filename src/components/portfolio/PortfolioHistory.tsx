@@ -8,7 +8,8 @@ import { ChartRangeToggle } from '@/components/charts/ChartRangeToggle';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useUiStore } from '@/store/uiStore';
-import { addDays, todayIso } from '@/utils/date';
+import { todayIso } from '@/utils/date';
+import { pointsInRange } from '@/utils/chartRange';
 import { cn } from '@/utils/cn';
 import { hexAlpha } from '@/utils/color';
 import type { PortfolioHistoryPoint } from '@/services/calc/history';
@@ -26,14 +27,12 @@ export function PortfolioHistory({ points, loading }: PortfolioHistoryProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const theme = useChartTheme();
-  const rangeDays = useUiStore((s) => s.chartRangeDays);
+  const range = useUiStore((s) => s.chartRange);
   const [open, setOpen] = useState(true);
 
   const rows = useMemo(() => {
-    if (rangeDays === 'all') return points;
-    const cutoff = addDays(todayIso(), -rangeDays);
-    return points.filter((s) => s.date >= cutoff);
-  }, [points, rangeDays]);
+    return pointsInRange(points, range, todayIso());
+  }, [points, range]);
 
   const option: EChartsOption = useMemo(() => {
     const dates = rows.map((r) => r.date);

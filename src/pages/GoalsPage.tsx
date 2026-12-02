@@ -12,6 +12,8 @@ import { GoalCard } from '@/components/goals/GoalCard';
 import { GoalForm } from '@/components/forms/GoalForm';
 import { useGoals, useCreateGoal, useUpdateGoal, useDeleteGoal } from '@/hooks/useGoals';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
+import { useAccounts } from '@/hooks/useAccounts';
+import { INVESTED_ACCOUNT_TYPES } from '@/constants/finance';
 import { toast } from '@/store/toastStore';
 import type { Goal } from '@/types/goal';
 import type { CreateInput } from '@/types/common';
@@ -21,6 +23,11 @@ export function GoalsPage() {
   const { t } = useTranslation();
   const { isLoading, isError, refetch } = useGoals();
   const { finance } = useDerivedFinance();
+  const { data: accounts } = useAccounts();
+  const investmentIds = useMemo(
+    () => new Set((accounts ?? []).filter((a) => INVESTED_ACCOUNT_TYPES.includes(a.type)).map((a) => a.id)),
+    [accounts],
+  );
   const createGoal = useCreateGoal();
   const updateGoal = useUpdateGoal();
   const deleteGoal = useDeleteGoal();
@@ -30,13 +37,6 @@ export function GoalsPage() {
   const [deleting, setDeleting] = useState<Goal | null>(null);
 
   const rows = finance.goals;
-  const behind = rows.filter((r) => r.derived.status === 'behind').length;
-  const subtitle =
-    rows.length === 0
-      ? t('pages.goals.subtitle')
-      : behind > 0
-        ? t('goals.findingBehind', { count: behind, total: rows.length })
-        : t('goals.findingOnTrack');
   // Count how many goals each account funds, to flag shared funding sources.
   const accountUsage = useMemo(() => {
     const counts = new Map<string, number>();
@@ -122,6 +122,9 @@ export function GoalsPage() {
             goal={row.goal}
             current={row.current}
             derived={row.derived}
+            pace={row.pace}
+            loan={row.loan}
+            linksInvestment={(row.goal.linkedAccountIds ?? []).some((id) => investmentIds.has(id))}
             sharesAccounts={(row.goal.linkedAccountIds ?? []).some(
               (id) => (accountUsage.get(id) ?? 0) > 1,
             )}
@@ -137,7 +140,6 @@ export function GoalsPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.goals.title')}
-        subtitle={subtitle}
         actions={rows.length > 0 ? addButton : undefined}
       />
 

@@ -6,5 +6,8 @@
 export interface AccountTotals {
   totalCashEur: number;
   totalInvestedEur: number;
+  /** Σ owed on loan accounts (a positive number). */
+  totalDebtEur: number;
+  /** cash + invested − debt. */
   totalEur: number;
 }

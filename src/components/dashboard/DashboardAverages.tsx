@@ -47,8 +47,11 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
 
   const savedRate = rate.savedRate ?? 0;
   const investedRate = rate.investedRate ?? 0;
+  const repaidRate = rate.repaidRate ?? 0;
+  const hasRepaid = repaidRate > 0.05;
   const savedWidth = clampPct(savedRate);
   const investedWidth = Math.max(0, Math.min(100 - savedWidth, investedRate));
+  const repaidWidth = Math.max(0, Math.min(100 - savedWidth - investedWidth, repaidRate));
   // A dis-saving average (negative components) can't be drawn as a positive bar,
   // so only render it for a non-negative composition; the legend still shows the
   // real (possibly negative) figures.
@@ -78,6 +81,9 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
                 <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-surface-2">
                   <div className="h-full bg-content" style={{ width: `${savedWidth}%` }} />
                   <div className="h-full bg-content-subtle/50" style={{ width: `${investedWidth}%` }} />
+                  {hasRepaid && (
+                    <div className="h-full bg-content-subtle/25" style={{ width: `${repaidWidth}%` }} />
+                  )}
                 </div>
               )}
               <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
@@ -91,6 +97,13 @@ export function DashboardAverages({ rows }: DashboardAveragesProps) {
                   {t('monthly.investedRate')}
                   <b className="text-content tabular-nums">{pct(rate.investedRate)}</b>
                 </span>
+                {hasRepaid && (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-content-muted">
+                    <span className="h-2 w-2 rounded-full bg-content-subtle/25" aria-hidden />
+                    {t('monthly.repaidRate')}
+                    <b className="text-content tabular-nums">{pct(rate.repaidRate)}</b>
+                  </span>
+                )}
               </div>
               <p className="mt-3 text-xs text-content-subtle">
                 {t('dashboard.avgOverMonths', { count: rated.length })}

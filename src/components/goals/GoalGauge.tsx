@@ -1,5 +1,5 @@
 import type { EChartsOption } from 'echarts';
-import { Chart } from '@/components/charts/Chart';
+import { Chart, CHART_FONT } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import type { GoalStatus } from '@/constants/finance';
 
@@ -17,6 +17,7 @@ const STATUS_PALETTE_INDEX: Record<GoalStatus, number> = {
   achieved: 1,
   behind: 0,
   no_target: 0,
+  no_forecast: 0,
 };
 
 export function GoalGauge({ progressPct, status, height = 112 }: GoalGaugeProps) {
@@ -44,6 +45,7 @@ export function GoalGauge({ progressPct, status, height = 112 }: GoalGaugeProps)
           valueAnimation: true,
           formatter: (value: number) => `${Math.round(value)}%`,
           color: theme.text,
+          fontFamily: CHART_FONT,
           fontSize: 18,
           fontWeight: 500,
           offsetCenter: [0, 0],

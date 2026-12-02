@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { cashOnDate, reconstructPortfolioHistory, type PriceHistory } from '@/services/calc/history';
+import {
+  cashOnDate,
+  periodPl,
+  reconstructPortfolioHistory,
+  type PriceHistory,
+} from '@/services/calc/history';
 import { derivePortfolio } from '@/services/calc/portfolio';
 import type { Transaction } from '@/types/transaction';
 
@@ -86,5 +91,36 @@ describe('cashOnDate', () => {
     expect(cash?.('2026-02-10')).toBe(1000);
     expect(cash?.('2026-03-01')).toBe(2000);
     expect(cashOnDate([])).toBeNull();
+  });
+});
+
+describe('periodPl', () => {
+  const pt = (date: string, marketValue: number, netFlow = 0) => ({ date, marketValue, totalCost: 0, netFlow });
+
+  it('does not count deposits as gains or sales as losses', () => {
+    const points = [
+      pt('2026-11-01', 1000),
+      pt('2026-11-10', 1550, 500), // bought 500, market +50
+      pt('2026-11-20', 1100, -480), // sold 480 worth, market +30
+      pt('2026-12-01', 1120),
+    ];
+    const r = periodPl(points, '2026-11-01');
+    expect(r?.pl).toBeCloseTo(100, 6); // 1120 − 1000 − (500 − 480)
+    expect(r?.pct).toBeCloseTo((100 / (1000 + 10)) * 100, 6);
+  });
+
+  it('counts from zero when the range starts before the first trade', () => {
+    const r = periodPl([pt('2026-11-10', 1000, 1000), pt('2026-12-01', 1100)], '2026-01-01');
+    expect(r?.pl).toBeCloseTo(100, 6);
+    expect(r?.pct).toBeCloseTo(20, 6); // 100 / (0 + 500)
+  });
+
+  it('carries money in and out per day in the rebuilt history', () => {
+    const rows = reconstructPortfolioHistory(
+      [tx({ quantity: 2, price: 100, fees: 1, date: '2026-01-01' }), tx({ side: 'sell', quantity: 1, price: 120, date: '2026-01-02' })],
+      new Map(),
+      '2026-01-02',
+    );
+    expect(rows.map((r) => r.netFlow)).toEqual([201, -120]);
   });
 });

@@ -1,6 +1,6 @@
 import { accountsService } from '@/services/firestore/accountsService';
 import { monthlyService } from '@/services/firestore/monthlyService';
-import { INVESTED_ACCOUNT_TYPES } from '@/constants/finance';
+import { CASH_ACCOUNT_TYPES } from '@/constants/finance';
 import { toEur } from '@/utils/fx';
 import type { MonthlyEntry } from '@/types/monthly';
 
@@ -36,7 +36,7 @@ export async function migrateMonthly(uid: string): Promise<void> {
     if (legacy.length === 0) return;
 
     const baseCash = accounts
-      .filter((a) => !INVESTED_ACCOUNT_TYPES.includes(a.type))
+      .filter((a) => CASH_ACCOUNT_TYPES.includes(a.type))
       .reduce((sum, a) => sum + toEur(a.balance, a.currency), 0);
 
     const sorted = [...legacy].sort((a, b) => a.month.localeCompare(b.month));

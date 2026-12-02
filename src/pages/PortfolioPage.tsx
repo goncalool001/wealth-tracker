@@ -19,6 +19,10 @@ import { TransactionsList } from '@/components/portfolio/TransactionsList';
 import { TransactionForm } from '@/components/forms/TransactionForm';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { usePortfolioHistory } from '@/hooks/useWealthHistory';
+import { periodPl } from '@/services/calc/history';
+import { rangeStart } from '@/utils/chartRange';
+import { todayIso } from '@/utils/date';
+import { useUiStore } from '@/store/uiStore';
 import { useAccounts } from '@/hooks/useAccounts';
 import { useHoldingAccountMap } from '@/hooks/useHoldingAccountMap';
 import type { MetadataHolding } from '@/hooks/useAssetMetadata';
@@ -31,11 +35,9 @@ import {
 import { toast } from '@/store/toastStore';
 import type { Transaction } from '@/types/transaction';
 import type { CreateInput } from '@/types/common';
-import { useFormatters } from '@/hooks/useFormatters';
 
 export function PortfolioPage() {
   const { t } = useTranslation();
-  const fmt = useFormatters();
   // Read the portfolio from the single derivation layer; the editable
   // transactions list (and refetch) comes straight from the query.
   const { finance, isLoading, isError } = useDerivedFinance();
@@ -44,6 +46,7 @@ export function PortfolioPage() {
   const transactions = useMemo(() => txData ?? [], [txData]);
   const { data: accounts } = useAccounts();
   const history = usePortfolioHistory();
+  const range = useUiStore((s) => s.chartRange);
   const holdingMap = useHoldingAccountMap();
   const createTx = useCreateTransaction();
   const updateTx = useUpdateTransaction();
@@ -102,19 +105,12 @@ export function PortfolioPage() {
   const { positions, summary } = portfolio;
   const hasPositions = positions.length > 0;
 
-  // The finding under the title: how concentrated the portfolio is.
-  const largest = positions.reduce<(typeof positions)[number] | null>(
-    (max, p) => (max === null || p.marketValueEur > max.marketValueEur ? p : max),
-    null,
-  );
-  const subtitle =
-    largest && summary.totalValueEur > 0
-      ? t('portfolio.finding', {
-          count: positions.length,
-          symbol: largest.symbol,
-          pct: fmt.percent((largest.marketValueEur / summary.totalValueEur) * 100, 0),
-        })
-      : t('pages.portfolio.subtitle');
+  // P/L over the chosen range; all time keeps the portfolio's own total.
+  const rangePl =
+    range === 'all' ? null : periodPl(history.points, rangeStart(range, todayIso()));
+  const periodPlKpi = rangePl
+    ? { label: t('portfolio.periodPl', { period: t(`charts.ranges.${range}`) }), ...rangePl }
+    : null;
 
   // Holdings for the exposure breakdown: market value + ISIN (from any transaction
   // of that symbol) so ETFs can be looked up on JustETF.
@@ -165,7 +161,7 @@ export function PortfolioPage() {
 
     return (
       <div className="space-y-6">
-        <PortfolioSummaryCards summary={summary} />
+        <PortfolioSummaryCards summary={summary} periodPl={periodPlKpi} />
 
         <PortfolioHistory points={history.points} loading={history.isLoading} />
 
@@ -201,7 +197,6 @@ export function PortfolioPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.portfolio.title')}
-        subtitle={subtitle}
         actions={transactions.length > 0 ? addButton : undefined}
       />
 

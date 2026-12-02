@@ -52,8 +52,13 @@ export async function writeTodaySnapshots(uid: string, finance: DerivedFinance):
       date: today,
       totalCash: round2(accountTotals.totalCashEur),
       totalInvested: round2(accountTotals.totalInvestedEur),
+      totalDebt: round2(accountTotals.totalDebtEur),
       // Derive from the rounded parts so the stored total always adds up.
-      netWorth: round2(round2(accountTotals.totalCashEur) + round2(accountTotals.totalInvestedEur)),
+      netWorth: round2(
+        round2(accountTotals.totalCashEur) +
+          round2(accountTotals.totalInvestedEur) -
+          round2(accountTotals.totalDebtEur),
+      ),
       currency: 'EUR',
     }),
   ]);

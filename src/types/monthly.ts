@@ -28,6 +28,12 @@ export interface MonthlyEntry extends BaseDoc {
    * earliest month seeds from the current Accounts Total Cash.
    */
   startCash?: number;
+  /**
+   * When true, `endCash` is taken live from the cash accounts' recorded
+   * balances on the month's last day (or today, for the current month), so
+   * updating a balance updates the month. The stored `endCash` is the fallback.
+   */
+  endCashFromAccounts?: boolean;
   /** Set by migration when `endCash` couldn't be reconstructed; the UI prompts for it. */
   needsEndBalance?: boolean;
 }

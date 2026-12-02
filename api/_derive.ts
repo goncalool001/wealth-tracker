@@ -18,6 +18,7 @@ export const toEur = (amount: number, currency: string): number =>
   amount * (RATES_TO_EUR[currency] ?? 1);
 
 const INVESTED_ACCOUNT_TYPES = ['broker', 'crypto'];
+const LIABILITY_ACCOUNT_TYPES = ['loan'];
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 export interface TxLike {
@@ -105,7 +106,18 @@ export function computePortfolioTotals(
 /** Σ balances of cash/bank/savings accounts (EUR). */
 export function computeCashEur(accounts: AccountLike[]): number {
   const sum = accounts
-    .filter((a) => !INVESTED_ACCOUNT_TYPES.includes(a.type))
+    .filter((a) => !INVESTED_ACCOUNT_TYPES.includes(a.type) && !LIABILITY_ACCOUNT_TYPES.includes(a.type))
+    .reduce((acc, a) => acc + toEur(a.balance, a.currency), 0);
+  return round2(sum);
+}
+
+/**
+ * Σ owed on loan accounts (EUR). Uses each loan's stated balance; the app
+ * itself runs the full schedule, and its on-open snapshot overwrites this one.
+ */
+export function computeDebtEur(accounts: AccountLike[]): number {
+  const sum = accounts
+    .filter((a) => LIABILITY_ACCOUNT_TYPES.includes(a.type))
     .reduce((acc, a) => acc + toEur(a.balance, a.currency), 0);
   return round2(sum);
 }

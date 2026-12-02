@@ -5,7 +5,8 @@ export type Theme = 'light' | 'dark';
 export type Language = 'en-GB' | 'pt-PT';
 export type QuickAction = 'account' | 'transaction' | 'goal' | 'monthly';
 /** History-chart time window in days, or 'all' for the full history. */
-export type ChartRangeDays = 30 | 90 | 180 | 365 | 'all';
+import type { ChartRange } from '@/utils/chartRange';
+export type { ChartRange };
 /** Geography breakdown view mode. */
 export type GeoView = 'map' | 'chart';
 /** Dashboard trailing-average window in months, or 'all' for every recorded month. */
@@ -21,7 +22,7 @@ interface UiState {
   /** Active quick-add modal, opened from the New menu or the phone sheet (not persisted). */
   quickAction: QuickAction | null;
   /** History-chart range (Portfolio + Accounts), not persisted. */
-  chartRangeDays: ChartRangeDays;
+  chartRange: ChartRange;
   /** Geography breakdown map/chart toggle, not persisted. */
   geoView: GeoView;
   /** Dashboard card averages window, not persisted. */
@@ -32,7 +33,7 @@ interface UiState {
   setMenuOpen: (open: boolean) => void;
   setImportExportOpen: (open: boolean) => void;
   setQuickAction: (action: QuickAction | null) => void;
-  setChartRangeDays: (days: ChartRangeDays) => void;
+  setChartRange: (range: ChartRange) => void;
   setGeoView: (view: GeoView) => void;
   setDashboardWindow: (window: DashboardWindow) => void;
 }
@@ -49,7 +50,7 @@ export const useUiStore = create<UiState>()(
       menuOpen: false,
       importExportOpen: false,
       quickAction: null,
-      chartRangeDays: 90,
+      chartRange: '3m',
       geoView: 'chart',
       dashboardWindow: 3,
       setTheme: (theme) => set({ theme }),
@@ -58,7 +59,7 @@ export const useUiStore = create<UiState>()(
       setMenuOpen: (menuOpen) => set({ menuOpen }),
       setImportExportOpen: (importExportOpen) => set({ importExportOpen }),
       setQuickAction: (quickAction) => set({ quickAction }),
-      setChartRangeDays: (chartRangeDays) => set({ chartRangeDays }),
+      setChartRange: (chartRange) => set({ chartRange }),
       setGeoView: (geoView) => set({ geoView }),
       setDashboardWindow: (dashboardWindow) => set({ dashboardWindow }),
     }),

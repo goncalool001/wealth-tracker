@@ -14,14 +14,16 @@ import { MonthlyList } from '@/components/monthly/MonthlyList';
 import { MonthlyForm } from '@/components/forms/MonthlyForm';
 import { useMonthly, useUpsertMonthly, useDeleteMonthly } from '@/hooks/useMonthly';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
+import { useAccounts } from '@/hooks/useAccounts';
+import { CASH_ACCOUNT_TYPES } from '@/constants/finance';
+import { monthEnd, totalCashOn } from '@/services/calc/cashBalances';
+import { todayIso } from '@/utils/date';
 import { toast } from '@/store/toastStore';
 import type { MonthlyEntry } from '@/types/monthly';
 import type { CreateInput } from '@/types/common';
-import { useFormatters } from '@/hooks/useFormatters';
 
 export function MonthlyPage() {
   const { t } = useTranslation();
-  const fmt = useFormatters();
   const { isLoading, isError, refetch } = useMonthly();
   const { finance } = useDerivedFinance();
   const upsertMonthly = useUpsertMonthly();
@@ -33,17 +35,16 @@ export function MonthlyPage() {
 
   const rows = finance.monthly.rows;
   const latest = finance.monthly.latest;
-  const avgRate = finance.monthly.averages.savingsRate;
-  const subtitle =
-    latest && latest.savingsRate !== null && avgRate !== null
-      ? t('monthly.finding', {
-          // In a sentence the month reads as "Jun 2026", not the axis form "Jun 26".
-          month: fmt.monthYear(`${latest.month}-01`),
-          rate: fmt.percent(latest.savingsRate),
-          avg: fmt.percent(avgRate),
-        })
-      : t('pages.monthly.subtitle');
   const defaultEndCash = finance.accountTotals.totalCashEur;
+  const { data: accounts } = useAccounts();
+  const hasBalanceHistory = (accounts ?? []).some(
+    (a) => CASH_ACCOUNT_TYPES.includes(a.type) && (a.balanceHistory ?? []).length > 0,
+  );
+  const cashAtMonthEnd = (month: string) => {
+    const end = monthEnd(month);
+    const today = todayIso();
+    return totalCashOn(accounts ?? [], end < today ? end : today);
+  };
   const submitting = upsertMonthly.isPending;
 
   const openCreate = () => {
@@ -125,7 +126,6 @@ export function MonthlyPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.monthly.title')}
-        subtitle={subtitle}
         actions={rows.length > 0 ? addButton : undefined}
       />
 
@@ -141,6 +141,8 @@ export function MonthlyPage() {
           initial={editing ?? undefined}
           submitting={submitting}
           defaultEndCash={defaultEndCash}
+          cashAtMonthEnd={cashAtMonthEnd}
+          hasBalanceHistory={hasBalanceHistory}
           onSubmit={handleSubmit}
           onCancel={closeForm}
         />

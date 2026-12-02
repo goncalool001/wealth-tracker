@@ -19,9 +19,11 @@ export interface MonthlyComputed {
   soldEur: number;
   /** Buys − Sells, the cash actually deployed into investments. */
   netDeployedEur: number;
+  /** Loan capital repaid this month (instalments' capital + partial repayments). */
+  debtRepaidEur: number;
   /** endCash − startCash (null when the end balance is unknown). */
   deltaCashEur: number | null;
-  /** netDeployed + ΔCash (null when the end balance is unknown). */
+  /** netDeployed + ΔCash + debt repaid (null when the end balance is unknown). */
   savingsEur: number | null;
   /** income − savings (null when the end balance is unknown). */
   expensesEur: number | null;
@@ -31,6 +33,8 @@ export interface MonthlyComputed {
   savedRate: number | null;
   /** Invested: netDeployed / income as a 0–100 percentage, or null when income is 0. */
   investedRate: number | null;
+  /** Debt repaid: capital repaid / income as a 0–100 percentage, or null when income is 0. */
+  repaidRate: number | null;
   needsEndBalance: boolean;
   isFirst: boolean;
 }
@@ -55,14 +59,17 @@ export function deriveMonthlyTxTotals(transactions: Transaction[]): MonthlyTxTot
  * month's recorded close. The earliest month seeds its start cash from its
  * `startCash` override, else from the current Accounts Total Cash.
  *
- * savings = netDeployed (Buys − Sells) + ΔCash. Using *net* deployed avoids
- * double-counting: a Sell returns cash that already raises endCash, so gross
- * Buys would inflate the savings rate.
+ * savings = netDeployed (Buys − Sells) + ΔCash + loan capital repaid. Using
+ * *net* deployed avoids double-counting: a Sell returns cash that already
+ * raises endCash, so gross Buys would inflate the savings rate. Capital repaid
+ * is saving too — it lowers what you owe by what it took from cash — while the
+ * interest and stamp duty stay in expenses.
  */
 export function deriveMonthlyEngine(
   entries: MonthlyEntry[],
   txTotals: MonthlyTxTotals,
   accountsTotalCashEur: number,
+  debtRepaidByMonth: Record<string, number> = {},
 ): MonthlyComputed[] {
   const sorted = sortByMonth(entries);
   const rows: MonthlyComputed[] = [];
@@ -82,16 +89,18 @@ export function deriveMonthlyEngine(
     const investedEur = tx.buysEur;
     const soldEur = tx.sellsEur;
     const netDeployedEur = investedEur - soldEur;
+    const debtRepaidEur = debtRepaidByMonth[entry.month] ?? 0;
 
     const needsEndBalance = entry.needsEndBalance === true;
     const deltaCashEur = needsEndBalance ? null : endCashEur - startCashEur;
-    const savingsEur = deltaCashEur === null ? null : netDeployedEur + deltaCashEur;
+    const savingsEur = deltaCashEur === null ? null : netDeployedEur + deltaCashEur + debtRepaidEur;
     const expensesEur = savingsEur === null ? null : incomeEur - savingsEur;
     const savingsRate =
       savingsEur === null || incomeEur <= 0 ? null : (savingsEur / incomeEur) * 100;
     const savedRate =
       deltaCashEur === null || incomeEur <= 0 ? null : (deltaCashEur / incomeEur) * 100;
     const investedRate = incomeEur <= 0 ? null : (netDeployedEur / incomeEur) * 100;
+    const repaidRate = incomeEur <= 0 ? null : (debtRepaidEur / incomeEur) * 100;
 
     rows.push({
       entry,
@@ -102,12 +111,14 @@ export function deriveMonthlyEngine(
       investedEur,
       soldEur,
       netDeployedEur,
+      debtRepaidEur,
       deltaCashEur,
       savingsEur,
       expensesEur,
       savingsRate,
       savedRate,
       investedRate,
+      repaidRate,
       needsEndBalance,
       isFirst,
     });
@@ -140,6 +151,7 @@ export interface MonthlyAverages {
   savingsRate: number | null;
   savedRate: number | null;
   investedRate: number | null;
+  repaidRate: number | null;
 }
 
 const mean = (values: number[]): number =>
@@ -162,5 +174,6 @@ export function deriveMonthlyAverages(rows: MonthlyComputed[]): MonthlyAverages 
     savingsRate: meanNullable(rows.map((r) => r.savingsRate)),
     savedRate: meanNullable(rows.map((r) => r.savedRate)),
     investedRate: meanNullable(rows.map((r) => r.investedRate)),
+    repaidRate: meanNullable(rows.map((r) => r.repaidRate)),
   };
 }

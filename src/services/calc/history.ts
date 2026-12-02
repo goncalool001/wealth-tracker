@@ -15,6 +15,31 @@ export interface PortfolioHistoryPoint {
   marketValue: number;
   /** Σ cost basis (EUR), average-cost like the live Portfolio. */
   totalCost: number;
+  /** Money put in that day (buys incl. fees) minus money taken out (sells), EUR. */
+  netFlow: number;
+}
+
+/**
+ * Profit or loss over a period: the change in value less the money put in or
+ * taken out meanwhile (a deposit isn't a gain, a sale isn't a loss). The % is
+ * the simple Dietz return: P/L over the starting value plus half the net flow.
+ * `start` null = from before the first trade.
+ */
+export function periodPl(
+  points: readonly PortfolioHistoryPoint[],
+  start: string | null,
+): { pl: number; pct: number | null } | null {
+  if (points.length === 0) return null;
+  const end = points[points.length - 1];
+  let baseValue = 0;
+  let flows = 0;
+  for (const p of points) {
+    if (start !== null && p.date <= start) baseValue = p.marketValue;
+    else flows += p.netFlow;
+  }
+  const pl = end.marketValue - baseValue - flows;
+  const denominator = baseValue + flows / 2;
+  return { pl, pct: denominator > 0 ? (pl / denominator) * 100 : null };
 }
 
 interface SymbolState {
@@ -54,6 +79,7 @@ export function reconstructPortfolioHistory(
   let next = 0;
 
   for (let day = trades[0].date; day <= until; day = addDays(day, 1)) {
+    let netFlow = 0;
     for (; next < trades.length && trades[next].date === day; next++) {
       const tx = trades[next];
       const key = tx.symbol.toUpperCase();
@@ -67,11 +93,14 @@ export function reconstructPortfolioHistory(
       };
       const priceEur = toEur(tx.price, tx.currency);
       if (tx.side === 'buy') {
+        const cost = toEur(tx.quantity * tx.price + (tx.fees ?? 0), tx.currency);
         state.quantity += tx.quantity;
         state.buyQty += tx.quantity;
-        state.buyCostEur += toEur(tx.quantity * tx.price + (tx.fees ?? 0), tx.currency);
+        state.buyCostEur += cost;
+        netFlow += cost;
       } else {
         state.quantity -= tx.quantity;
+        netFlow -= toEur(tx.quantity * tx.price - (tx.fees ?? 0), tx.currency);
       }
       state.lastTradeEur = priceEur;
       states.set(key, state);
@@ -92,7 +121,7 @@ export function reconstructPortfolioHistory(
       marketValue += state.quantity * price;
       totalCost += state.buyQty > 0 ? (state.buyCostEur / state.buyQty) * state.quantity : 0;
     }
-    out.push({ date: day, marketValue, totalCost });
+    out.push({ date: day, marketValue, totalCost, netFlow });
   }
   return out;
 }

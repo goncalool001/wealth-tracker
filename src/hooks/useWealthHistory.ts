@@ -14,6 +14,9 @@ import {
   type PriceHistory,
 } from '@/services/calc/history';
 import { toEur } from '@/utils/fx';
+import { balanceOn } from '@/services/calc/loan';
+import { cashRecordDates, totalCashOn } from '@/services/calc/cashBalances';
+import { useAccounts } from '@/hooks/useAccounts';
 import { todayIso } from '@/utils/date';
 import type { AssetType } from '@/constants/finance';
 
@@ -70,7 +73,11 @@ export function usePortfolioHistory(): PortfolioHistoryResult {
     const last = rows[rows.length - 1];
     if (last?.date === today && !financeLoading) {
       const { totalValueEur, totalCostEur } = finance.portfolio.summary;
-      rows[rows.length - 1] = { date: today, marketValue: totalValueEur, totalCost: totalCostEur };
+      rows[rows.length - 1] = {
+        ...rows[rows.length - 1],
+        marketValue: totalValueEur,
+        totalCost: totalCostEur,
+      };
     }
     return rows;
     // `results` is read through `stamp`, which changes whenever any history does.
@@ -85,6 +92,8 @@ export interface NetWorthPoint {
   netWorth: number;
   portfolio: number;
   cash: number;
+  /** Owed on loans that day (EUR, positive). */
+  debt: number;
 }
 
 export interface NetWorthHistoryResult {
@@ -111,6 +120,7 @@ export function useNetWorthHistory(): NetWorthHistoryResult {
   const { data: snapshots } = useSnapshots();
   const { data: accountSnapshots } = useAccountSnapshots();
   const { data: monthly } = useMonthly();
+  const { data: accounts } = useAccounts();
 
   return useMemo(() => {
     const today = todayIso();
@@ -118,21 +128,41 @@ export function useNetWorthHistory(): NetWorthHistoryResult {
       ...(snapshots ?? []).map((s) => ({ date: s.date, cash: s.cashEur })),
       ...(accountSnapshots ?? []).map((s) => ({ date: s.date, cash: s.totalCash })),
       ...(monthly ?? []).map((m) => ({ date: monthEnd(m.month), cash: toEur(m.endCash, m.currency) })),
+      // Recorded account balances are the most direct record of cash on a day.
+      ...cashRecordDates(accounts ?? []).map((date) => ({ date, cash: totalCashOn(accounts ?? [], date) })),
       { date: today, cash: finance.netWorth.cashEur },
     ].filter((r) => r.date <= today && Number.isFinite(r.cash));
     const cash = cashOnDate(records);
+    // Each loan's balance on a day comes from its schedule (before the stated
+    // date, the stated balance).
+    const loans = finance.loans.map((row) => ({
+      row,
+      steps: [...row.summary.history, ...row.summary.schedule],
+    }));
+    const debtOn = (date: string) =>
+      loans.reduce(
+        (sum, { row, steps }) => sum + toEur(balanceOn(row.start, steps, date), row.account.currency),
+        0,
+      );
 
     // No trades (or no cash ever recorded): show the stored daily snapshots.
     if (portfolio.points.length === 0 || !cash) {
       const stored = [...(snapshots ?? [])]
         .sort((a, b) => a.date.localeCompare(b.date))
-        .map((s) => ({ date: s.date, netWorth: s.netWorthEur, portfolio: s.portfolioValueEur, cash: s.cashEur }));
+        .map((s) => ({
+          date: s.date,
+          netWorth: s.netWorthEur,
+          portfolio: s.portfolioValueEur,
+          cash: s.cashEur,
+          debt: 0,
+        }));
       return { points: stored, cashAssumedBefore: null, isLoading: portfolio.isLoading };
     }
 
     const points = portfolio.points.map((p) => {
       const c = p.date === today ? finance.netWorth.cashEur : cash(p.date);
-      return { date: p.date, portfolio: p.marketValue, cash: c, netWorth: p.marketValue + c };
+      const d = p.date === today ? finance.netWorth.debtEur : debtOn(p.date);
+      return { date: p.date, portfolio: p.marketValue, cash: c, debt: d, netWorth: p.marketValue + c - d };
     });
     const firstRecord = records.reduce((min, r) => (r.date < min ? r.date : min), today);
     return {
@@ -140,5 +170,5 @@ export function useNetWorthHistory(): NetWorthHistoryResult {
       cashAssumedBefore: firstRecord > points[0].date ? firstRecord : null,
       isLoading: portfolio.isLoading,
     };
-  }, [portfolio.points, portfolio.isLoading, finance, snapshots, accountSnapshots, monthly]);
+  }, [portfolio.points, portfolio.isLoading, finance, snapshots, accountSnapshots, monthly, accounts]);
 }

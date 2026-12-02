@@ -1,4 +1,8 @@
-import { INVESTED_ACCOUNT_TYPES, type AccountType } from '@/constants/finance';
+import {
+  INVESTED_ACCOUNT_TYPES,
+  LIABILITY_ACCOUNT_TYPES,
+  type AccountType,
+} from '@/constants/finance';
 import { toEur } from '@/utils/fx';
 import type { Account } from '@/types/account';
 import type { Position } from '@/services/calc/portfolio';
@@ -11,7 +15,10 @@ export interface AccountHolding {
 }
 
 export interface DerivedAccountBalances {
-  /** EUR balance for every account: cash types = converted manual balance; investment types = rolled-up market value. */
+  /**
+   * EUR balance for every account: cash types = converted manual balance;
+   * investment types = rolled-up market value; loans = minus the amount owed.
+   */
   byAccountId: Record<string, number>;
   /** Holdings rolled into each investment account, for tooltips/drill-down. */
   holdingsByAccountId: Record<string, AccountHolding[]>;
@@ -25,6 +32,8 @@ export interface DerivedAccountBalances {
   accountsBySymbol: Record<string, { pinned: string[]; unpinned: boolean }>;
   /** Σ balances of cash/bank/savings accounts (EUR). */
   totalCashEur: number;
+  /** Σ owed on loan accounts (EUR, positive). */
+  totalDebtEur: number;
   /** Σ rolled-up market value across investment accounts only (excludes unassigned). */
   investmentBalanceEur: number;
   /** Σ market value of all holdings (EUR) — equals total portfolio value by construction. */
@@ -32,6 +41,7 @@ export interface DerivedAccountBalances {
 }
 
 const isInvestment = (type: AccountType): boolean => INVESTED_ACCOUNT_TYPES.includes(type);
+const isLiability = (type: AccountType): boolean => LIABILITY_ACCOUNT_TYPES.includes(type);
 
 /**
  * The "primary" account of a type is the earliest-created one (stable tiebreak
@@ -118,15 +128,22 @@ export function deriveAccountBalances(
   accounts: Account[],
   map: Record<string, string>,
   transactions: readonly Pick<Transaction, 'symbol' | 'side' | 'quantity' | 'accountId'>[] = [],
+  /** Amount owed today per loan account (account currency), from its schedule. */
+  loanOwed: Record<string, number> = {},
 ): DerivedAccountBalances {
   const byAccountId: Record<string, number> = {};
   const holdingsByAccountId: Record<string, AccountHolding[]> = {};
 
   let totalCashEur = 0;
+  let totalDebtEur = 0;
   for (const account of accounts) {
     if (isInvestment(account.type)) {
       byAccountId[account.id] = 0;
       holdingsByAccountId[account.id] = [];
+    } else if (isLiability(account.type)) {
+      const owedEur = toEur(loanOwed[account.id] ?? account.balance, account.currency);
+      byAccountId[account.id] = -owedEur;
+      totalDebtEur += owedEur;
     } else {
       const eur = toEur(account.balance, account.currency);
       byAccountId[account.id] = eur;
@@ -191,6 +208,7 @@ export function deriveAccountBalances(
     unassignedHoldings,
     accountsBySymbol,
     totalCashEur,
+    totalDebtEur,
     investmentBalanceEur,
     totalInvestedEur,
   };

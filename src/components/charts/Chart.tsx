@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ReactEChartsCore from 'echarts-for-react/lib/core';
 import * as echarts from 'echarts/core';
 import { BarChart, GaugeChart, LineChart, PieChart, ScatterChart } from 'echarts/charts';
@@ -33,6 +33,12 @@ echarts.use([
   SVGRenderer,
 ]);
 
+/**
+ * The app's typeface for every chart. ECharts otherwise falls back to its own
+ * default, which rendered some text (the goal ring's percentage) in a serif.
+ */
+export const CHART_FONT = "Geist, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+
 interface ChartProps {
   option: EChartsOption;
   /** Pixel height, or a CSS height like '100%' to fill a flex parent. */
@@ -44,8 +50,12 @@ interface ChartProps {
  * Thin wrapper around ECharts (modular build). Consumers build themed options
  * with useChartTheme, so toggling light/dark rebuilds the option and re-renders.
  */
-export function Chart({ option, height = 280, className }: ChartProps) {
+export function Chart({ option: rawOption, height = 280, className }: ChartProps) {
   const fill = typeof height === 'string';
+  const option = useMemo<EChartsOption>(
+    () => ({ ...rawOption, textStyle: { fontFamily: CHART_FONT, ...(rawOption.textStyle as object) } }),
+    [rawOption],
+  );
   const boxRef = useRef<HTMLDivElement>(null);
   const [pxHeight, setPxHeight] = useState(0);
 

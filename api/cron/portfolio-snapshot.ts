@@ -4,6 +4,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { resolveAsset } from '../_market.js';
 import {
   computeCashEur,
+  computeDebtEur,
   computePortfolioTotals,
   type AccountLike,
   type Quote,
@@ -77,7 +78,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
 
       const totals = computePortfolioTotals(transactions, prices);
       const cash = computeCashEur(accounts);
-      const netWorth = Math.round((cash + totals.marketValue) * 100) / 100;
+      const debt = computeDebtEur(accounts);
+      const netWorth = Math.round((cash + totals.marketValue - debt) * 100) / 100;
 
       const batch = db.batch();
       // daily_snapshots powers the Dashboard history charts — backfill it too so
@@ -106,6 +108,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           date: today,
           totalCash: cash,
           totalInvested: totals.marketValue,
+          totalDebt: debt,
           netWorth,
           currency: 'EUR',
           createdAt: now,

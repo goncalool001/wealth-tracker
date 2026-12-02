@@ -91,9 +91,15 @@ describe('deriveFinance', () => {
     const avg = averageMonthlySavings(out.monthly.rows);
 
     expect(out.portfolio).toEqual(derivePortfolio(input.transactions, input.prices));
-    // Goals are forecast from the trailing-average net savings.
+    // Each goal is forecast from its own pace (linked investment accounts'
+    // contributions, else the trailing-average net savings).
     out.goals.forEach((row) => {
-      expect(row.derived).toEqual(deriveGoal(row.goal, row.current, avg));
+      expect(row.derived).toEqual(
+        deriveGoal(row.goal, row.current, row.pace?.monthlyEur ?? 0, {
+          annualReturnPct: row.goal.annualReturnPct,
+        }),
+      );
+      if (row.pace?.basis === 'monthly') expect(row.pace.monthlyEur).toBe(avg);
     });
   });
 

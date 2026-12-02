@@ -12,10 +12,11 @@ import { useNetWorthHistory } from '@/hooks/useWealthHistory';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { useFormatters } from '@/hooks/useFormatters';
 import { ROUTES } from '@/constants/routes';
-import { addDays, daysBetweenIso, todayIso } from '@/utils/date';
-import { nearestByDate, pctChange } from '@/utils/trend';
-
-const CHANGE_DAYS = 30;
+import { todayIso } from '@/utils/date';
+import { pctChange } from '@/utils/trend';
+import { pointsInRange, rangeBaseline } from '@/utils/chartRange';
+import { useUiStore } from '@/store/uiStore';
+import { ChartRangeToggle } from '@/components/charts/ChartRangeToggle';
 
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -37,18 +38,26 @@ export function DashboardPage() {
     [history.points],
   );
 
-  // Live net worth against the history point nearest the 30-day mark, labelled
-  // with that point's real age (history can be sparse).
+  // The change over the chosen range: live net worth against the value on the
+  // range's first day (or the first day there is history for).
+  const range = useUiStore((s) => s.chartRange);
   const today = todayIso();
-  const baseline = nearestByDate(netWorthPoints, addDays(today, -CHANGE_DAYS));
+  const baseline = rangeBaseline(netWorthPoints, range, today);
   const change: NetWorthChange | null =
     baseline && baseline.date < today
       ? {
           amount: netWorth.netWorthEur - baseline.value,
           pct: pctChange(netWorth.netWorthEur, baseline.value),
-          days: daysBetweenIso(baseline.date, today),
         }
       : null;
+  const netWorthInRange = useMemo(
+    () => pointsInRange(netWorthPoints, range, today),
+    [netWorthPoints, range, today],
+  );
+  const portfolioInRange = useMemo(
+    () => pointsInRange(portfolioPoints, range, today),
+    [portfolioPoints, range, today],
+  );
 
   const isEmpty =
     !loading && netWorth.netWorthEur === 0 && goals.length === 0 && monthlyRows.length === 0;
@@ -75,7 +84,7 @@ export function DashboardPage() {
       <NetWorthLead
         netWorthEur={netWorth.netWorthEur}
         change={change}
-        points={netWorthPoints}
+        points={netWorthInRange}
         cashAssumedBefore={history.cashAssumedBefore}
         loading={loading}
         rows={[
@@ -85,6 +94,16 @@ export function DashboardPage() {
             to: ROUTES.portfolio,
           },
           { label: t('dashboard.cash'), value: fmt.currency(netWorth.cashEur), to: ROUTES.accounts },
+          ...(finance.loans.length > 0
+            ? [
+                {
+                  label: t('dashboard.debt'),
+                  value: `−${fmt.currency(netWorth.debtEur)}`,
+                  hint: t('dashboard.debtHint', { count: finance.loans.length }),
+                  to: ROUTES.accounts,
+                },
+              ]
+            : []),
           {
             label: t('dashboard.goalProgress'),
             value: fmt.percent(finance.goalProgressPct),
@@ -106,9 +125,9 @@ export function DashboardPage() {
       {monthlyRows.length > 0 && <DashboardAverages rows={monthlyRows} />}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ChartCard title={t('dashboard.portfolioGrowth')}>
+        <ChartCard title={t('dashboard.portfolioGrowth')} action={<ChartRangeToggle />}>
           {hasHistory ? (
-            <TrendChart points={portfolioPoints} colorIndex={2} />
+            <TrendChart points={portfolioInRange} colorIndex={2} />
           ) : (
             <p className="py-16 text-center text-sm text-content-muted">
               {t('dashboard.noHistory')}

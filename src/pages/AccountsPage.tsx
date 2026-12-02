@@ -13,6 +13,10 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { CashInvestedSummary } from '@/components/accounts/CashInvestedSummary';
 import { CashHistory } from '@/components/accounts/CashHistory';
 import { AccountCard } from '@/components/accounts/AccountCard';
+import { LoanDetails } from '@/components/accounts/LoanDetails';
+import { BalanceUpdate } from '@/components/accounts/BalanceUpdate';
+import { cashRecordDates, totalCashOn } from '@/services/calc/cashBalances';
+import { addDays, todayIso } from '@/utils/date';
 import { AccountForm } from '@/components/forms/AccountForm';
 import {
   useAccounts,
@@ -27,7 +31,11 @@ import { ROUTES } from '@/constants/routes';
 import { toast } from '@/store/toastStore';
 import type { Account } from '@/types/account';
 import type { CreateInput } from '@/types/common';
-import { INVESTED_ACCOUNT_TYPES } from '@/constants/finance';
+import {
+  CASH_ACCOUNT_TYPES,
+  INVESTED_ACCOUNT_TYPES,
+  LIABILITY_ACCOUNT_TYPES,
+} from '@/constants/finance';
 
 export function AccountsPage() {
   const { t } = useTranslation();
@@ -42,6 +50,8 @@ export function AccountsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
   const [deleting, setDeleting] = useState<Account | null>(null);
+  const [loanId, setLoanId] = useState<string | null>(null);
+  const [balanceId, setBalanceId] = useState<string | null>(null);
 
   const balances = finance.accountBalances;
   const accounts = useMemo(
@@ -52,17 +62,45 @@ export function AccountsPage() {
     [data, balances],
   );
   const totals = finance.accountTotals;
-  const cashAccounts = accounts.filter((a) => !INVESTED_ACCOUNT_TYPES.includes(a.type));
-  const topCash = cashAccounts[0];
-  const topCashEur = topCash ? (balances.byAccountId[topCash.id] ?? 0) : 0;
-  const subtitle =
-    cashAccounts.length >= 2 && totals.totalCashEur > 0 && topCashEur > 0
-      ? t('accounts.finding', {
-          name: topCash.name,
-          pct: fmt.percent((topCashEur / totals.totalCashEur) * 100, 0),
-        })
-      : t('pages.accounts.subtitle');
+  const loanById = useMemo(
+    () => new Map(finance.loans.map((row) => [row.account.id, row])),
+    [finance.loans],
+  );
+  const openLoan = loanId ? loanById.get(loanId) : undefined;
+  const balanceAccount = balanceId ? accounts.find((a) => a.id === balanceId) : undefined;
   const accountSnapshots = useMemo(() => snapData ?? [], [snapData]);
+  // Total cash per day from the recorded balances; stored snapshots until there are any.
+  const cashSeries = useMemo(() => {
+    const dates = cashRecordDates(data ?? []);
+    if (dates.length === 0) return accountSnapshots;
+    const today = todayIso();
+    const points: { date: string; totalCash: number }[] = [];
+    for (let d = dates[0]; d <= today; d = addDays(d, 1)) {
+      points.push({ date: d, totalCash: totalCashOn(data ?? [], d) });
+    }
+    return points;
+  }, [data, accountSnapshots]);
+
+  const groups = [
+    {
+      key: 'cash',
+      label: t('accounts.groups.cash'),
+      total: totals.totalCashEur,
+      items: accounts.filter((a) => CASH_ACCOUNT_TYPES.includes(a.type)),
+    },
+    {
+      key: 'investments',
+      label: t('accounts.groups.investments'),
+      total: totals.totalInvestedEur,
+      items: accounts.filter((a) => INVESTED_ACCOUNT_TYPES.includes(a.type)),
+    },
+    {
+      key: 'loans',
+      label: t('accounts.groups.loans'),
+      total: -totals.totalDebtEur,
+      items: accounts.filter((a) => LIABILITY_ACCOUNT_TYPES.includes(a.type)),
+    },
+  ].filter((g) => g.items.length > 0 || (g.key === 'investments' && balances.unassignedEur > 0.01));
   const submitting = createAccount.isPending || updateAccount.isPending;
 
   const openCreate = () => {
@@ -138,39 +176,47 @@ export function AccountsPage() {
       <div className="space-y-6">
         <CashInvestedSummary totals={totals} snapshots={accountSnapshots} />
 
-        {/* The accounts themselves come before their history: one list, row rules. */}
-        <section>
-          <h2 className="mb-3 text-sm font-medium text-content-muted">
-            {t('accounts.count', { count: accounts.length })}
-          </h2>
-          <Card className="divide-y divide-border overflow-hidden">
-            {accounts.map((account) => (
-              <AccountCard
-                key={account.id}
-                account={account}
-                balanceEur={balances.byAccountId[account.id] ?? 0}
-                holdings={balances.holdingsByAccountId[account.id]}
-                onEdit={openEdit}
-                onDelete={setDeleting}
-              />
-            ))}
-            {balances.unassignedEur > 0.01 && (
-              <Link
-                to={ROUTES.portfolio}
-                className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-surface-2/60"
-              >
-                <PieChart className="h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-content">{t('accounts.unassigned')}</p>
-                  <p className="text-xs text-content-subtle">{t('accounts.unassignedHint')}</p>
-                </div>
-                <p className="font-semibold text-content">{fmt.currency(balances.unassignedEur)}</p>
-              </Link>
-            )}
-          </Card>
-        </section>
+        {/* The accounts themselves come before their history, grouped by what they are. */}
+        {groups.map((group) => (
+          <section key={group.key}>
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 className="text-sm font-medium text-content-muted">{group.label}</h2>
+              <p className="text-sm font-medium tabular-nums text-content-muted">
+                {group.total < 0 ? `−${fmt.currency(-group.total)}` : fmt.currency(group.total)}
+              </p>
+            </div>
+            <Card className="divide-y divide-border overflow-hidden">
+              {group.items.map((account) => (
+                <AccountCard
+                  key={account.id}
+                  account={account}
+                  balanceEur={balances.byAccountId[account.id] ?? 0}
+                  holdings={balances.holdingsByAccountId[account.id]}
+                  loan={loanById.get(account.id)}
+                  onOpenLoan={(a) => setLoanId(a.id)}
+                  onUpdateBalance={(a) => setBalanceId(a.id)}
+                  onEdit={openEdit}
+                  onDelete={setDeleting}
+                />
+              ))}
+              {group.key === 'investments' && balances.unassignedEur > 0.01 && (
+                <Link
+                  to={ROUTES.portfolio}
+                  className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-surface-2/60"
+                >
+                  <PieChart className="h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-content">{t('accounts.unassigned')}</p>
+                    <p className="text-xs text-content-subtle">{t('accounts.unassignedHint')}</p>
+                  </div>
+                  <p className="font-semibold text-content">{fmt.currency(balances.unassignedEur)}</p>
+                </Link>
+              )}
+            </Card>
+          </section>
+        ))}
 
-        <CashHistory snapshots={accountSnapshots} />
+        <CashHistory snapshots={cashSeries} />
       </div>
     );
   };
@@ -179,7 +225,6 @@ export function AccountsPage() {
     <div className="animate-slide-up">
       <PageHeader
         title={t('pages.accounts.title')}
-        subtitle={subtitle}
         actions={accounts.length > 0 ? addButton : undefined}
       />
 
@@ -197,6 +242,25 @@ export function AccountsPage() {
           onSubmit={handleSubmit}
           onCancel={closeForm}
         />
+      </Modal>
+
+      <Modal
+        open={balanceAccount !== undefined}
+        onClose={() => setBalanceId(null)}
+        title={t('accounts.balance.title', { name: balanceAccount?.name ?? '' })}
+      >
+        {balanceAccount && (
+          <BalanceUpdate account={balanceAccount} onDone={() => setBalanceId(null)} />
+        )}
+      </Modal>
+
+      <Modal
+        open={openLoan !== undefined}
+        onClose={() => setLoanId(null)}
+        title={openLoan?.account.name ?? ''}
+        size="lg"
+      >
+        {openLoan && <LoanDetails row={openLoan} />}
       </Modal>
 
       <ConfirmDialog

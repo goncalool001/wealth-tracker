@@ -1,4 +1,6 @@
 import type { Account } from '@/types/account';
+import type { GoalPace } from '@/services/derive/goalPace';
+import type { LoanStart, LoanSummary } from '@/services/calc/loan';
 import type { Transaction } from '@/types/transaction';
 import type { Goal } from '@/types/goal';
 import type { MonthlyEntry } from '@/types/monthly';
@@ -38,6 +40,10 @@ export interface GoalRow {
   goal: Goal;
   /** Derived current amount in the goal's currency (linked accounts or manual fallback). */
   current: number;
+  /** The monthly pace the forecast uses, or null when there is none yet. */
+  pace: GoalPace | null;
+  /** Payoff goals: the loan being repaid (null when it was deleted or for other goals). */
+  loan: LoanRow | null;
   derived: GoalDerived;
 }
 
@@ -55,4 +61,13 @@ export interface DerivedFinance {
   goals: GoalRow[];
   /** Target-weighted aggregate goal progress (0–100), in EUR — the Dashboard headline. */
   goalProgressPct: number;
+  /** Every loan account with its schedule as of today. */
+  loans: LoanRow[];
+}
+
+/** A loan account and its schedule (amounts in the account's currency). */
+export interface LoanRow {
+  account: Account;
+  start: LoanStart;
+  summary: LoanSummary;
 }

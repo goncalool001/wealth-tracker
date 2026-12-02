@@ -8,6 +8,8 @@ import { useFormatters } from '@/hooks/useFormatters';
 import { formatSigned } from '@/utils/format';
 import { cn } from '@/utils/cn';
 import { ForceUpdateButton } from '@/components/common/ForceUpdateButton';
+import { ChartRangeToggle } from '@/components/charts/ChartRangeToggle';
+import { useUiStore } from '@/store/uiStore';
 
 export interface LeadRow {
   label: string;
@@ -16,11 +18,10 @@ export interface LeadRow {
   to: string;
 }
 
+/** Net worth's change over the chosen chart range. */
 export interface NetWorthChange {
   amount: number;
   pct: number | null;
-  /** Age of the baseline snapshot in days. */
-  days: number;
 }
 
 interface NetWorthLeadProps {
@@ -51,6 +52,7 @@ export function NetWorthLead({
   const { t } = useTranslation();
   const fmt = useFormatters();
   const hasHistory = points.length >= 2;
+  const range = useUiStore((s) => s.chartRange);
   const tone =
     change === null || Math.abs(change.amount) < 0.005
       ? 'text-content-muted'
@@ -61,9 +63,12 @@ export function NetWorthLead({
   return (
     <Card className="grid overflow-hidden lg:grid-cols-3">
       <div className="min-w-0 p-5 lg:col-span-2">
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <h2 className="text-sm text-content-muted">{t('dashboard.netWorth')}</h2>
-          <ForceUpdateButton className="-mr-2 -mt-1.5" />
+          <div className="flex items-center gap-2">
+            <ForceUpdateButton />
+            <ChartRangeToggle />
+          </div>
         </div>
         {loading ? (
           <Skeleton className="mt-2 h-10 w-56" />
@@ -78,7 +83,7 @@ export function NetWorthLead({
               {formatSigned(change.amount, (v) => fmt.currency(v))}
               {change.pct !== null && ` (${formatSigned(change.pct, (v) => fmt.percent(v))})`}
             </span>{' '}
-            <span className="text-content-subtle">{t('accounts.vsDays', { count: change.days })}</span>
+            <span className="text-content-subtle">{t(`charts.period.${range}`)}</span>
           </p>
         )}
         <div className="mt-4">

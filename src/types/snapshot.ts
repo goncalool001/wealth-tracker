@@ -38,6 +38,8 @@ export interface AccountSnapshot extends BaseDoc {
   date: string;
   totalCash: number;
   totalInvested: number;
+  /** Σ owed on loans (EUR, positive). Absent on snapshots written before loans existed. */
+  totalDebt?: number;
   netWorth: number;
   currency: string;
 }

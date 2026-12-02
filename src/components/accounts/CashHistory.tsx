@@ -9,14 +9,16 @@ import { useCompositionColors } from '@/hooks/useCompositionColors';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useUiStore } from '@/store/uiStore';
-import { addDays, todayIso } from '@/utils/date';
+import { todayIso } from '@/utils/date';
+import { pointsInRange } from '@/utils/chartRange';
 import { cn } from '@/utils/cn';
 import { hexAlpha } from '@/utils/color';
 import type { AccountSnapshot } from '@/types/snapshot';
 import { dailyAxisLabels } from '@/utils/dateAxis';
 
 interface CashHistoryProps {
-  snapshots: AccountSnapshot[];
+  /** Total cash per date: from recorded balances, else stored snapshots. */
+  snapshots: Pick<AccountSnapshot, 'date' | 'totalCash'>[];
 }
 
 /** Collapsible area-line chart of Total Cash over time (shares the range toggle). */
@@ -25,15 +27,13 @@ export function CashHistory({ snapshots }: CashHistoryProps) {
   const fmt = useFormatters();
   const theme = useChartTheme();
   const { cash: cashColor } = useCompositionColors();
-  const rangeDays = useUiStore((s) => s.chartRangeDays);
+  const range = useUiStore((s) => s.chartRange);
   const [open, setOpen] = useState(true);
 
   const rows = useMemo(() => {
     const sorted = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
-    if (rangeDays === 'all') return sorted;
-    const cutoff = addDays(todayIso(), -rangeDays);
-    return sorted.filter((s) => s.date >= cutoff);
-  }, [snapshots, rangeDays]);
+    return pointsInRange(sorted, range, todayIso());
+  }, [snapshots, range]);
 
   const option: EChartsOption = useMemo(() => {
     const dates = rows.map((r) => r.date);

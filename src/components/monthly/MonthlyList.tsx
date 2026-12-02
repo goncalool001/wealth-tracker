@@ -49,6 +49,11 @@ export function MonthlyList({ rows, onEdit, onDelete }: MonthlyListProps) {
                     </span>
                   </span>
                 </div>
+                {row.debtRepaidEur > 0 && (
+                  <span className="text-xs text-content-subtle">
+                    {t('monthly.debtRepaid', { amount: fmt.currency(row.debtRepaidEur) })}
+                  </span>
+                )}
                 {(row.investedEur > 0 || row.soldEur > 0) && (
                   <Link
                     to={ROUTES.portfolio}
