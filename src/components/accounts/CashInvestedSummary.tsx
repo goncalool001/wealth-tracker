@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { TrendBadge } from '@/components/common/TrendBadge';
-import { CashInvestedDonut } from '@/components/charts/CashInvestedDonut';
 import { useCompositionColors } from '@/hooks/useCompositionColors';
 import { useFormatters } from '@/hooks/useFormatters';
+import { cn } from '@/utils/cn';
 import { addDays, daysBetweenIso, todayIso } from '@/utils/date';
 import { nearestByDate, pctChange } from '@/utils/trend';
 import type { AccountTotals } from '@/services/calc/accountTotals';
@@ -17,114 +17,155 @@ interface CashInvestedSummaryProps {
 const TREND_DAYS = 30;
 const clampPct = (n: number): number => Math.max(0, Math.min(100, n));
 
+interface Part {
+  key: string;
+  label: string;
+  value: number;
+  /** Share of the assets (%). */
+  share: number;
+  trend: number | null;
+  /** Swatch: the colour of its bar segment. */
+  swatch: string;
+  /** Debt is better when it falls. */
+  goodWhenDown?: boolean;
+}
+
 /**
- * Headline composition card for the Accounts page: a cash-vs-invested donut
- * (net worth in the centre) beside cash / invested KPI rows, each with its
- * share of net worth and a trend arrow measured from stored snapshots.
+ * The Accounts page's balance sheet: net worth first, then what makes it as
+ * two bars on one scale (the assets, split into cash and invested, over what
+ * is owed), then each part's figure, share and change in a strip that runs
+ * the card's full width.
  *
- * The trend targets the 30-day-old point but stored history can be sparse, so
- * the baseline is the snapshot NEAREST that mark and the badge is labelled with
- * its ACTUAL age — never a "30 days" claim that doesn't match the measurement.
- * Computed inline (not memoised) so `today` can never go stale across midnight.
+ * The change targets the 30-day-old snapshot, but stored history can be
+ * sparse, so the baseline is the snapshot nearest that mark and the label
+ * gives its actual age.
  */
 export function CashInvestedSummary({ totals, snapshots }: CashInvestedSummaryProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const colors = useCompositionColors();
 
-  const net = totals.totalEur;
   const assets = totals.totalCashEur + totals.totalInvestedEur;
-  const hasDebt = totals.totalDebtEur > 0.005;
+  const debt = totals.totalDebtEur;
+  const hasDebt = debt > 0.005;
   const hasData = assets > 0;
-  // With debt, net worth is smaller than the assets, so shares are of assets.
-  const shareKey = hasDebt ? 'accounts.shareOfAssets' : 'accounts.shareOfNetWorth';
+  const shareOf = (v: number) => (assets > 0 ? clampPct((v / assets) * 100) : 0);
 
   const today = todayIso();
-  // Sort ascending so nearestByDate's earlier-date tie-break is deterministic
-  // regardless of the backend's list ordering.
   const sorted = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
   const nearest = nearestByDate(sorted, addDays(today, -TREND_DAYS));
-  // Only trend against a genuinely older baseline, and only when there is a
-  // positive net worth to compare (a zeroed-out account has no meaningful trend).
   const baseline = hasData && nearest && nearest.date < today ? nearest : null;
-  const trendLabel = baseline
-    ? t('accounts.vsDays', { count: daysBetweenIso(baseline.date, today) })
-    : '';
+  const trendLabel = baseline ? t('accounts.vsDays', { count: daysBetweenIso(baseline.date, today) }) : '';
 
-  const rows = [
+  const parts: Part[] = [
     {
       key: 'cash',
-      color: colors.cash,
-      label: t('accounts.totalCash'),
+      label: t('dashboard.cash'),
       value: totals.totalCashEur,
-      share: assets > 0 ? clampPct((totals.totalCashEur / assets) * 100) : 0,
+      share: shareOf(totals.totalCashEur),
       trend: baseline ? pctChange(totals.totalCashEur, baseline.totalCash) : null,
+      swatch: colors.cash,
     },
     {
       key: 'invested',
-      color: colors.invested,
-      label: t('accounts.totalInvested'),
+      label: t('dashboard.investments'),
       value: totals.totalInvestedEur,
-      share: assets > 0 ? clampPct((totals.totalInvestedEur / assets) * 100) : 0,
+      share: shareOf(totals.totalInvestedEur),
       trend: baseline ? pctChange(totals.totalInvestedEur, baseline.totalInvested) : null,
+      swatch: colors.invested,
     },
+    ...(hasDebt
+      ? [
+          {
+            key: 'debt',
+            label: t('accounts.totalDebt'),
+            value: -debt,
+            share: shareOf(debt),
+            trend:
+              baseline && baseline.totalDebt !== undefined ? pctChange(debt, baseline.totalDebt) : null,
+            swatch: 'rgb(var(--c-negative) / 0.6)',
+            goodWhenDown: true,
+          },
+        ]
+      : []),
   ];
 
   return (
-    <Card className="p-5">
-      <h3 className="mb-4 text-sm font-semibold text-content-muted">{t('accounts.composition')}</h3>
-      <div className="grid items-center gap-6 sm:grid-cols-2">
-        {hasData ? (
-          <CashInvestedDonut
-            totalCash={totals.totalCashEur}
-            totalInvested={totals.totalInvestedEur}
-            netWorth={net}
-          />
-        ) : (
-          <div className="grid place-items-center py-12 text-center">
-            <p className="text-sm text-content-muted">{t('common.empty')}</p>
-          </div>
+    <Card className="overflow-hidden">
+      <div className="p-5">
+        <h2 className="text-sm text-content-muted">{t('dashboard.netWorth')}</h2>
+        <p className="mt-1 text-[32px] font-semibold leading-10 tracking-tight tabular-nums text-content">
+          {fmt.currency(totals.totalEur)}
+        </p>
+        {hasDebt && (
+          <p className="mt-1 text-sm text-content-muted">
+            {t('accounts.assetsLessDebt', { assets: fmt.currency(assets), debt: fmt.currency(debt) })}
+          </p>
         )}
 
-        <div className="space-y-5">
-          {rows.map((row) => (
-            <div key={row.key}>
-              <div className="flex items-center gap-2">
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: row.color }}
-                  aria-hidden
-                />
-                <span className="text-sm text-content-muted">{row.label}</span>
-                {hasData && (
-                  <span className="ml-auto text-xs font-medium text-content-subtle tabular-nums">
-                    {t(shareKey, { pct: fmt.percent(row.share) })}
-                  </span>
-                )}
+        {hasData ? (
+          // Both bars on one scale, the assets' full width: what's left of the
+          // assets bar past the end of the debt bar is the net worth.
+          <div className="mt-5 space-y-2" aria-hidden>
+            <div className="flex items-center gap-3">
+              <span className="w-16 shrink-0 text-xs text-content-subtle">{t('accounts.assets')}</span>
+              <div className="flex h-2.5 flex-1 gap-0.5">
+                {parts
+                  .filter((p) => p.key !== 'debt' && p.share > 0)
+                  .map((p) => (
+                    <div
+                      key={p.key}
+                      className="h-full rounded-sm first:rounded-l-full last:rounded-r-full"
+                      style={{ width: `${p.share}%`, backgroundColor: p.swatch }}
+                    />
+                  ))}
               </div>
-              <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pl-[18px]">
-                <span className="text-xl font-semibold tracking-tight text-content">
-                  {fmt.currency(row.value)}
+            </div>
+            {hasDebt && (
+              <div className="flex items-center gap-3">
+                <span className="w-16 shrink-0 text-xs text-content-subtle">{t('accounts.totalDebt')}</span>
+                <div className="h-2.5 flex-1">
+                  <div
+                    className="h-full rounded-full bg-negative/60"
+                    style={{ width: `${shareOf(debt)}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-content-muted">{t('common.empty')}</p>
+        )}
+      </div>
+
+      {hasData && (
+        <dl
+          className={cn(
+            'grid divide-y divide-border border-t border-border sm:divide-x sm:divide-y-0',
+            parts.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
+          )}
+        >
+          {parts.map((p) => (
+            <div key={p.key} className="px-5 py-4">
+              <dt className="flex items-center gap-2 text-sm text-content-muted">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: p.swatch }} aria-hidden />
+                {p.label}
+                <span className="ml-auto text-xs tabular-nums text-content-subtle">
+                  {t('accounts.shareOfAssets', { pct: fmt.percent(p.share) })}
                 </span>
-                {row.trend !== null && <TrendBadge pct={row.trend} label={trendLabel} />}
-              </div>
+              </dt>
+              <dd className="mt-1 text-xl font-semibold tracking-tight tabular-nums text-content">
+                {p.value < 0 ? `−${fmt.currency(-p.value)}` : fmt.currency(p.value)}
+              </dd>
+              {p.trend !== null && (
+                <dd className="mt-0.5">
+                  <TrendBadge pct={p.trend} label={trendLabel} goodWhenDown={p.goodWhenDown} />
+                </dd>
+              )}
             </div>
           ))}
-          {hasDebt && (
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-content-subtle" aria-hidden />
-                <span className="text-sm text-content-muted">{t('accounts.totalDebt')}</span>
-              </div>
-              <div className="mt-1 pl-[18px]">
-                <span className="text-xl font-semibold tracking-tight text-content">
-                  −{fmt.currency(totals.totalDebtEur)}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+        </dl>
+      )}
     </Card>
   );
 }

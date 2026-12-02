@@ -136,6 +136,8 @@
     },
     "totalDebt": "Dívida",
     "shareOfAssets": "{{pct}} dos ativos",
+    "assets": "Ativos",
+    "assetsLessDebt": "{{assets}} em ativos, menos {{debt}} em dívida",
     "loan": {
       "splitShort": "{{interest}} juros, {{capital}} capital",
       "instalmentHint": "Deixa a prestação vazia para um empréstimo sem pagamentos fixos (por exemplo, dinheiro devido a família): só muda quando registas uma amortização.",

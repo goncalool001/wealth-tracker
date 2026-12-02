@@ -136,6 +136,8 @@
     },
     "totalDebt": "Debt",
     "shareOfAssets": "{{pct}} of assets",
+    "assets": "Assets",
+    "assetsLessDebt": "{{assets}} in assets, less {{debt}} owed",
     "loan": {
       "splitShort": "{{interest}} interest, {{capital}} capital",
       "instalmentHint": "Leave the instalment empty for a loan without fixed payments (e.g. money owed to family): it then only changes when you record a repayment.",
