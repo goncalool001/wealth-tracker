@@ -1,4 +1,5 @@
-import { Pencil, Trash2, PieChart, ListOrdered, CalendarPlus } from 'lucide-react';
+import { PieChart, ListOrdered, CalendarPlus } from 'lucide-react';
+import { RowActions } from '@/components/common/RowActions';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ACCOUNT_TYPE_ICON } from '@/constants/accountMeta';
@@ -49,8 +50,8 @@ export function AccountCard({
       : undefined;
 
   return (
-    <div className="group flex items-center gap-4 px-5 py-3.5 transition hover:bg-surface-2/60">
-      <Icon className="h-4 w-4 shrink-0 text-content-subtle" aria-hidden />
+    <div className="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-surface-2/60 sm:gap-4">
+      <Icon className="hidden h-4 w-4 shrink-0 text-content-subtle sm:block" aria-hidden />
 
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-content">{account.name}</p>
@@ -70,26 +71,11 @@ export function AccountCard({
         </p>
       </div>
 
-      <div className="flex items-center gap-1 transition lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
-        <button
-          type="button"
-          onClick={() => onEdit(account)}
-          aria-label={t('common.edit')}
-          className="grid h-9 w-9 place-items-center rounded-lg text-content-muted transition hover:bg-surface-2 hover:text-content"
-        >
-          <Pencil className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(account)}
-          aria-label={t('common.delete')}
-          className="grid h-9 w-9 place-items-center rounded-lg text-content-muted transition hover:bg-negative/10 hover:text-negative"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
+      <div className="hidden lg:flex">
+        <RowActions onEdit={() => onEdit(account)} onDelete={() => onDelete(account)} label={account.name} />
       </div>
 
-      <div className="min-w-[7.5rem] text-right">
+      <div className="shrink-0 text-right">
         {isLoan ? (
           <>
             <p className="font-semibold text-content">
@@ -143,6 +129,9 @@ export function AccountCard({
         )}
       </div>
 
+      <div className="lg:hidden">
+        <RowActions onEdit={() => onEdit(account)} onDelete={() => onDelete(account)} label={account.name} />
+      </div>
     </div>
   );
 }

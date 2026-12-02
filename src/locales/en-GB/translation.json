@@ -19,6 +19,7 @@
     "planning": "Planning"
   },
   "common": {
+    "actions": "Actions",
     "loading": "Loading…",
     "error": "Something went wrong",
     "errorBody": "We couldn't load this just now. Please try again.",
@@ -136,6 +137,7 @@
     "totalDebt": "Debt",
     "shareOfAssets": "{{pct}} of assets",
     "loan": {
+      "splitShort": "{{interest}} interest, {{capital}} capital",
       "instalmentHint": "Leave the instalment empty for a loan without fixed payments (e.g. money owed to family): it then only changes when you record a repayment.",
       "summaryLineNoSchedule": "{{rate}} TAN, no fixed instalments",
       "noSchedule": "No fixed instalments",
@@ -240,9 +242,13 @@
     "totalValue": "Portfolio Value",
     "invested": "Invested",
     "totalPl": "Total P/L",
-    "allocation": "Asset Allocation",
-    "topHoldings": "Top Holdings",
+    "allocation": "By asset type",
     "holdings": "Holdings",
+    "totalShort": "Total",
+    "transactionsCount": "{{count}} trades",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
+    "holdingsCount": "{{count}} holdings",
     "transactionsTitle": "Transactions",
     "deleteTitle": "Delete transaction",
     "deleteMessage": "Delete this {{symbol}} transaction? This can't be undone.",
@@ -250,12 +256,12 @@
     "table": {
       "asset": "Asset",
       "quantity": "Quantity",
-      "avgCost": "Avg cost",
       "price": "Price",
       "value": "Value",
-      "pl": "P/L",
-      "allocation": "Allocation",
-      "account": "Account"
+      "account": "Account",
+      "avg": "avg {{value}}",
+      "total": "Total",
+      "accountFor": "Account for {{name}}"
     },
     "account": {
       "auto": "Auto (default)",
@@ -745,8 +751,9 @@
       "fire": "Model your path to financial independence.",
       "investment": "See what steady investing compounds into."
     },
-    "table": { "year": "Year", "contributions": "Contributions", "balance": "Balance", "real": "Real" },
+    "table": { "year": "Year", "contributions": "Contributions", "balance": "Balance", "real": "Real", "realOf": "{{value}} real" },
     "breakdown": {
+      "firePctOf": "{{pct}} of FIRE",
       "title": "Breakdown",
       "period": "Period",
       "year": "Year",

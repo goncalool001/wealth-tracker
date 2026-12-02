@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { AlertTriangle, Loader2, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ChartCard } from '@/components/charts/ChartCard';
@@ -17,12 +17,14 @@ import { useFormatters } from '@/hooks/useFormatters';
 
 interface PortfolioBreakdownProps {
   holdings: MetadataHolding[];
+  /** The split by asset type, shown beside the sectors. */
+  allocation: ReactNode;
 }
 
 /** Share of the portfolio (%) industries must describe before they get a chart. */
 const MIN_INDUSTRY_COVERAGE = 50;
 
-export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
+export function PortfolioBreakdown({ holdings, allocation }: PortfolioBreakdownProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const { metadata, isLoading, missing, pending } = useAssetMetadata(holdings);
@@ -57,7 +59,7 @@ export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Skeleton className="h-[360px] rounded-2xl" />
+        {allocation}
         <Skeleton className="h-[360px] rounded-2xl" />
       </div>
     );
@@ -91,18 +93,17 @@ export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
         </div>
       )}
 
-      {showIndustries ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <ChartCard title={t('breakdown.sectors')}>
-            <SectorDonut sectors={exposure.sectors} contributors={contributors.sectors} />
-          </ChartCard>
-          <ChartCard title={t('breakdown.industries')}>
-            <IndustryBar industries={exposure.industries} />
-          </ChartCard>
-        </div>
-      ) : (
+      {/* Two shares of the whole side by side: by asset type, by sector. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {allocation}
         <ChartCard title={t('breakdown.sectors')}>
           <SectorDonut sectors={exposure.sectors} contributors={contributors.sectors} />
+        </ChartCard>
+      </div>
+
+      {showIndustries && (
+        <ChartCard title={t('breakdown.industries')}>
+          <IndustryBar industries={exposure.industries} />
         </ChartCard>
       )}
 

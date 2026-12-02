@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useIsPhone } from '@/hooks/useMediaQuery';
 import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
@@ -24,10 +25,12 @@ export function IncomeExpenseChart({ rows, showDebt = false, height = 280 }: Inc
   const fmt = useFormatters();
   const hasDebt = showDebt || rows.some((r) => r.debtRepaidEur > 0);
   const onData = theme.dark ? '#0a0a0a' : '#ffffff';
+  // A phone's bars are too narrow for a figure in each segment: the totals stay.
+  const phone = useIsPhone();
 
   // A segment is labelled only when it is big enough to hold its figure.
   const labelFor = (color: string) => ({
-    show: true,
+    show: !phone,
     position: 'inside' as const,
     color,
     fontSize: 11,

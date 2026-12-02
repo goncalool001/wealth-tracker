@@ -19,6 +19,7 @@
     "planning": "Planeamento"
   },
   "common": {
+    "actions": "Ações",
     "loading": "A carregar…",
     "error": "Algo correu mal",
     "errorBody": "Não foi possível carregar isto agora. Tenta novamente.",
@@ -136,6 +137,7 @@
     "totalDebt": "Dívida",
     "shareOfAssets": "{{pct}} dos ativos",
     "loan": {
+      "splitShort": "{{interest}} juros, {{capital}} capital",
       "instalmentHint": "Deixa a prestação vazia para um empréstimo sem pagamentos fixos (por exemplo, dinheiro devido a família): só muda quando registas uma amortização.",
       "summaryLineNoSchedule": "TAN {{rate}}, sem prestações fixas",
       "noSchedule": "Sem prestações fixas",
@@ -240,9 +242,13 @@
     "totalValue": "Valor da Carteira",
     "invested": "Investido",
     "totalPl": "Ganhos/Perdas",
-    "allocation": "Alocação de Ativos",
-    "topHoldings": "Maiores Posições",
+    "allocation": "Por tipo de ativo",
     "holdings": "Posições",
+    "totalShort": "Total",
+    "transactionsCount": "{{count}} operações",
+    "showAll": "Ver todas ({{count}})",
+    "showFewer": "Ver menos",
+    "holdingsCount": "{{count}} posições",
     "transactionsTitle": "Transações",
     "deleteTitle": "Eliminar transação",
     "deleteMessage": "Eliminar esta transação de {{symbol}}? Esta ação não pode ser anulada.",
@@ -250,12 +256,12 @@
     "table": {
       "asset": "Ativo",
       "quantity": "Quantidade",
-      "avgCost": "Custo médio",
       "price": "Preço",
       "value": "Valor",
-      "pl": "G/P",
-      "allocation": "Alocação",
-      "account": "Conta"
+      "account": "Conta",
+      "avg": "médio {{value}}",
+      "total": "Total",
+      "accountFor": "Conta de {{name}}"
     },
     "account": {
       "auto": "Automático (padrão)",
@@ -745,8 +751,9 @@
       "fire": "Traça o teu caminho para a independência financeira.",
       "investment": "Vê no que se transforma o investimento constante."
     },
-    "table": { "year": "Ano", "contributions": "Contribuições", "balance": "Saldo", "real": "Real" },
+    "table": { "year": "Ano", "contributions": "Contribuições", "balance": "Saldo", "real": "Real", "realOf": "{{value}} real" },
     "breakdown": {
+      "firePctOf": "{{pct}} do FIRE",
       "title": "Detalhe",
       "period": "Período",
       "year": "Ano",

@@ -10,6 +10,7 @@ import { useMonthly } from '@/hooks/useMonthly';
 import {
   cashOnDate,
   holdingHistory,
+  holdingPeriodPl,
   periodPl,
   reconstructPortfolioHistory,
   type PortfolioHistoryPoint,
@@ -223,16 +224,62 @@ export function useIntradayHistories(enabled: boolean): ReadonlyMap<string, Intr
   }, [stamp, symbols]);
 }
 
-/** The holdings' value through today, or [] before anything has traded today. */
+/**
+ * The holdings' value through today, or [] before anything has traded today.
+ * It starts when the largest holding first trades (crypto alone moving
+ * overnight would otherwise fill the first hours with a flat line); before
+ * then, when nothing larger trades today, from midnight.
+ */
 export function intradayLine(
   positions: readonly Position[],
   histories: ReadonlyMap<string, IntradayHistory>,
   today: string,
 ): IntradayPoint[] {
-  const holdings = positions
-    .filter((p) => p.assetType !== 'cash')
-    .map((p) => ({ symbol: p.symbol, quantity: p.quantity, liveValueEur: p.marketValueEur }));
-  return intradayValue(holdings, histories, toEur, startOfLocalDay(today));
+  const held = positions.filter((p) => p.assetType !== 'cash');
+  const holdings = held.map((p) => ({
+    symbol: p.symbol,
+    quantity: p.quantity,
+    liveValueEur: p.marketValueEur,
+  }));
+  const midnight = startOfLocalDay(today);
+  const largest = [...held].sort((a, b) => b.marketValueEur - a.marketValueEur)[0];
+  const opens = histories
+    .get(largest?.symbol.toUpperCase() ?? '')
+    ?.points.find(([t]) => t >= midnight)?.[0];
+  return intradayValue(holdings, histories, toEur, opens ?? midnight);
+}
+
+export type RangePl = { pl: number; pct: number | null } | null;
+
+/**
+ * Each holding's P/L over the chosen range, by symbol: rebuilt from its own
+ * trades and closes like the whole portfolio's (all time: its own total P/L).
+ */
+export function useHoldingRangePl(): Record<string, RangePl> {
+  const history = usePortfolioHistory();
+  const { data: transactions } = useTransactions();
+  const { finance } = useDerivedFinance();
+  const range = useUiStore((s) => s.chartRange);
+  const { positions } = finance.portfolio;
+
+  return useMemo(() => {
+    const today = todayIso();
+    const out: Record<string, RangePl> = {};
+    for (const p of positions) {
+      out[p.symbol] =
+        range === 'all'
+          ? { pl: p.plEur, pct: p.plPct }
+          : holdingPeriodPl(
+              transactions ?? [],
+              p.symbol,
+              history.histories,
+              today,
+              rangeStart(range, today),
+              p.marketValueEur,
+            );
+    }
+    return out;
+  }, [positions, transactions, history.histories, range]);
 }
 
 export interface PortfolioLine {

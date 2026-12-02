@@ -203,12 +203,12 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-surface">
-        <table className="w-full min-w-[520px] text-sm">
+        <table className="w-full text-sm sm:min-w-[520px]">
           <thead>
             <tr className="border-b border-border text-left text-xs text-content-subtle">
               <th className="px-3 py-2 font-medium">{t('importExport.broker.instrument')}</th>
               <th className="px-3 py-2 font-medium">{t('importExport.broker.symbol')}</th>
-              <th className="px-3 py-2 text-right font-medium">
+              <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">
                 {t('importExport.broker.trades')}
               </th>
               <th className="px-3 py-2 text-right font-medium">{t('importExport.broker.held')}</th>
@@ -227,7 +227,9 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
               return (
                 <tr key={row.instrumentKey} className="border-b border-border/60 last:border-0">
                   <td className="px-3 py-2">
-                    <div className="text-content">{row.name}</div>
+                    <div className="max-w-[9rem] truncate text-content sm:max-w-none" title={row.name}>
+                      {row.name}
+                    </div>
                     <div className="text-xs text-content-subtle">
                       {row.isin ?? row.instrumentKey}
                     </div>
@@ -241,12 +243,12 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
                       onChange={(e) => setSymbol(row.instrumentKey, e.target.value)}
                       placeholder={t('importExport.broker.symbolPlaceholder')}
                       className={cn(
-                        'input-base h-8 w-28 py-0 text-sm uppercase',
+                        'input-base h-8 w-24 py-0 text-sm uppercase sm:w-28',
                         !row.symbol.trim() && 'border-negative',
                       )}
                     />
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-content-muted">
+                  <td className="hidden px-3 py-2 text-right tabular-nums text-content-muted sm:table-cell">
                     {row.trades}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums text-content">

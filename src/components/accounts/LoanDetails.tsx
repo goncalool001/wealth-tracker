@@ -208,18 +208,18 @@ export function LoanDetails({ row }: { row: LoanRow }) {
       {upcoming.length > 0 && (
         <section>
           <h3 className="mb-2 text-sm font-semibold text-content">{t('accounts.loan.upcoming')}</h3>
-          <div className="overflow-x-auto rounded-lg border border-border">
-            <table className="w-full min-w-[480px] text-sm">
+          <div className="overflow-hidden rounded-lg border border-border">
+            <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-content-subtle">
                   <th className="px-3 py-2 font-medium">{t('accounts.loan.colDate')}</th>
                   <th className="px-3 py-2 text-right font-medium">
                     {t('accounts.loan.colPayment')}
                   </th>
-                  <th className="px-3 py-2 text-right font-medium">
+                  <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">
                     {t('accounts.loan.colInterest')}
                   </th>
-                  <th className="px-3 py-2 text-right font-medium">
+                  <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">
                     {t('accounts.loan.colCapital')}
                   </th>
                   <th className="px-3 py-2 text-right font-medium">
@@ -241,11 +241,22 @@ export function LoanDetails({ row }: { row: LoanRow }) {
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-1.5 text-right text-content">{money(step.payment)}</td>
-                    <td className="px-3 py-1.5 text-right text-content-muted">
+                    <td className="px-3 py-1.5 text-right text-content">
+                      {money(step.payment)}
+                      {/* On a phone the split sits under the payment instead of two more columns. */}
+                      {step.kind !== 'prepayment' && (
+                        <span className="block text-xs text-content-subtle sm:hidden">
+                          {t('accounts.loan.splitShort', {
+                            interest: money(step.interest + step.tax),
+                            capital: money(step.capital),
+                          })}
+                        </span>
+                      )}
+                    </td>
+                    <td className="hidden px-3 py-1.5 text-right text-content-muted sm:table-cell">
                       {step.kind === 'prepayment' ? '—' : money(step.interest + step.tax)}
                     </td>
-                    <td className="px-3 py-1.5 text-right text-content-muted">
+                    <td className="hidden px-3 py-1.5 text-right text-content-muted sm:table-cell">
                       {money(step.capital)}
                     </td>
                     <td className="px-3 py-1.5 text-right text-content">{money(step.balance)}</td>

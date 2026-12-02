@@ -9,6 +9,7 @@ import { CashFlowCard, type TradeMonth } from '@/components/dashboard/CashFlowCa
 import { PortfolioOverview } from '@/components/dashboard/PortfolioOverview';
 import {
   intradayLine,
+  useHoldingRangePl,
   useIntradayHistories,
   useNetWorthHistory,
   usePortfolioHistory,
@@ -19,7 +20,7 @@ import { useTransactions } from '@/hooks/useTransactions';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useUiStore } from '@/store/uiStore';
 import { ROUTES } from '@/constants/routes';
-import { holdingPeriodPl, periodPl } from '@/services/calc/history';
+import { periodPl } from '@/services/calc/history';
 import { capitalRepaidByMonth } from '@/services/calc/loan';
 import { deriveMonthlyTxTotals } from '@/services/derive/monthlyEngine';
 import { toEur } from '@/utils/fx';
@@ -42,6 +43,7 @@ export function DashboardPage() {
   const { data: transactions } = useTransactions();
   const range = useUiStore((s) => s.chartRange);
   const line = usePortfolioLine();
+  const holdingPl = useHoldingRangePl();
   const intraday = useIntradayHistories(range === '1d');
   const today = todayIso();
 
@@ -124,21 +126,6 @@ export function DashboardPage() {
     range === 'all'
       ? { pl: summary.totalPlEur, pct: summary.totalPlPct }
       : periodPl(portfolioHistory.points, rangeStart(range, today));
-  // Each holding's P/L over the same range (all time = its own total P/L).
-  const holdingPl: Record<string, { pl: number; pct: number | null } | null> = {};
-  for (const p of finance.portfolio.positions) {
-    holdingPl[p.symbol] =
-      range === 'all'
-        ? { pl: p.plEur, pct: p.plPct }
-        : holdingPeriodPl(
-            transactions ?? [],
-            p.symbol,
-            portfolioHistory.histories,
-            today,
-            rangeStart(range, today),
-            p.marketValueEur,
-          );
-  }
   const avgSpending = finance.monthly.averages.expensesEur;
   const runwayMonths = avgSpending > 0 ? netWorth.cashEur / avgSpending : null;
   const nextPayment = loans

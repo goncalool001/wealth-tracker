@@ -1,57 +1,69 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, LineChart as LineChartIcon } from 'lucide-react';
+import { useMemo } from 'react';
+import { LineChart as LineChartIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { EChartsOption } from 'echarts';
 import { Card } from '@/components/common/Card';
 import { Chart } from '@/components/charts/Chart';
 import { ChartRangeToggle } from '@/components/charts/ChartRangeToggle';
+import { ForceUpdateButton } from '@/components/common/ForceUpdateButton';
+import { Skeleton } from '@/components/common/Skeleton';
+import { AllHoldingsButton } from '@/components/portfolio/AllHoldingsButton';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
+import type { PortfolioLine } from '@/hooks/useWealthHistory';
+import type { PortfolioSummary } from '@/services/calc/portfolio';
 import { useUiStore } from '@/store/uiStore';
 import { cn } from '@/utils/cn';
 import { hexAlpha } from '@/utils/color';
+import { isIntraday, lineAxisLabels, pointLabel } from '@/utils/dateAxis';
 import { formatSigned } from '@/utils/format';
 import { hasDistinctName, instrumentName } from '@/utils/instrument';
-import type { PortfolioLine } from '@/hooks/useWealthHistory';
-import { AllHoldingsButton } from '@/components/portfolio/AllHoldingsButton';
-import { ForceUpdateButton } from '@/components/common/ForceUpdateButton';
-import { Skeleton } from '@/components/common/Skeleton';
-import { lineAxisLabels, pointLabel } from '@/utils/dateAxis';
 
 export const PORTFOLIO_LINE_ID = 'portfolio-line';
 
 interface PortfolioHistoryProps {
   /** The line for the chosen range: the whole portfolio or one holding (see usePortfolioLine). */
   line: PortfolioLine;
+  summary: PortfolioSummary;
 }
 
-export function PortfolioHistory({ line }: PortfolioHistoryProps) {
+const plTone = (pl: number) =>
+  Math.abs(pl) < 0.005 ? 'text-content-muted' : pl > 0 ? 'text-positive' : 'text-negative';
+
+/**
+ * The Portfolio's answer: what it is worth, what it made over the chosen
+ * range, and the line that shows it, against what was put in. Picking a
+ * holding anywhere on the page puts that holding here instead.
+ */
+export function PortfolioHistory({ line, summary }: PortfolioHistoryProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const theme = useChartTheme();
   const range = useUiStore((s) => s.chartRange);
-  const [open, setOpen] = useState(true);
   const { points: rows, focus, pl, isLoading: loading } = line;
-
-  // Picking a holding opens the chart to show it.
-  useEffect(() => {
-    if (focus) setOpen(true);
-  }, [focus]);
+  // The cost of what's held and its all-time P/L, for the holding picked or for everything.
+  const cost = focus ? focus.costBasisEur : summary.totalCostEur;
+  const allTime = focus
+    ? { pl: focus.plEur, pct: focus.plPct }
+    : { pl: summary.totalPlEur, pct: summary.totalPlPct };
 
   const option: EChartsOption = useMemo(() => {
     const dates = rows.map((r) => r.date);
-    // Value against cost on one axis: the gap between the lines is the P/L
-    // (stated in the KPI above), so it needs no bars or second axis.
+    // Through one day the cost doesn't move, and drawing it would flatten the
+    // day's line against an axis stretched down to it.
+    const showCost = !isIntraday(dates);
     return {
-      grid: { left: 8, right: 16, top: 28, bottom: 8, containLabel: true },
-      legend: {
-        top: 0,
-        right: 0,
-        icon: 'circle',
-        itemWidth: 8,
-        itemHeight: 8,
-        textStyle: { color: theme.textMuted, fontSize: 12 },
-      },
+      grid: { left: 8, right: 16, top: showCost ? 28 : 12, bottom: 8, containLabel: true },
+      legend: showCost
+        ? {
+            top: 0,
+            right: 0,
+            icon: 'circle',
+            itemWidth: 8,
+            itemHeight: 8,
+            textStyle: { color: theme.textMuted, fontSize: 12 },
+          }
+        : undefined,
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'line', lineStyle: { color: theme.axisLine } },
@@ -85,18 +97,22 @@ export function PortfolioHistory({ line }: PortfolioHistoryProps) {
         scale: true,
       },
       series: [
-        {
-          name: t('charts.series.totalCost'),
-          type: 'line',
-          data: rows.map((r) => Math.round(r.totalCost)),
-          showSymbol: false,
-          lineStyle: { color: theme.textMuted, width: 1.5, type: 'dashed' },
-          itemStyle: { color: theme.textMuted },
-        },
+        ...(showCost
+          ? [
+              {
+                name: t('charts.series.totalCost'),
+                type: 'line' as const,
+                data: rows.map((r) => Math.round(r.totalCost)),
+                showSymbol: false,
+                lineStyle: { color: theme.textMuted, width: 1.5, type: 'dashed' as const },
+                itemStyle: { color: theme.textMuted },
+              },
+            ]
+          : []),
         {
           name: t('charts.series.marketValue'),
-          type: 'line',
-          data: rows.map((r) => Math.round(r.marketValue)),
+          type: 'line' as const,
+          data: rows.map((r) => Math.round(r.marketValue * 100) / 100),
           showSymbol: false,
           smooth: false,
           lineStyle: { color: theme.palette[0], width: 2 },
@@ -121,64 +137,65 @@ export function PortfolioHistory({ line }: PortfolioHistoryProps) {
 
   return (
     <Card className="scroll-mt-20 p-5" id={PORTFOLIO_LINE_ID}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="flex min-w-0 items-center gap-2 font-semibold text-content"
-          aria-expanded={open}
-        >
-          <ChevronDown className={cn('h-4 w-4 shrink-0 transition', open ? '' : '-rotate-90')} />
-          <span className="truncate">
-            {focus ? instrumentName(focus.name, focus.symbol) : t('charts.portfolioTitle')}
-          </span>
-          {focus && hasDistinctName(focus.name, focus.symbol) && (
-            <span className="text-xs font-normal text-content-subtle">{focus.symbol}</span>
-          )}
-        </button>
-        {open && (
-          <div className="flex items-center gap-2">
-            <ForceUpdateButton />
-            <ChartRangeToggle />
-          </div>
-        )}
-      </div>
-
-      {open && focus && (
-        // One holding: its value now and what it made over the range.
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm">
-            <span className="text-lg font-semibold tracking-tight text-content">{fmt.currency(line.valueEur)}</span>
-            {pl && (
-              <span
-                className={cn(
-                  'ml-2 font-medium',
-                  Math.abs(pl.pl) < 0.005 ? 'text-content-muted' : pl.pl > 0 ? 'text-positive' : 'text-negative',
-                )}
-              >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="flex min-w-0 items-baseline gap-1.5 text-sm text-content-muted">
+            <span className={cn('truncate', focus && 'font-medium text-content')}>
+              {focus ? instrumentName(focus.name, focus.symbol) : t('portfolio.totalValue')}
+            </span>
+            {focus && hasDistinctName(focus.name, focus.symbol) && (
+              <span className="shrink-0 text-xs text-content-subtle">{focus.symbol}</span>
+            )}
+          </h2>
+          <p className="mt-1 text-[32px] font-semibold leading-10 tracking-tight text-content tabular-nums">
+            {fmt.currency(line.valueEur)}
+          </p>
+          {pl && (
+            <p className="mt-1 text-sm">
+              <span className={cn('font-medium tabular-nums', plTone(pl.pl))}>
                 {formatSigned(pl.pl, (v) => fmt.currency(v))}
                 {pl.pct !== null && ` (${formatSigned(pl.pct, (v) => fmt.percent(v))})`}
-              </span>
-            )}{' '}
-            <span className="text-content-subtle">{t(`charts.period.${range}`)}</span>
-          </p>
-          <AllHoldingsButton />
+              </span>{' '}
+              <span className="text-content-subtle">{t(`charts.period.${range}`)}</span>
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {focus && <AllHoldingsButton />}
+          <ForceUpdateButton />
+          <ChartRangeToggle />
+        </div>
+      </div>
+
+      {/* What was put in, and what it has made since: the context for the range's figure. */}
+      <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+        <div>
+          <dt className="text-xs text-content-subtle">{t('portfolio.invested')}</dt>
+          <dd className="tabular-nums text-content">{fmt.currency(cost)}</dd>
+        </div>
+        {range !== 'all' && (
+          <div>
+            <dt className="text-xs text-content-subtle">{t('portfolio.totalPl')}</dt>
+            <dd className={cn('tabular-nums', plTone(allTime.pl))}>
+              {formatSigned(allTime.pl, (v) => fmt.currency(v))}
+              {` (${formatSigned(allTime.pct, (v) => fmt.percent(v))})`}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      {loading && rows.length < 2 ? (
+        <Skeleton className="mt-4 h-[240px] rounded-xl" />
+      ) : rows.length < 2 ? (
+        <div className="flex flex-col items-center gap-2 py-12 text-center">
+          <LineChartIcon className="h-8 w-8 text-content-subtle" aria-hidden />
+          <p className="max-w-md text-sm text-content-muted">{t('charts.empty')}</p>
+        </div>
+      ) : (
+        <div className="mt-2">
+          <Chart option={option} height={240} />
         </div>
       )}
-
-      {open &&
-        (loading && rows.length < 2 ? (
-          <Skeleton className="mt-3 h-[300px] rounded-xl" />
-        ) : rows.length < 2 ? (
-          <div className="flex flex-col items-center gap-2 py-12 text-center">
-            <LineChartIcon className="h-8 w-8 text-content-subtle" aria-hidden />
-            <p className="max-w-md text-sm text-content-muted">{t('charts.empty')}</p>
-          </div>
-        ) : (
-          <div className="mt-3">
-            <Chart option={option} height={300} />
-          </div>
-        ))}
     </Card>
   );
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { EChartsOption } from 'echarts';
 import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
+import { useIsPhone } from '@/hooks/useMediaQuery';
 import type { WeightedItem } from '@/types/assetMetadata';
 import type { Contributor } from '@/services/derive/aggregateExposure';
 
@@ -18,6 +19,8 @@ const MAX_PARTS = 5;
 export function SectorDonut({ sectors, contributors, height = 300 }: SectorDonutProps) {
   const { t } = useTranslation();
   const theme = useChartTheme();
+  // A phone is too narrow for labels around the pie: they are cut to "Ind…".
+  const phone = useIsPhone();
 
   const parts = useMemo(() => {
     const isOther = (s: WeightedItem) => s.name.toLowerCase() === 'other';
@@ -53,12 +56,12 @@ export function SectorDonut({ sectors, contributors, height = 300 }: SectorDonut
           type: 'pie',
           // A full pie: the ring left its middle empty. Each slice is labelled
           // with its name and share, so no legend is needed.
-          radius: '62%',
+          radius: phone ? '80%' : '62%',
           center: ['50%', '50%'],
           avoidLabelOverlap: true,
           itemStyle: { borderColor: theme.tooltipBg, borderWidth: 2 },
           label: {
-            show: true,
+            show: !phone,
             // The slice's share of the pie, so the label always matches its size
             // (portfolio weights can sum below 100% when some holdings lack data).
             formatter: (p) => `{name|${p.name}}\n{pct|${Math.round(p.percent ?? 0)}%}`,
@@ -76,10 +79,31 @@ export function SectorDonut({ sectors, contributors, height = 300 }: SectorDonut
         },
       ],
     };
-  }, [parts, contributors, theme]);
+  }, [parts, contributors, theme, phone]);
 
   if (sectors.length === 0) {
     return <p className="py-12 text-center text-sm text-content-muted">{t('common.empty')}</p>;
   }
-  return <Chart option={option} height={height} />;
+  if (!phone) return <Chart option={option} height={height} />;
+  const total = parts.reduce((s, p) => s + p.weight, 0);
+  return (
+    <>
+      <Chart option={option} height={220} />
+      <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+        {parts.map((p, i) => (
+          <li key={p.name} className="flex items-center gap-2">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ background: theme.ramp[Math.min(i, theme.ramp.length - 1)] }}
+              aria-hidden
+            />
+            <span className="min-w-0 flex-1 truncate text-content-muted">{p.name}</span>
+            <span className="tabular-nums text-content">
+              {total > 0 ? `${Math.round((p.weight / total) * 100)}%` : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }

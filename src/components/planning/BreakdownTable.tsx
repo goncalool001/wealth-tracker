@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { SegmentedControl, type SegmentOption } from '@/components/common/SegmentedControl';
 import { useFormatters } from '@/hooks/useFormatters';
+import { cn } from '@/utils/cn';
 import { runProjection } from '@/services/calc/projection';
 import type { ProjectionInput } from '@/services/calc/planning';
 
@@ -26,6 +27,14 @@ export function BreakdownTable({ input, horizonYears, fireNumber }: BreakdownTab
   const [granularity, setGranularity] = useState<Granularity>('year');
   const eur = (v: number) => fmt.currency(v, 'EUR', { maximumFractionDigits: 0 });
   const isFire = fireNumber !== undefined;
+  // Real terms (Investment) or the share of the FIRE number (FIRE).
+  const fourth = (real: number) =>
+    isFire
+      ? t('planning.breakdown.firePctOf', {
+          pct: fmt.percent(fireNumber > 0 ? (real / fireNumber) * 100 : 0),
+        })
+      : t('planning.table.realOf', { value: eur(real) });
+  const cell = 'px-3 sm:px-5';
 
   const rows = useMemo(() => {
     const { series } = runProjection({
@@ -53,48 +62,40 @@ export function BreakdownTable({ input, horizonYears, fireNumber }: BreakdownTab
         />
       </div>
       <div className="max-h-96 overflow-auto">
-        <table className="w-full min-w-[520px] text-sm">
+        {/* On a phone three columns fit; the fourth figure sits under the balance. */}
+        <table className="w-full text-sm">
           <thead className="sticky top-0 bg-surface">
-            <tr className="border-b border-border text-left text-xs font-normal text-content-subtle">
-              <th className="px-5 py-2.5 font-semibold">{t('planning.breakdown.period')}</th>
-              <th className="px-5 py-2.5 text-right font-semibold">
+            <tr className="border-b border-border text-left text-xs text-content-subtle">
+              <th className={cn(cell, 'py-2.5 font-normal')}>{t('planning.breakdown.period')}</th>
+              <th className={cn(cell, 'py-2.5 text-right font-normal')}>
                 {t('planning.table.contributions')}
               </th>
-              <th className="px-5 py-2.5 text-right font-semibold">{t('planning.table.balance')}</th>
-              {!isFire && (
-                <th className="px-5 py-2.5 text-right font-semibold">{t('planning.table.real')}</th>
-              )}
-              {isFire && (
-                <th className="px-5 py-2.5 text-right font-semibold">
-                  {t('planning.breakdown.firePct')}
-                </th>
-              )}
+              <th className={cn(cell, 'py-2.5 text-right font-normal')}>
+                {t('planning.table.balance')}
+              </th>
+              <th className={cn(cell, 'hidden py-2.5 text-right font-normal sm:table-cell')}>
+                {isFire ? t('planning.breakdown.firePct') : t('planning.table.real')}
+              </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((p) => (
               <tr key={p.monthIndex} className="border-b border-border/60 last:border-0">
-                <td className="px-5 py-2 text-content">
+                <td className={cn(cell, 'py-2 text-content')}>
                   {granularity === 'year'
                     ? t('planning.breakdown.yearN', { n: Math.round(p.year) })
                     : t('planning.breakdown.monthN', { n: p.monthIndex })}
                 </td>
-                <td className="px-5 py-2 text-right tabular-nums text-content-muted">
+                <td className={cn(cell, 'py-2 text-right tabular-nums text-content-muted')}>
                   {eur(p.contributionsCumulative)}
                 </td>
-                <td className="px-5 py-2 text-right font-semibold tabular-nums text-content">
-                  {eur(p.balanceNominal)}
+                <td className={cn(cell, 'py-2 text-right tabular-nums')}>
+                  <span className="block font-semibold text-content">{eur(p.balanceNominal)}</span>
+                  <span className="block text-xs text-content-subtle sm:hidden">{fourth(p.balanceReal)}</span>
                 </td>
-                {!isFire && (
-                  <td className="px-5 py-2 text-right tabular-nums text-content-muted">
-                    {eur(p.balanceReal)}
-                  </td>
-                )}
-                {isFire && (
-                  <td className="px-5 py-2 text-right tabular-nums text-content-muted">
-                    {fmt.percent(fireNumber > 0 ? (p.balanceReal / fireNumber) * 100 : 0)}
-                  </td>
-                )}
+                <td className={cn(cell, 'hidden py-2 text-right tabular-nums text-content-muted sm:table-cell')}>
+                  {fourth(p.balanceReal)}
+                </td>
               </tr>
             ))}
           </tbody>

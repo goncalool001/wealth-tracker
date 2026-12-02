@@ -10,15 +10,13 @@ import { Modal } from '@/components/common/Modal';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { AllocationDonut } from '@/components/charts/AllocationDonut';
-import { TopHoldingsBar } from '@/components/charts/TopHoldingsBar';
-import { PortfolioSummaryCards } from '@/components/portfolio/PortfolioSummaryCards';
 import { PORTFOLIO_LINE_ID, PortfolioHistory } from '@/components/portfolio/PortfolioHistory';
 import { PortfolioBreakdown } from '@/components/portfolio/PortfolioBreakdown';
 import { PositionsTable } from '@/components/portfolio/PositionsTable';
 import { TransactionsList } from '@/components/portfolio/TransactionsList';
 import { TransactionForm } from '@/components/forms/TransactionForm';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
-import { usePortfolioHistory, usePortfolioLine } from '@/hooks/useWealthHistory';
+import { useHoldingRangePl, usePortfolioHistory, usePortfolioLine } from '@/hooks/useWealthHistory';
 import { periodPl } from '@/services/calc/history';
 import { rangeStart } from '@/utils/chartRange';
 import { todayIso } from '@/utils/date';
@@ -48,6 +46,7 @@ export function PortfolioPage() {
   const history = usePortfolioHistory();
   const range = useUiStore((s) => s.chartRange);
   const line = usePortfolioLine();
+  const holdingPl = useHoldingRangePl();
   const focused = useUiStore((s) => s.focusedHolding);
   const setFocused = useUiStore((s) => s.setFocusedHolding);
   // Picks a holding (again: all of them) and brings the line chart into view.
@@ -113,12 +112,11 @@ export function PortfolioPage() {
   const { positions, summary } = portfolio;
   const hasPositions = positions.length > 0;
 
-  // P/L over the chosen range; all time keeps the portfolio's own total.
+  // The whole portfolio's P/L over the chosen range (all time: its total P/L).
   const rangePl =
-    range === 'all' ? null : periodPl(history.points, rangeStart(range, todayIso()));
-  const periodPlKpi = rangePl
-    ? { label: t('portfolio.periodPl', { period: t(`charts.ranges.${range}`) }), ...rangePl }
-    : null;
+    range === 'all'
+      ? { pl: summary.totalPlEur, pct: summary.totalPlPct }
+      : periodPl(history.points, rangeStart(range, todayIso()));
 
   // Holdings for the exposure breakdown: market value + ISIN (from any transaction
   // of that symbol) so ETFs can be looked up on JustETF.
@@ -169,26 +167,8 @@ export function PortfolioPage() {
 
     return (
       <div className="space-y-6">
-        <PortfolioSummaryCards summary={summary} periodPl={periodPlKpi} />
-
-        <PortfolioHistory line={line} />
-
-        {hasPositions && (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <ChartCard title={t('portfolio.allocation')}>
-              <AllocationDonut allocationByType={summary.allocationByType} />
-            </ChartCard>
-            <ChartCard title={t('portfolio.topHoldings')}>
-              <TopHoldingsBar
-                positions={positions}
-                selected={line.focus?.symbol ?? null}
-                onSelect={selectHolding}
-              />
-            </ChartCard>
-          </div>
-        )}
-
-        {hasPositions && <PortfolioBreakdown holdings={breakdownHoldings} />}
+        {/* What it's worth and made, then what it's made of, then where it's exposed. */}
+        <PortfolioHistory line={line} summary={summary} />
 
         {hasPositions && (
           <PositionsTable
@@ -197,8 +177,26 @@ export function PortfolioPage() {
             holdingAccountMap={holdingMap.map}
             onAssign={holdingMap.setMapping}
             accountsBySymbol={finance?.accountBalances.accountsBySymbol}
+            range={range}
+            rangePl={holdingPl}
+            totals={{
+              valueEur: summary.totalValueEur,
+              rangePl,
+              totalPl: { pl: summary.totalPlEur, pct: summary.totalPlPct },
+            }}
             selected={line.focus?.symbol ?? null}
             onSelect={selectHolding}
+          />
+        )}
+
+        {hasPositions && (
+          <PortfolioBreakdown
+            holdings={breakdownHoldings}
+            allocation={
+              <ChartCard title={t('portfolio.allocation')}>
+                <AllocationDonut allocationByType={summary.allocationByType} />
+              </ChartCard>
+            }
           />
         )}
 

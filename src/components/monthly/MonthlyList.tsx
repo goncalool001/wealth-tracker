@@ -1,4 +1,5 @@
-import { Pencil, Trash2, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
+import { RowActions } from '@/components/common/RowActions';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
@@ -100,24 +101,11 @@ export function MonthlyList({ rows, hasLoans = false, onEdit, onDelete }: Monthl
                 )}
               </div>
 
-              <div className="flex items-center gap-1 transition lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
-                <button
-                  type="button"
-                  onClick={() => onEdit(row.entry)}
-                  aria-label={t('common.edit')}
-                  className="grid h-9 w-9 place-items-center rounded-lg text-content-muted transition hover:bg-surface-2 hover:text-content"
-                >
-                  <Pencil className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDelete(row.entry)}
-                  aria-label={t('common.delete')}
-                  className="grid h-9 w-9 place-items-center rounded-lg text-content-muted transition hover:bg-negative/10 hover:text-negative"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
+              <RowActions
+                onEdit={() => onEdit(row.entry)}
+                onDelete={() => onDelete(row.entry)}
+                label={fmt.month(row.month)}
+              />
             </li>
           );
         })}
