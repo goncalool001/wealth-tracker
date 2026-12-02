@@ -42,6 +42,7 @@ interface TextFieldProps {
   inputMode?: 'text' | 'decimal' | 'numeric';
   step?: string;
   min?: string;
+  max?: string;
   autoFocus?: boolean;
   disabled?: boolean;
 }
@@ -59,6 +60,7 @@ export function TextField({
   inputMode,
   step,
   min,
+  max,
   autoFocus,
   disabled,
 }: TextFieldProps) {
@@ -70,6 +72,7 @@ export function TextField({
         inputMode={inputMode}
         step={step}
         min={min}
+        max={max}
         autoFocus={autoFocus}
         disabled={disabled}
         value={value}

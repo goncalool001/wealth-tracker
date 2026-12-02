@@ -1,6 +1,7 @@
 import type { AssetType } from '@/constants/finance';
 import type { AssetData, PriceQuote } from '@/types/market';
 import type { PriceHistory } from '@/services/calc/history';
+import type { IntradayHistory } from '@/services/calc/intraday';
 
 /**
  * The only abstraction the app uses to read market data. Implementations live
@@ -17,4 +18,6 @@ export interface MarketDataService {
   lookupIsin?(isin: string): Promise<{ symbol: string; name: string } | null>;
   /** Daily closes since `from` (YYYY-MM-DD), when the provider has history. */
   getHistory?(symbol: string, assetType: AssetType, from: string): Promise<PriceHistory | null>;
+  /** Prices every few minutes through the latest session, when the provider has them. */
+  getIntraday?(symbol: string, assetType: AssetType): Promise<IntradayHistory | null>;
 }

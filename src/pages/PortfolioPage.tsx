@@ -12,13 +12,13 @@ import { ChartCard } from '@/components/charts/ChartCard';
 import { AllocationDonut } from '@/components/charts/AllocationDonut';
 import { TopHoldingsBar } from '@/components/charts/TopHoldingsBar';
 import { PortfolioSummaryCards } from '@/components/portfolio/PortfolioSummaryCards';
-import { PortfolioHistory } from '@/components/portfolio/PortfolioHistory';
+import { PORTFOLIO_LINE_ID, PortfolioHistory } from '@/components/portfolio/PortfolioHistory';
 import { PortfolioBreakdown } from '@/components/portfolio/PortfolioBreakdown';
 import { PositionsTable } from '@/components/portfolio/PositionsTable';
 import { TransactionsList } from '@/components/portfolio/TransactionsList';
 import { TransactionForm } from '@/components/forms/TransactionForm';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
-import { usePortfolioHistory } from '@/hooks/useWealthHistory';
+import { usePortfolioHistory, usePortfolioLine } from '@/hooks/useWealthHistory';
 import { periodPl } from '@/services/calc/history';
 import { rangeStart } from '@/utils/chartRange';
 import { todayIso } from '@/utils/date';
@@ -47,6 +47,14 @@ export function PortfolioPage() {
   const { data: accounts } = useAccounts();
   const history = usePortfolioHistory();
   const range = useUiStore((s) => s.chartRange);
+  const line = usePortfolioLine();
+  const focused = useUiStore((s) => s.focusedHolding);
+  const setFocused = useUiStore((s) => s.setFocusedHolding);
+  // Picks a holding (again: all of them) and brings the line chart into view.
+  const selectHolding = (symbol: string) => {
+    setFocused(focused === symbol ? null : symbol);
+    document.getElementById(PORTFOLIO_LINE_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const holdingMap = useHoldingAccountMap();
   const createTx = useCreateTransaction();
   const updateTx = useUpdateTransaction();
@@ -163,7 +171,7 @@ export function PortfolioPage() {
       <div className="space-y-6">
         <PortfolioSummaryCards summary={summary} periodPl={periodPlKpi} />
 
-        <PortfolioHistory points={history.points} loading={history.isLoading} />
+        <PortfolioHistory line={line} />
 
         {hasPositions && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -171,7 +179,11 @@ export function PortfolioPage() {
               <AllocationDonut allocationByType={summary.allocationByType} />
             </ChartCard>
             <ChartCard title={t('portfolio.topHoldings')}>
-              <TopHoldingsBar positions={positions} />
+              <TopHoldingsBar
+                positions={positions}
+                selected={line.focus?.symbol ?? null}
+                onSelect={selectHolding}
+              />
             </ChartCard>
           </div>
         )}
@@ -185,6 +197,8 @@ export function PortfolioPage() {
             holdingAccountMap={holdingMap.map}
             onAssign={holdingMap.setMapping}
             accountsBySymbol={finance?.accountBalances.accountsBySymbol}
+            selected={line.focus?.symbol ?? null}
+            onSelect={selectHolding}
           />
         )}
 

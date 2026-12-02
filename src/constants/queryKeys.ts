@@ -12,4 +12,5 @@ export const queryKeys = {
   assetMetadataOverrides: (uid: string) => ['assetMetadataOverrides', uid] as const,
   price: (symbol: string) => ['price', symbol] as const,
   history: (symbol: string, from: string) => ['history', symbol, from] as const,
+  intraday: (symbol: string) => ['intraday', symbol] as const,
 } as const;

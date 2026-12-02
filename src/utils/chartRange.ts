@@ -1,12 +1,15 @@
 import { addDays, addMonths } from '@/utils/date';
 
 /** The standard finance chart ranges. */
-export const CHART_RANGES = ['1w', '1m', '3m', '6m', 'ytd', '1y', 'all'] as const;
+export const CHART_RANGES = ['1d', '1w', '1m', '3m', '6m', 'ytd', '1y', 'all'] as const;
 export type ChartRange = (typeof CHART_RANGES)[number];
 
 /** First day of a range ending `today`, or null for all time. */
 export function rangeStart(range: ChartRange, today: string): string | null {
   switch (range) {
+    // Against yesterday's close: the day's move so far.
+    case '1d':
+      return addDays(today, -1);
     case '1w':
       return addDays(today, -7);
     case '1m':

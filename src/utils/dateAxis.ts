@@ -46,3 +46,34 @@ export function dailyAxisLabels(dates: readonly string[], fmt: AxisFormatters): 
     hideOverlap: true,
   };
 }
+
+/** True for points dated to the minute (YYYY-MM-DDTHH:mm): a 1D line. */
+export const isIntraday = (dates: readonly string[]): boolean => (dates[0]?.length ?? 0) > 10;
+
+const timeOf = (value: string) => value.slice(11, 16);
+
+/**
+ * Labels for a time-of-day axis: the hours, thinned to every 2 or 3 when the
+ * line spans the whole day, so they never collide.
+ */
+export function intradayAxisLabels(dates: readonly string[]): DailyAxisLabels {
+  const hourAt = (i: number) => Number(dates[i]?.slice(11, 13));
+  const isHour = (i: number) => i > 0 && hourAt(i) !== hourAt(i - 1);
+  const hours = dates.filter((_, i) => isHour(i)).length;
+  const step = [1, 2, 3, 4, 6].find((n) => hours / n <= MAX_LABELS) ?? 6;
+  return {
+    interval: (i) => isHour(i) && hourAt(i) % step === 0,
+    formatter: (v) => `${v.slice(11, 13)}:00`,
+    hideOverlap: true,
+  };
+}
+
+/** Axis labels for a line of days or, for 1D, of times. */
+export function lineAxisLabels(dates: readonly string[], fmt: AxisFormatters): DailyAxisLabels {
+  return isIntraday(dates) ? intradayAxisLabels(dates) : dailyAxisLabels(dates, fmt);
+}
+
+/** A point's date for a tooltip: the time for a 1D line, the date otherwise. */
+export function pointLabel(value: string, formatDate: (iso: string) => string): string {
+  return value.length > 10 ? timeOf(value) : formatDate(value);
+}

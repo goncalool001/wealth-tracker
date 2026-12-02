@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { historyFromYahooChart, pickIsinMatch, quoteFromYahooChart } from './_market.js';
+import {
+  historyFromYahooChart,
+  intradayFromYahooChart,
+  pickIsinMatch,
+  quoteFromYahooChart,
+} from './_market.js';
 
 const chart = (meta: Record<string, unknown>) => ({
   chart: { result: [{ meta }], error: null },
@@ -89,5 +94,34 @@ describe('historyFromYahooChart', () => {
     expect(h?.currency).toBe('GBP');
     expect(h?.points[0]?.[1]).toBeCloseTo(5.12);
     expect(historyFromYahooChart({ chart: { result: null, error: { code: 'Not Found' } } }, 'X')).toBeNull();
+  });
+});
+
+describe('intradayFromYahooChart', () => {
+  it('reads five-minute prices and the previous close', () => {
+    const json = {
+      chart: {
+        result: [
+          {
+            meta: { currency: 'EUR', chartPreviousClose: 140.5 },
+            timestamp: [1764662400, 1764662700, 1764663000],
+            indicators: { quote: [{ close: [141, null, 141.2] }] },
+          },
+        ],
+      },
+    };
+    expect(intradayFromYahooChart(json, 'vwce.de')).toEqual({
+      symbol: 'VWCE.DE',
+      currency: 'EUR',
+      previousClose: 140.5,
+      points: [
+        [1764662400000, 141],
+        [1764663000000, 141.2],
+      ],
+    });
+  });
+
+  it('is null without prices', () => {
+    expect(intradayFromYahooChart({ chart: { result: [{ meta: {} }] } }, 'X')).toBeNull();
   });
 });

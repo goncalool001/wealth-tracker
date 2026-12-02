@@ -253,3 +253,59 @@ export async function fetchHistory(symbol: string, type: string, from: string): 
   const history = historyFromYahooChart(await res.json(), symbol);
   return history ? { ...history, symbol: symbol.toUpperCase() } : null;
 }
+
+export interface IntradayHistory {
+  symbol: string;
+  currency: string;
+  /** The previous session's close, the day's starting point. */
+  previousClose: number | null;
+  /** [epoch ms, price] every few minutes through the latest session. */
+  points: [number, number][];
+}
+
+/** Reads a Yahoo chart response (range=1d, 5-minute bars) into intraday prices. */
+export function intradayFromYahooChart(json: unknown, symbol: string): IntradayHistory | null {
+  const result = (json as { chart?: { result?: unknown[] } } | null)?.chart?.result?.[0] as
+    | {
+        meta?: { currency?: unknown; chartPreviousClose?: unknown; previousClose?: unknown };
+        timestamp?: unknown;
+        indicators?: { quote?: { close?: unknown }[] };
+      }
+    | undefined;
+  const stamps = result?.timestamp;
+  const closes = result?.indicators?.quote?.[0]?.close;
+  if (!Array.isArray(stamps) || !Array.isArray(closes)) return null;
+  let currency = typeof result?.meta?.currency === 'string' ? result.meta.currency : 'USD';
+  const scale = currency === 'GBp' || currency === 'GBX' ? 0.01 : 1;
+  if (scale !== 1) currency = 'GBP';
+  const prev = result?.meta?.chartPreviousClose ?? result?.meta?.previousClose;
+  const points: [number, number][] = [];
+  stamps.forEach((ts, i) => {
+    const close = closes[i];
+    if (typeof ts !== 'number' || typeof close !== 'number' || !Number.isFinite(close) || close <= 0) return;
+    points.push([ts * 1000, close * scale]);
+  });
+  if (points.length === 0) return null;
+  return {
+    symbol: symbol.toUpperCase(),
+    currency: currency.toUpperCase(),
+    previousClose: typeof prev === 'number' && prev > 0 ? prev * scale : null,
+    points,
+  };
+}
+
+/** Five-minute prices through the latest session. Crypto is read as its EUR pair. */
+export async function fetchIntraday(symbol: string, type: string): Promise<IntradayHistory | null> {
+  const yahooSymbol = type === 'crypto' ? `${symbol.toUpperCase()}-EUR` : symbol;
+  const res = await fetch(
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?range=1d&interval=5m`,
+    {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      },
+    },
+  );
+  if (!res.ok) return null;
+  return intradayFromYahooChart(await res.json(), symbol);
+}

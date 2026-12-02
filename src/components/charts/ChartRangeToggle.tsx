@@ -3,7 +3,7 @@ import { useUiStore } from '@/store/uiStore';
 import { CHART_RANGES } from '@/utils/chartRange';
 import { cn } from '@/utils/cn';
 
-/** The shared 1W/1M/3M/6M/YTD/1Y/All toggle for every history chart. */
+/** The shared 1D/1W/1M/3M/6M/YTD/1Y/All toggle for every history chart. */
 export function ChartRangeToggle() {
   const { t } = useTranslation();
   const range = useUiStore((s) => s.chartRange);

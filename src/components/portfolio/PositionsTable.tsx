@@ -19,6 +19,10 @@ interface PositionsTableProps {
   onAssign: (symbol: string, accountId: string | null) => void;
   /** Accounts each holding's trades name (from imports); the select then only routes the rest. */
   accountsBySymbol?: Record<string, { pinned: string[]; unpinned: boolean }>;
+  /** The holding the line chart focuses on. */
+  selected?: string | null;
+  /** Clicking a holding's name shows it alone in the line chart. */
+  onSelect?: (symbol: string) => void;
 }
 
 export function PositionsTable({
@@ -27,6 +31,8 @@ export function PositionsTable({
   holdingAccountMap,
   onAssign,
   accountsBySymbol = {},
+  selected = null,
+  onSelect,
 }: PositionsTableProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
@@ -69,15 +75,30 @@ export function PositionsTable({
               const pinnedNames = (split?.pinned ?? []).flatMap((id) => nameById.get(id) ?? []);
               const showSelect = !split || split.unpinned || pinnedNames.length === 0;
               return (
-                <tr key={p.symbol} className="border-b border-border/60 last:border-0">
+                <tr
+                  key={p.symbol}
+                  className={cn(
+                    'border-b border-border/60 last:border-0',
+                    selected === p.symbol && 'bg-surface-2/60',
+                  )}
+                >
                   <td className="px-5 py-3">
-                    <div className="max-w-[16rem] truncate font-semibold text-content" title={p.name}>
-                      {instrumentName(p.name, p.symbol)}
-                    </div>
-                    <div className="text-xs text-content-muted">
-                      {hasDistinctName(p.name, p.symbol) && <span className="mr-2">{p.symbol}</span>}
-                      {t(`assetTypes.${p.assetType}`)}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onSelect?.(p.symbol)}
+                      disabled={!onSelect}
+                      aria-pressed={selected === p.symbol}
+                      title={t('charts.showAlone')}
+                      className="group block text-left disabled:cursor-default"
+                    >
+                      <span className="block max-w-[16rem] truncate font-semibold text-content group-enabled:group-hover:underline">
+                        {instrumentName(p.name, p.symbol)}
+                      </span>
+                      <span className="block text-xs text-content-muted">
+                        {hasDistinctName(p.name, p.symbol) && <span className="mr-2">{p.symbol}</span>}
+                        {t(`assetTypes.${p.assetType}`)}
+                      </span>
+                    </button>
                   </td>
                   <td className="px-5 py-3 text-right tabular-nums text-content">
                     {fmt.number(p.quantity, 4)}

@@ -44,13 +44,15 @@ interface ChartProps {
   /** Pixel height, or a CSS height like '100%' to fill a flex parent. */
   height?: number | string;
   className?: string;
+  /** ECharts event handlers by event name (e.g. click). */
+  onEvents?: Record<string, (params: unknown) => void>;
 }
 
 /**
  * Thin wrapper around ECharts (modular build). Consumers build themed options
  * with useChartTheme, so toggling light/dark rebuilds the option and re-renders.
  */
-export function Chart({ option: rawOption, height = 280, className }: ChartProps) {
+export function Chart({ option: rawOption, height = 280, className, onEvents }: ChartProps) {
   const fill = typeof height === 'string';
   const option = useMemo<EChartsOption>(
     () => ({ ...rawOption, textStyle: { fontFamily: CHART_FONT, ...(rawOption.textStyle as object) } }),
@@ -79,6 +81,7 @@ export function Chart({ option: rawOption, height = 280, className }: ChartProps
             echarts={echarts}
             option={option}
             notMerge
+            onEvents={onEvents}
             style={{ height: pxHeight, width: '100%' }}
             opts={{ renderer: 'svg' }}
           />
@@ -92,6 +95,7 @@ export function Chart({ option: rawOption, height = 280, className }: ChartProps
       echarts={echarts}
       option={option}
       notMerge
+      onEvents={onEvents}
       style={{ height, width: '100%' }}
       opts={{ renderer: 'svg' }}
       className={className}

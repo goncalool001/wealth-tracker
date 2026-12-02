@@ -1,4 +1,5 @@
 import type { LoanEvent, LoanTerms } from '@/types/account';
+import { daysBetweenIso } from '@/utils/date';
 
 /**
  * Amortising-loan schedule ("método francês"): each month the interest is
@@ -179,9 +180,25 @@ export function simulateLoan(
   return steps;
 }
 
-/** Balance on `date` from a simulation; before the stated date, the stated balance. */
+/**
+ * Owed on a day before the stated balance. Nothing before the loan started;
+ * from the start, what was borrowed eases in a straight line down to the
+ * stated balance (the payments in between aren't known). Without a start date,
+ * the stated balance.
+ */
+export function balanceBefore(start: LoanStart, date: string): number {
+  const { startDate, originalAmount, balanceDate } = start.terms;
+  if (!startDate) return start.balance;
+  if (date < startDate) return 0;
+  const span = daysBetweenIso(startDate, balanceDate);
+  if (originalAmount === undefined || span <= 0) return start.balance;
+  const done = Math.min(span, daysBetweenIso(startDate, date));
+  return cents(originalAmount + ((start.balance - originalAmount) * done) / span);
+}
+
+/** Balance on `date` from a simulation; before the stated date, see `balanceBefore`. */
 export function balanceOn(start: LoanStart, steps: readonly LoanStep[], date: string): number {
-  let balance = start.balance;
+  let balance = date < start.terms.balanceDate ? balanceBefore(start, date) : start.balance;
   for (const step of steps) {
     if (step.date > date) break;
     balance = step.balance;

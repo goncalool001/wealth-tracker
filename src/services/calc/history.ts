@@ -159,10 +159,31 @@ export function holdingPeriodPl(
   start: string | null,
   liveValueEur: number,
 ): { pl: number; pct: number | null } | null {
+  const points = holdingHistory(transactions, symbol, histories, today, liveValueEur);
+  return points.length > 0 ? periodPl(points, start) : null;
+}
+
+/**
+ * One holding's value and cost for every day since its first trade, rebuilt
+ * like the whole portfolio's; today's point takes its live value (and cost).
+ */
+export function holdingHistory(
+  transactions: readonly Transaction[],
+  symbol: string,
+  histories: ReadonlyMap<string, PriceHistory>,
+  today: string,
+  liveValueEur: number,
+  liveCostEur?: number,
+): PortfolioHistoryPoint[] {
   const own = transactions.filter((tx) => tx.symbol.toUpperCase() === symbol.toUpperCase());
   const points = reconstructPortfolioHistory(own, histories, today);
   const last = points[points.length - 1];
-  if (!last) return null;
-  if (last.date === today) points[points.length - 1] = { ...last, marketValue: liveValueEur };
-  return periodPl(points, start);
+  if (last?.date === today) {
+    points[points.length - 1] = {
+      ...last,
+      marketValue: liveValueEur,
+      totalCost: liveCostEur ?? last.totalCost,
+    };
+  }
+  return points;
 }

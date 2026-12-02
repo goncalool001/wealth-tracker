@@ -7,7 +7,13 @@ import { NetWorthLead, type LeadRow, type NetWorthChange } from '@/components/da
 import { GoalsOverview } from '@/components/dashboard/GoalsOverview';
 import { CashFlowCard, type TradeMonth } from '@/components/dashboard/CashFlowCard';
 import { PortfolioOverview } from '@/components/dashboard/PortfolioOverview';
-import { useNetWorthHistory, usePortfolioHistory } from '@/hooks/useWealthHistory';
+import {
+  intradayLine,
+  useIntradayHistories,
+  useNetWorthHistory,
+  usePortfolioHistory,
+  usePortfolioLine,
+} from '@/hooks/useWealthHistory';
 import { useDerivedFinance } from '@/hooks/useDerivedFinance';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useFormatters } from '@/hooks/useFormatters';
@@ -35,6 +41,8 @@ export function DashboardPage() {
   const portfolioHistory = usePortfolioHistory();
   const { data: transactions } = useTransactions();
   const range = useUiStore((s) => s.chartRange);
+  const line = usePortfolioLine();
+  const intraday = useIntradayHistories(range === '1d');
   const today = todayIso();
 
   const { netWorth, goals, loans } = finance;
@@ -43,10 +51,6 @@ export function DashboardPage() {
 
   const netWorthPoints = useMemo(
     () => history.points.map((p) => ({ date: p.date, value: p.netWorth })),
-    [history.points],
-  );
-  const portfolioPoints = useMemo(
-    () => history.points.map((p) => ({ date: p.date, value: p.portfolio })),
     [history.points],
   );
 
@@ -60,14 +64,16 @@ export function DashboardPage() {
           pct: pctChange(netWorth.netWorthEur, baseline.value),
         }
       : null;
-  const netWorthInRange = useMemo(
-    () => pointsInRange(netWorthPoints, range, today),
-    [netWorthPoints, range, today],
-  );
-  const portfolioInRange = useMemo(
-    () => pointsInRange(portfolioPoints, range, today),
-    [portfolioPoints, range, today],
-  );
+  // 1D follows the day every five minutes, once trading has begun: the
+  // portfolio moves, cash and debt hold still.
+  const netWorthInRange = useMemo(() => {
+    if (range === '1d') {
+      const offset = netWorth.netWorthEur - summary.totalValueEur;
+      const day = intradayLine(finance.portfolio.positions, intraday, today);
+      if (day.length >= 2) return day.map((p) => ({ date: p.date, value: p.value + offset }));
+    }
+    return pointsInRange(netWorthPoints, range, today);
+  }, [netWorthPoints, range, today, intraday, netWorth.netWorthEur, summary.totalValueEur, finance.portfolio.positions]);
 
   // Every month from the first trade (at least six) to this one, newest first,
   // known without a Monthly entry: net invested from trades and capital repaid
@@ -181,7 +187,7 @@ export function DashboardPage() {
         netWorthEur={netWorth.netWorthEur}
         change={change}
         points={netWorthInRange}
-        cashAssumedBefore={history.cashAssumedBefore}
+        cashAssumedBefore={range === '1d' ? null : history.cashAssumedBefore}
         loading={loading}
         rows={rows}
       />
@@ -192,13 +198,7 @@ export function DashboardPage() {
       </div>
 
       {finance.portfolio.positions.length > 0 && (
-        <PortfolioOverview
-          points={portfolioInRange}
-          positions={finance.portfolio.positions}
-          valueEur={summary.totalValueEur}
-          pl={investedPl}
-          holdingPl={holdingPl}
-        />
+        <PortfolioOverview line={line} positions={finance.portfolio.positions} holdingPl={holdingPl} />
       )}
     </div>
   );

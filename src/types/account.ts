@@ -70,6 +70,11 @@ export interface LoanTerms {
    * from here, so what has already been repaid counts.
    */
   originalAmount?: number;
+  /**
+   * When the money was borrowed, when known. Before it the loan owed nothing,
+   * so the net worth history doesn't carry today's debt back before it existed.
+   */
+  startDate?: string;
   /** Date of the stated `balance` (after any instalment charged that day). */
   balanceDate: string;
   events: LoanEvent[];

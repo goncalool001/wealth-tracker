@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, LineChart as LineChartIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { EChartsOption } from 'echarts';
@@ -8,31 +8,35 @@ import { ChartRangeToggle } from '@/components/charts/ChartRangeToggle';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useUiStore } from '@/store/uiStore';
-import { todayIso } from '@/utils/date';
-import { pointsInRange } from '@/utils/chartRange';
 import { cn } from '@/utils/cn';
 import { hexAlpha } from '@/utils/color';
-import type { PortfolioHistoryPoint } from '@/services/calc/history';
+import { formatSigned } from '@/utils/format';
+import { hasDistinctName, instrumentName } from '@/utils/instrument';
+import type { PortfolioLine } from '@/hooks/useWealthHistory';
+import { AllHoldingsButton } from '@/components/portfolio/AllHoldingsButton';
 import { ForceUpdateButton } from '@/components/common/ForceUpdateButton';
 import { Skeleton } from '@/components/common/Skeleton';
-import { dailyAxisLabels } from '@/utils/dateAxis';
+import { lineAxisLabels, pointLabel } from '@/utils/dateAxis';
+
+export const PORTFOLIO_LINE_ID = 'portfolio-line';
 
 interface PortfolioHistoryProps {
-  /** One point per day since the first trade (see usePortfolioHistory). */
-  points: PortfolioHistoryPoint[];
-  loading?: boolean;
+  /** The line for the chosen range: the whole portfolio or one holding (see usePortfolioLine). */
+  line: PortfolioLine;
 }
 
-export function PortfolioHistory({ points, loading }: PortfolioHistoryProps) {
+export function PortfolioHistory({ line }: PortfolioHistoryProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   const theme = useChartTheme();
   const range = useUiStore((s) => s.chartRange);
   const [open, setOpen] = useState(true);
+  const { points: rows, focus, pl, isLoading: loading } = line;
 
-  const rows = useMemo(() => {
-    return pointsInRange(points, range, todayIso());
-  }, [points, range]);
+  // Picking a holding opens the chart to show it.
+  useEffect(() => {
+    if (focus) setOpen(true);
+  }, [focus]);
 
   const option: EChartsOption = useMemo(() => {
     const dates = rows.map((r) => r.date);
@@ -56,7 +60,7 @@ export function PortfolioHistory({ points, loading }: PortfolioHistoryProps) {
         textStyle: { color: theme.text },
         formatter: (params) => {
           const arr = Array.isArray(params) ? params : [params];
-          const date = arr.length > 0 ? fmt.date(String(arr[0].name)) : '';
+          const date = arr.length > 0 ? pointLabel(String(arr[0].name), fmt.date) : '';
           const lines = arr
             .map((p) => {
               const v = typeof p.value === 'number' ? p.value : 0;
@@ -70,7 +74,7 @@ export function PortfolioHistory({ points, loading }: PortfolioHistoryProps) {
         type: 'category',
         data: dates,
         boundaryGap: false,
-        axisLabel: { color: theme.textMuted, ...dailyAxisLabels(dates, fmt) },
+        axisLabel: { color: theme.textMuted, ...lineAxisLabels(dates, fmt) },
         axisLine: { lineStyle: { color: theme.axisLine } },
         axisTick: { show: false },
       },
@@ -116,16 +120,21 @@ export function PortfolioHistory({ points, loading }: PortfolioHistoryProps) {
   }, [rows, theme, fmt, t]);
 
   return (
-    <Card className="p-5">
+    <Card className="scroll-mt-20 p-5" id={PORTFOLIO_LINE_ID}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-2 font-semibold text-content"
+          className="flex min-w-0 items-center gap-2 font-semibold text-content"
           aria-expanded={open}
         >
-          <ChevronDown className={cn('h-4 w-4 transition', open ? '' : '-rotate-90')} />
-          {t('charts.portfolioTitle')}
+          <ChevronDown className={cn('h-4 w-4 shrink-0 transition', open ? '' : '-rotate-90')} />
+          <span className="truncate">
+            {focus ? instrumentName(focus.name, focus.symbol) : t('charts.portfolioTitle')}
+          </span>
+          {focus && hasDistinctName(focus.name, focus.symbol) && (
+            <span className="text-xs font-normal text-content-subtle">{focus.symbol}</span>
+          )}
         </button>
         {open && (
           <div className="flex items-center gap-2">
@@ -134,6 +143,28 @@ export function PortfolioHistory({ points, loading }: PortfolioHistoryProps) {
           </div>
         )}
       </div>
+
+      {open && focus && (
+        // One holding: its value now and what it made over the range.
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm">
+            <span className="text-lg font-semibold tracking-tight text-content">{fmt.currency(line.valueEur)}</span>
+            {pl && (
+              <span
+                className={cn(
+                  'ml-2 font-medium',
+                  Math.abs(pl.pl) < 0.005 ? 'text-content-muted' : pl.pl > 0 ? 'text-positive' : 'text-negative',
+                )}
+              >
+                {formatSigned(pl.pl, (v) => fmt.currency(v))}
+                {pl.pct !== null && ` (${formatSigned(pl.pct, (v) => fmt.percent(v))})`}
+              </span>
+            )}{' '}
+            <span className="text-content-subtle">{t(`charts.period.${range}`)}</span>
+          </p>
+          <AllHoldingsButton />
+        </div>
+      )}
 
       {open &&
         (loading && rows.length < 2 ? (

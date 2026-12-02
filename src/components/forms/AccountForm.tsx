@@ -32,6 +32,7 @@ interface FormErrors {
   instalment?: string;
   paymentDay?: string;
   originalAmount?: string;
+  startDate?: string;
 }
 
 const isNumber = (value: string) => value.trim() !== '' && !Number.isNaN(Number(value));
@@ -59,6 +60,7 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
   const [originalAmount, setOriginalAmount] = useState(
     loan?.originalAmount ? String(loan.originalAmount) : '',
   );
+  const [startDate, setStartDate] = useState(loan?.startDate ?? '');
 
   const isInvestment = INVESTED_ACCOUNT_TYPES.includes(type);
   const isLoan = type === 'loan';
@@ -99,6 +101,7 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
       if (originalAmount.trim() !== '' && (!isNumber(originalAmount) || Number(originalAmount) <= 0)) {
         nextErrors.originalAmount = t('validation.number');
       }
+      if (startDate && startDate > balanceDate) nextErrors.startDate = t('accounts.loan.startAfterBalance');
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -116,6 +119,7 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
               : 1,
           prepaymentMode,
           ...(originalAmount.trim() !== '' ? { originalAmount: Number(originalAmount) } : {}),
+          ...(startDate ? { startDate } : {}),
           balanceDate,
           // Logged repayments and statement balances are kept across edits.
           events: loan?.events ?? [],
@@ -261,19 +265,30 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
             />
           </div>
           <p className="-mt-2 text-xs text-content-subtle">{t('accounts.loan.instalmentHint')}</p>
-          <TextField
-            id="loan-original"
-            label={t('accounts.loan.originalAmount')}
-            value={originalAmount}
-            onChange={setOriginalAmount}
-            type="number"
-            inputMode="decimal"
-            step="0.01"
-            min="0"
-            placeholder="0.00"
-            error={errors.originalAmount}
-            hint={t('accounts.loan.originalAmountHint')}
-          />
+          <div className="grid grid-cols-2 gap-4">
+            <TextField
+              id="loan-original"
+              label={t('accounts.loan.originalAmount')}
+              value={originalAmount}
+              onChange={setOriginalAmount}
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              error={errors.originalAmount}
+            />
+            <TextField
+              id="loan-start"
+              label={t('accounts.loan.startDate')}
+              value={startDate}
+              onChange={setStartDate}
+              type="date"
+              max={balanceDate}
+              error={errors.startDate}
+            />
+          </div>
+          <p className="-mt-2 text-xs text-content-subtle">{t('accounts.loan.startHint')}</p>
           {hasInstalment && (
             <SelectField
               id="loan-mode"

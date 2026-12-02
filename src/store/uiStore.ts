@@ -27,6 +27,8 @@ interface UiState {
   geoView: GeoView;
   /** Dashboard card averages window, not persisted. */
   dashboardWindow: DashboardWindow;
+  /** The holding the portfolio line charts focus on (null = all), not persisted. */
+  focusedHolding: string | null;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   setLanguage: (language: Language) => void;
@@ -36,6 +38,7 @@ interface UiState {
   setChartRange: (range: ChartRange) => void;
   setGeoView: (view: GeoView) => void;
   setDashboardWindow: (window: DashboardWindow) => void;
+  setFocusedHolding: (symbol: string | null) => void;
 }
 
 const prefersDark = () =>
@@ -53,6 +56,7 @@ export const useUiStore = create<UiState>()(
       chartRange: '3m',
       geoView: 'chart',
       dashboardWindow: 3,
+      focusedHolding: null,
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setLanguage: (language) => set({ language }),
@@ -62,6 +66,7 @@ export const useUiStore = create<UiState>()(
       setChartRange: (chartRange) => set({ chartRange }),
       setGeoView: (geoView) => set({ geoView }),
       setDashboardWindow: (dashboardWindow) => set({ dashboardWindow }),
+      setFocusedHolding: (focusedHolding) => set({ focusedHolding }),
     }),
     {
       name: 'wt-theme',

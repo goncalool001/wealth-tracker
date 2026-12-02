@@ -269,7 +269,13 @@ Scope decisions: **client-first + scaffold server** (charts + on-open snapshots 
 
 **Visual enhancements (Prompt B) — all 4 phases complete.**
 
-#### Deferred (with reason)
+#### Done 2026-12-02
+- [x] **Focus the line charts on one holding.** Clicking a holding (Dashboard "Largest holdings", Portfolio Top Holdings bars, Holdings table) shows it alone in the line chart with its value, cost and range P/L; "All holdings" (or clicking it again) returns to the whole portfolio. `usePortfolioLine` + `holdingHistory`.
+- [x] **1D range** on every line chart: the day's change vs yesterday's close; the line follows today's 5-minute prices (`/api/history?interval=intraday`, Yahoo) once trading has begun.
+- [x] **Loan start date** (`LoanTerms.startDate`): no debt before it; from it, the original amount eases down to the stated balance, so net worth history no longer goes negative before the loan existed.
+- [x] **Top industries** only shows when industries describe at least half the portfolio (fund data has sectors, not industries).
+
+## Deferred (with reason)
 - incomeBreakdown editor UI (field + storage exist; income entered as a single total)
 - IncomeExpenseChart "stacks to income" visual is imperfect for overspend (negative-savings) months — figures are correct in cards/list/tooltip; chart redesign deferred
 - migrateMonthly: a mid-loop write failure on retry can mis-seed the chain for remaining months (rare; recoverable by editing) — left best-effort

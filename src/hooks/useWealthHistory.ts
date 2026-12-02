@@ -9,10 +9,21 @@ import { useAccountSnapshots } from '@/hooks/useAccountSnapshots';
 import { useMonthly } from '@/hooks/useMonthly';
 import {
   cashOnDate,
+  holdingHistory,
+  periodPl,
   reconstructPortfolioHistory,
   type PortfolioHistoryPoint,
   type PriceHistory,
 } from '@/services/calc/history';
+import {
+  intradayValue,
+  startOfLocalDay,
+  type IntradayHistory,
+  type IntradayPoint,
+} from '@/services/calc/intraday';
+import type { Position } from '@/services/calc/portfolio';
+import { pointsInRange, rangeStart } from '@/utils/chartRange';
+import { useUiStore } from '@/store/uiStore';
 import { toEur } from '@/utils/fx';
 import { balanceOn } from '@/services/calc/loan';
 import { cashRecordDates, totalCashOn } from '@/services/calc/cashBalances';
@@ -177,4 +188,110 @@ export function useNetWorthHistory(): NetWorthHistoryResult {
       isLoading: portfolio.isLoading,
     };
   }, [portfolio.points, portfolio.isLoading, finance, snapshots, accountSnapshots, monthly, accounts]);
+}
+
+const FIVE_MINUTES = 5 * 60_000;
+
+/**
+ * Today's prices every five minutes for each holding, fetched only while the
+ * 1D range is chosen, refreshed every five minutes.
+ */
+export function useIntradayHistories(enabled: boolean): ReadonlyMap<string, IntradayHistory> {
+  const { finance } = useDerivedFinance();
+  const getIntraday = marketDataService.getIntraday;
+  const held = finance.portfolio.positions.filter((p) => p.assetType !== 'cash' && p.quantity > 0);
+  const results = useQueries({
+    queries: held.map((p) => ({
+      queryKey: queryKeys.intraday(p.symbol.toUpperCase()),
+      queryFn: () => (getIntraday ? getIntraday(p.symbol, p.assetType) : null),
+      enabled: enabled && Boolean(getIntraday),
+      staleTime: FIVE_MINUTES,
+      refetchInterval: enabled ? FIVE_MINUTES : (false as const),
+      retry: 1,
+    })),
+  });
+  const stamp = results.map((r) => r.dataUpdatedAt).join(',');
+  const symbols = held.map((p) => p.symbol.toUpperCase()).join(',');
+  return useMemo(() => {
+    const map = new Map<string, IntradayHistory>();
+    results.forEach((r) => {
+      if (r.data) map.set(r.data.symbol.toUpperCase(), r.data);
+    });
+    return map;
+    // `results` is read through `stamp`, which changes whenever any series does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stamp, symbols]);
+}
+
+/** The holdings' value through today, or [] before anything has traded today. */
+export function intradayLine(
+  positions: readonly Position[],
+  histories: ReadonlyMap<string, IntradayHistory>,
+  today: string,
+): IntradayPoint[] {
+  const holdings = positions
+    .filter((p) => p.assetType !== 'cash')
+    .map((p) => ({ symbol: p.symbol, quantity: p.quantity, liveValueEur: p.marketValueEur }));
+  return intradayValue(holdings, histories, toEur, startOfLocalDay(today));
+}
+
+export interface PortfolioLine {
+  /** The points within the chosen range (through the day for 1D, once trading has begun). */
+  points: PortfolioHistoryPoint[];
+  /** The holding the line focuses on, or null for the whole portfolio. */
+  focus: Position | null;
+  /** Value now (EUR). */
+  valueEur: number;
+  /** P/L over the chosen range (all time: the total P/L), or null when unknown. */
+  pl: { pl: number; pct: number | null } | null;
+  isLoading: boolean;
+}
+
+/**
+ * What the portfolio line charts show for the chosen range: the whole
+ * portfolio, or the one holding picked (clicking it anywhere), with its value
+ * and its P/L over the range.
+ */
+export function usePortfolioLine(): PortfolioLine {
+  const history = usePortfolioHistory();
+  const { data: transactions } = useTransactions();
+  const { finance } = useDerivedFinance();
+  const range = useUiStore((s) => s.chartRange);
+  const focusedSymbol = useUiStore((s) => s.focusedHolding);
+  const intraday = useIntradayHistories(range === '1d');
+  const { positions, summary } = finance.portfolio;
+
+  return useMemo(() => {
+    const today = todayIso();
+    const focus = positions.find((p) => p.symbol === focusedSymbol) ?? null;
+    const daily = focus
+      ? holdingHistory(
+          transactions ?? [],
+          focus.symbol,
+          history.histories,
+          today,
+          focus.marketValueEur,
+          focus.costBasisEur,
+        )
+      : history.points;
+    const valueEur = focus ? focus.marketValueEur : summary.totalValueEur;
+    const pl =
+      range === 'all'
+        ? focus
+          ? { pl: focus.plEur, pct: focus.plPct }
+          : { pl: summary.totalPlEur, pct: summary.totalPlPct }
+        : daily.length > 0
+          ? periodPl(daily, rangeStart(range, today))
+          : null;
+
+    let points = pointsInRange(daily, range, today);
+    if (range === '1d') {
+      const cost = focus ? focus.costBasisEur : summary.totalCostEur;
+      const line = intradayLine(focus ? [focus] : positions, intraday, today);
+      if (line.length >= 2) {
+        points = line.map((p) => ({ date: p.date, marketValue: p.value, totalCost: cost, netFlow: 0 }));
+      }
+    }
+    return { points, focus, valueEur, pl, isLoading: history.isLoading };
+  }, [history, transactions, positions, summary, range, focusedSymbol, intraday]);
 }

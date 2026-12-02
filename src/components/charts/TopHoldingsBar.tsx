@@ -12,9 +12,13 @@ const shorten = (s: string) => (s.length > MAX_NAME ? `${s.slice(0, MAX_NAME - 1
 interface TopHoldingsBarProps {
   positions: Position[];
   limit?: number;
+  /** The holding the line chart focuses on; the other bars fade. */
+  selected?: string | null;
+  /** Clicking a bar or its name picks that holding (again: all of them). */
+  onSelect?: (symbol: string) => void;
 }
 
-export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
+export function TopHoldingsBar({ positions, limit = 6, selected = null, onSelect }: TopHoldingsBarProps) {
   const theme = useChartTheme();
   const fmt = useFormatters();
 
@@ -45,6 +49,7 @@ export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
     yAxis: {
       type: 'category',
       data: top.map((p) => p.symbol),
+      triggerEvent: Boolean(onSelect),
       axisLabel: {
         // The instrument's name, with its symbol underneath.
         formatter: (symbol: string) => {
@@ -76,13 +81,28 @@ export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
             return holding ? `${value} (${holding.allocationPct.toFixed(0)}%)` : value;
           },
         },
+        cursor: onSelect ? 'pointer' : 'default',
         data: top.map((p) => ({
           value: Math.round(p.marketValueEur * 100) / 100,
-          itemStyle: { color: theme.ramp[ASSET_TYPE_RAMP_INDEX[p.assetType]] },
+          itemStyle: {
+            color: theme.ramp[ASSET_TYPE_RAMP_INDEX[p.assetType]],
+            opacity: selected && selected !== p.symbol ? 0.35 : 1,
+          },
         })),
       },
     ],
   };
 
-  return <Chart option={option} height={300} />;
+  const onEvents = onSelect
+    ? {
+        click: (params: unknown) => {
+          const e = params as { componentType?: string; dataIndex?: number; value?: unknown };
+          const symbol =
+            e.componentType === 'yAxis' ? String(e.value) : top[e.dataIndex ?? -1]?.symbol;
+          if (symbol) onSelect(symbol);
+        },
+      }
+    : undefined;
+
+  return <Chart option={option} height={300} onEvents={onEvents} />;
 }

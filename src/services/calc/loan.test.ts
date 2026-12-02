@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  balanceBefore,
   balanceOn,
   instalmentToClearBy,
   capitalRepaidByMonth,
@@ -150,5 +151,36 @@ describe('loan schedule', () => {
     expect(
       capitalRepaidByMonth(simulateLoan(family, '2027-02-01'), '2027-02-01').get('2027-01'),
     ).toBe(200);
+  });
+});
+
+describe('balance before the stated date', () => {
+  // The car loan: 6788.48 borrowed on 15 Feb 2026, 3416.81 owed on 3 Nov 2026.
+  const started: LoanStart = {
+    balance: 3416.81,
+    terms: terms({ startDate: '2026-02-15', originalAmount: 6788.48 }),
+  };
+
+  it('owes nothing before the loan started', () => {
+    expect(balanceBefore(started, '2026-02-14')).toBe(0);
+    expect(balanceOn(started, [], '2025-07-01')).toBe(0);
+  });
+
+  it('runs from the amount borrowed down to the stated balance', () => {
+    expect(balanceBefore(started, '2026-02-15')).toBe(6788.48);
+    expect(balanceBefore(started, '2026-11-03')).toBe(3416.81);
+    const mid = balanceBefore(started, '2026-06-25');
+    expect(mid).toBeLessThan(6788.48);
+    expect(mid).toBeGreaterThan(3416.81);
+  });
+
+  it('holds the stated balance from the start when the amount borrowed is unknown', () => {
+    const noOriginal: LoanStart = { balance: 1500, terms: terms({ startDate: '2026-03-01' }) };
+    expect(balanceBefore(noOriginal, '2026-02-28')).toBe(0);
+    expect(balanceBefore(noOriginal, '2026-05-01')).toBe(1500);
+  });
+
+  it('carries the stated balance back without a start date', () => {
+    expect(balanceOn(car, [], '2020-01-01')).toBe(3416.81);
   });
 });

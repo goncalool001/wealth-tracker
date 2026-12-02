@@ -3,10 +3,10 @@ import { Chart } from '@/components/charts/Chart';
 import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import { hexAlpha } from '@/utils/color';
-import { dailyAxisLabels } from '@/utils/dateAxis';
+import { lineAxisLabels, pointLabel } from '@/utils/dateAxis';
 
 export interface TrendPoint {
-  /** YYYY-MM-DD */
+  /** YYYY-MM-DD, or YYYY-MM-DDTHH:mm for a 1D line. */
   date: string;
   value: number;
 }
@@ -35,7 +35,7 @@ export function TrendChart({ points, area = false, colorIndex = 0, height = 280 
         const arr = Array.isArray(p) ? p : [p];
         const d = arr[0];
         const v = typeof d.value === 'number' ? d.value : 0;
-        return `${fmt.date(String(d.name))}<br/><b>${fmt.currency(v)}</b>`;
+        return `${pointLabel(String(d.name), fmt.date)}<br/><b>${fmt.currency(v)}</b>`;
       },
     },
     xAxis: {
@@ -44,7 +44,7 @@ export function TrendChart({ points, area = false, colorIndex = 0, height = 280 
       boundaryGap: false,
       axisLabel: {
         color: theme.textMuted,
-        ...dailyAxisLabels(points.map((p) => p.date), fmt),
+        ...lineAxisLabels(points.map((p) => p.date), fmt),
       },
       axisLine: { lineStyle: { color: theme.axisLine } },
       axisTick: { show: false },

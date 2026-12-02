@@ -19,6 +19,9 @@ interface PortfolioBreakdownProps {
   holdings: MetadataHolding[];
 }
 
+/** Share of the portfolio (%) industries must describe before they get a chart. */
+const MIN_INDUSTRY_COVERAGE = 50;
+
 export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
@@ -33,6 +36,11 @@ export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
   const contributors = useMemo(() => exposureContributors(holdings, metadata), [holdings, metadata]);
 
   const total = holdings.reduce((s, h) => s + h.marketValue, 0);
+  // Industries are the finer split inside a sector (Semiconductors inside
+  // Technology). Fund data only lists sectors, so industries come from single
+  // stocks and crypto alone: shown only when they describe most of the portfolio.
+  const industryCoverage = exposure.industries.reduce((s, i) => s + i.weight, 0);
+  const showIndustries = industryCoverage >= MIN_INDUSTRY_COVERAGE;
   const lookingUp =
     missing.length > 0 && missing.every((h) => pending.has(h.symbol.toUpperCase()));
   const missingWeight = total > 0 ? (missing.reduce((s, h) => s + h.marketValue, 0) / total) * 100 : 0;
@@ -83,9 +91,7 @@ export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
         </div>
       )}
 
-      {/* ETF data has sectors but no industries: an all-ETF portfolio has none
-          to show, so the sector chart takes the full width instead. */}
-      {exposure.industries.length > 0 ? (
+      {showIndustries ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard title={t('breakdown.sectors')}>
             <SectorDonut sectors={exposure.sectors} contributors={contributors.sectors} />
