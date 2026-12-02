@@ -85,25 +85,78 @@ export function summariseInstruments(
   return [...rows.values()].sort((a, b) => b.trades - a.trades);
 }
 
-/** Trades → transactions for one account, skipping any already imported. */
+/** Existing transaction fields used to recognise a trade that is already recorded. */
+export type ExistingTrade = Pick<
+  Transaction,
+  'symbol' | 'isin' | 'date' | 'side' | 'quantity' | 'price' | 'currency' | 'externalId'
+>;
+
+const QTY_TOLERANCE = 1e-6;
+const PRICE_TOLERANCE = 0.01; // 1%: brokers round prices differently
+
+/** Whether an existing transaction records the same trade (instrument, day, side, quantity, price). */
+function sameTrade(
+  existing: ExistingTrade,
+  trade: { symbol: string; isin?: string; date: string; side: string; quantity: number; price: number },
+): boolean {
+  const sameInstrument =
+    existing.symbol.toUpperCase() === trade.symbol ||
+    (!!existing.isin && !!trade.isin && existing.isin.toUpperCase() === trade.isin);
+  return (
+    sameInstrument &&
+    existing.date === trade.date &&
+    existing.side === trade.side &&
+    Math.abs(existing.quantity - trade.quantity) <= Math.max(QTY_TOLERANCE, trade.quantity * 1e-4) &&
+    Math.abs(existing.price - trade.price) <= trade.price * PRICE_TOLERANCE
+  );
+}
+
+export interface ImportPlan {
+  transactions: CreateInput<Transaction>[];
+  /** Trades this broker id was already imported with. */
+  alreadyImported: number;
+  /** Trades matching an existing transaction by instrument, day, side, quantity and price. */
+  alreadyRecorded: number;
+}
+
+/**
+ * Trades → transactions for one account, leaving out any that already exist:
+ * first by the broker's own trade id, then by matching an existing
+ * transaction on instrument, day, side, quantity and price (a trade entered by
+ * hand, or imported from another export). Each existing transaction can match
+ * only one trade, so two identical buys on one day stay two.
+ */
 export function toTransactions(
   result: BrokerParseResult,
   instruments: InstrumentRow[],
   accountId: string,
-  importedIds: ReadonlySet<string>,
-): { transactions: CreateInput<Transaction>[]; duplicates: number } {
+  existing: readonly ExistingTrade[],
+): ImportPlan {
   const byKey = new Map(instruments.map((i) => [i.instrumentKey, i]));
+  const importedIds = new Set(existing.flatMap((tx) => (tx.externalId ? [tx.externalId] : [])));
+  // Candidates for a content match: anything not already claimed by an id match.
+  const unmatched = existing.filter((tx) => !tx.externalId || !result.trades.some((t) => t.externalId === tx.externalId));
+  const used = new Set<number>();
   const transactions: CreateInput<Transaction>[] = [];
-  let duplicates = 0;
+  let alreadyImported = 0;
+  let alreadyRecorded = 0;
   for (const t of result.trades) {
     if (importedIds.has(t.externalId)) {
-      duplicates += 1;
+      alreadyImported += 1;
       continue;
     }
     const inst = byKey.get(t.instrumentKey);
     const symbol = (inst?.symbol || t.symbol).trim().toUpperCase();
     if (!symbol) continue;
     const isin = (inst?.isin ?? t.isin)?.trim().toUpperCase();
+    const match = unmatched.findIndex(
+      (tx, i) => !used.has(i) && sameTrade(tx, { symbol, isin, date: t.date, side: t.side, quantity: t.quantity, price: t.price }),
+    );
+    if (match !== -1) {
+      used.add(match);
+      alreadyRecorded += 1;
+      continue;
+    }
     transactions.push({
       symbol,
       name: t.name,
@@ -119,5 +172,5 @@ export function toTransactions(
       externalId: t.externalId,
     });
   }
-  return { transactions, duplicates };
+  return { transactions, alreadyImported, alreadyRecorded };
 }

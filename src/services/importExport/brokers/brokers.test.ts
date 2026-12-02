@@ -240,8 +240,9 @@ describe('Trade Republic', () => {
     const unresolved = rows.find((i) => i.instrumentKey === 'US0000000001');
     expect(unresolved?.symbol).toBe('');
 
-    const { transactions, duplicates } = toTransactions(r, rows, 'acc-tr', new Set(['tr:t1']));
-    expect(duplicates).toBe(1);
+    const existing = [{ symbol: 'VWCE.AS', isin: 'IE00BK5BQT80', date: '2026-08-24', side: 'buy' as const, quantity: 0.003563, price: 165.56, currency: 'EUR' as const, externalId: 'tr:t1' }];
+    const { transactions, alreadyImported } = toTransactions(r, rows, 'acc-tr', existing);
+    expect(alreadyImported).toBe(1);
     // The unresolved stock has no symbol, so it is left out.
     expect(transactions).toHaveLength(1);
     expect(transactions[0]).toMatchObject({
@@ -250,5 +251,40 @@ describe('Trade Republic', () => {
       externalId: 'tr:t3',
       side: 'sell',
     });
+  });
+
+  it('recognises a trade already recorded by hand, by instrument, day, side, quantity and price', () => {
+    const r = parseTradeRepublicCsv(csv);
+    const rows = summariseInstruments(r, []);
+    const manual = (over: Record<string, unknown>) => ({
+      symbol: 'VWCE.DE',
+      date: '2026-09-03',
+      side: 'sell' as const,
+      quantity: 0.001,
+      price: 170.4, // within 1% of the export's 170
+      currency: 'EUR' as const,
+      ...over,
+    });
+    // Matches the sell (t3); the buy on 24 Aug has no counterpart.
+    const plan = toTransactions(r, rows, 'acc', [manual({})]);
+    expect(plan.alreadyRecorded).toBe(1);
+    expect(plan.transactions.map((t) => t.externalId)).toEqual(['tr:t1']);
+
+    // A different day, quantity or a price off by more than 1% is a different trade.
+    for (const over of [{ date: '2026-09-04' }, { quantity: 0.002 }, { price: 175 }, { side: 'buy' as const }]) {
+      expect(toTransactions(r, rows, 'acc', [manual(over)]).alreadyRecorded).toBe(0);
+    }
+    // Matched by ISIN even under another symbol.
+    expect(toTransactions(r, rows, 'acc', [manual({ symbol: 'VWCE.AS', isin: 'IE00BK5BQT80' })]).alreadyRecorded).toBe(1);
+  });
+
+  it('matches each existing transaction once, so two identical trades stay two', () => {
+    const lines = csv.split(String.fromCharCode(10));
+    const twice = [lines[0], lines[1], lines[1].replace('"t1"', '"t1b"')].join(String.fromCharCode(10));
+    const r = parseTradeRepublicCsv(twice);
+    const one = { symbol: 'VWCE.DE', date: '2026-08-24', side: 'buy' as const, quantity: 0.003563, price: 165.56, currency: 'EUR' as const };
+    const plan = toTransactions(r, summariseInstruments(r, []), 'acc', [one]);
+    expect(plan.alreadyRecorded).toBe(1);
+    expect(plan.transactions).toHaveLength(1);
   });
 });

@@ -47,10 +47,6 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
   const [importing, setImporting] = useState(false);
 
   const investmentAccounts = accounts.filter((a) => INVESTED_ACCOUNT_TYPES.includes(a.type));
-  const importedIds = useMemo(
-    () => new Set(transactions.flatMap((tx) => (tx.externalId ? [tx.externalId] : []))),
-    [transactions],
-  );
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -95,8 +91,8 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
     );
 
   const plan = useMemo(
-    () => (result ? toTransactions(result, instruments, accountId, importedIds) : null),
-    [result, instruments, accountId, importedIds],
+    () => (result ? toTransactions(result, instruments, accountId, transactions) : null),
+    [result, instruments, accountId, transactions],
   );
 
   if (!result || !plan) {
@@ -130,9 +126,12 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
     (r) => Math.abs(r.quantity - (r.reportedQuantity ?? 0)) > QTY_TOLERANCE,
   );
   const symbols = new Set(instruments.map((r) => r.symbol.trim().toUpperCase()).filter(Boolean));
-  const manualOverlap = transactions.filter(
-    (tx) => !tx.externalId && symbols.has(tx.symbol.toUpperCase()),
-  ).length;
+  // Hand-entered transactions for these symbols that no trade in the file matched.
+  const manualOverlap = Math.max(
+    0,
+    transactions.filter((tx) => !tx.externalId && symbols.has(tx.symbol.toUpperCase())).length -
+      plan.alreadyRecorded,
+  );
   const skipped = Object.entries(result.skipped).sort((a, b) => b[1] - a[1]);
   const currency = result.trades[0]?.currency ?? 'EUR';
 
@@ -163,7 +162,7 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
         });
         target = created.id;
       }
-      const { transactions: toWrite } = toTransactions(result, instruments, target, importedIds);
+      const { transactions: toWrite } = toTransactions(result, instruments, target, transactions);
       for (let i = 0; i < toWrite.length; i += 20) {
         await Promise.all(
           toWrite.slice(i, i + 20).map((tx) => transactionsService.create(uid, tx)),
@@ -298,8 +297,11 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
             {t('importExport.broker.missingSymbols', { count: missingSymbols })}
           </li>
         )}
-        {plan.duplicates > 0 && (
-          <li>{t('importExport.broker.duplicates', { count: plan.duplicates })}</li>
+        {plan.alreadyImported > 0 && (
+          <li>{t('importExport.broker.duplicates', { count: plan.alreadyImported })}</li>
+        )}
+        {plan.alreadyRecorded > 0 && (
+          <li>{t('importExport.broker.alreadyRecorded', { count: plan.alreadyRecorded })}</li>
         )}
         {manualOverlap > 0 && (
           <li>{t('importExport.broker.manualOverlap', { count: manualOverlap })}</li>
