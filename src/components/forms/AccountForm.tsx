@@ -109,7 +109,11 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
           ratePct: Number(ratePct),
           interestTaxPct: Number(interestTaxPct),
           instalment: hasInstalment ? Number(instalment) : 0,
-          paymentDay: hasInstalment ? Number(paymentDay) : 1,
+          // Kept even without an instalment, so adding one later keeps the day.
+          paymentDay:
+            Number.isInteger(Number(paymentDay)) && Number(paymentDay) >= 1 && Number(paymentDay) <= 31
+              ? Number(paymentDay)
+              : 1,
           prepaymentMode,
           ...(originalAmount.trim() !== '' ? { originalAmount: Number(originalAmount) } : {}),
           balanceDate,
@@ -212,7 +216,6 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
               inputMode="decimal"
               step="0.001"
               min="0"
-              placeholder="8.2"
               error={errors.ratePct}
               required
             />
@@ -252,10 +255,9 @@ export function AccountForm({ initial, submitting, onSubmit, onCancel }: Account
               inputMode="numeric"
               step="1"
               min="1"
-              placeholder="3"
+              placeholder="1–31"
               error={errors.paymentDay}
               required={hasInstalment}
-              disabled={!hasInstalment}
             />
           </div>
           <p className="-mt-2 text-xs text-content-subtle">{t('accounts.loan.instalmentHint')}</p>
