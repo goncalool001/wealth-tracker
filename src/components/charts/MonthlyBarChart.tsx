@@ -4,18 +4,24 @@ import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import type { MonthlyComputed } from '@/services/derive';
 
-interface NetDeployedChartProps {
+interface MonthlyBarChartProps {
   rows: MonthlyComputed[];
+  /** The month's figure (EUR). */
+  value: (row: MonthlyComputed) => number;
+  color: string;
   height?: number;
 }
 
-/** Net cash deployed into investments (Buys − Sells) per month. */
-export function NetDeployedChart({ rows, height = 240 }: NetDeployedChartProps) {
+/** One figure per month as labelled bars (net invested, debt repaid…). */
+export function MonthlyBarChart({ rows, value, color, height = 240 }: MonthlyBarChartProps) {
   const theme = useChartTheme();
   const fmt = useFormatters();
+  // Whole euros under 1,000 (a €33 instalment reads better than "€0.03k").
+  const label = (v: number) =>
+    Math.abs(v) < 1000 ? fmt.currency(v, 'EUR', { maximumFractionDigits: 0 }) : fmt.currencyCompact(v);
 
   const option: EChartsOption = {
-    grid: { left: 8, right: 12, top: 16, bottom: 8, containLabel: true },
+    grid: { left: 8, right: 12, top: 20, bottom: 8, containLabel: true },
     tooltip: {
       trigger: 'axis',
       backgroundColor: theme.tooltipBg,
@@ -43,15 +49,18 @@ export function NetDeployedChart({ rows, height = 240 }: NetDeployedChartProps) 
     series: [
       {
         type: 'bar',
-        data: rows.map((r) => Math.round(r.netDeployedEur)),
+        data: rows.map((r) => Math.round(value(r) * 100) / 100),
         barWidth: '52%',
-        itemStyle: { color: theme.palette[2], borderRadius: [6, 6, 0, 0] },
+        itemStyle: { color, borderRadius: [6, 6, 0, 0] },
         label: {
           show: true,
           position: 'top',
           color: theme.text,
           fontSize: 11,
-          formatter: (p) => fmt.currencyCompact(typeof p.value === 'number' ? p.value : 0),
+          formatter: (p) => {
+            const v = typeof p.value === 'number' ? p.value : 0;
+            return v === 0 ? '' : label(v);
+          },
         },
       },
     ],

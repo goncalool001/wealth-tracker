@@ -10,11 +10,13 @@ import type { MonthlyEntry } from '@/types/monthly';
 
 interface MonthlyListProps {
   rows: MonthlyComputed[];
+  /** There are loans: each month shows its debt repaid, even when 0. */
+  hasLoans?: boolean;
   onEdit: (entry: MonthlyEntry) => void;
   onDelete: (entry: MonthlyEntry) => void;
 }
 
-export function MonthlyList({ rows, onEdit, onDelete }: MonthlyListProps) {
+export function MonthlyList({ rows, hasLoans = false, onEdit, onDelete }: MonthlyListProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
   // Engine rows are chronological; show newest first.
@@ -49,7 +51,7 @@ export function MonthlyList({ rows, onEdit, onDelete }: MonthlyListProps) {
                     </span>
                   </span>
                 </div>
-                {row.debtRepaidEur > 0 && (
+                {(hasLoans || row.debtRepaidEur > 0) && (
                   <span className="text-xs text-content-subtle">
                     {t('monthly.debtRepaid', { amount: fmt.currency(row.debtRepaidEur) })}
                   </span>

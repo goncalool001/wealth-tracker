@@ -360,6 +360,9 @@
     "deleteError": "Não foi possível eliminar o objetivo. Tenta novamente."
   },
   "monthly": {
+    "debtTrackedFrom": "A dívida amortizada conta a partir da data do saldo de cada empréstimo ({{date}}). Para incluir meses anteriores, edita o empréstimo com o que devias numa data anterior e regista as amortizações parciais desde então.",
+    "debtRepaidSeries": "Dívida amortizada",
+    "keptAsCash": "Guardado em liquidez",
     "debtRepaid": "Dívida amortizada {{amount}}",
     "repaidRate": "% Amortizado",
     "add": "Adicionar mês",
@@ -384,8 +387,9 @@
     "deployedBreakdown": "Investido {{invested}} · Vendido {{sold}} · Líquido aplicado {{net}} usado na poupança",
     "charts": {
       "savingsRate": "Evolução da taxa de poupança",
-      "incomeExpense": "Rendimento, despesas e poupança",
-      "netDeployed": "Capital líquido aplicado em investimentos"
+      "incomeExpense": "Para onde foi o rendimento",
+      "netDeployed": "Capital líquido aplicado em investimentos",
+      "debtRepaid": "Dívida amortizada por mês"
     },
     "income": "Rendimento",
     "expenses": "Despesas",
@@ -416,14 +420,11 @@
     "deleteError": "Não foi possível eliminar o registo. Tenta novamente."
   },
   "dashboard": {
-    "investedIn": "investido em {{month}}",
-    "avgShort": "média {{value}} · {{window}}",
-    "repaidIn": "{{amount}} de dívida amortizada",
-    "keptIn": "poupado de {{income}} de rendimento em {{month}}",
-    "vsAverage": "{{diff}} vs média · {{window}}",
+    "saved": "Poupado",
+    "metricIn": "{{metric}} em {{month}}",
+    "ofIncome": "{{pct}} do rendimento",
+    "avgPerMonth": "Média {{value}} / mês · {{window}}",
     "keptAsCash": "Guardado em liquidez",
-    "savingsRatePerMonth": "Taxa de poupança por mês",
-    "investedPerMonth": "Investido por mês",
     "investments": "Investimentos",
     "cashRunway": "≈ {{months}} meses de despesas",
     "nextPayment": "Próxima {{amount}} a {{date}}",

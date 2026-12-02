@@ -152,6 +152,8 @@ export interface MonthlyAverages {
   savedRate: number | null;
   investedRate: number | null;
   repaidRate: number | null;
+  /** Average loan capital repaid per month (EUR). */
+  debtRepaidEur: number;
 }
 
 const mean = (values: number[]): number =>
@@ -175,5 +177,6 @@ export function deriveMonthlyAverages(rows: MonthlyComputed[]): MonthlyAverages 
     savedRate: meanNullable(rows.map((r) => r.savedRate)),
     investedRate: meanNullable(rows.map((r) => r.investedRate)),
     repaidRate: meanNullable(rows.map((r) => r.repaidRate)),
+    debtRepaidEur: mean(rows.map((r) => r.debtRepaidEur)),
   };
 }

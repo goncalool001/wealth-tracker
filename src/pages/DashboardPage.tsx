@@ -69,23 +69,33 @@ export function DashboardPage() {
     [portfolioPoints, range, today],
   );
 
-  // This month and the five before it, known without a Monthly entry: net
-  // invested from trades and capital repaid from the loan schedules.
+  // Every month from the first trade (at least six) to this one, newest first,
+  // known without a Monthly entry: net invested from trades and capital repaid
+  // from the loan schedules.
   const tradeMonths = useMemo<TradeMonth[]>(() => {
     const txTotals = deriveMonthlyTxTotals(transactions ?? []);
     const repaid = loans.map((row) => ({
       byMonth: capitalRepaidByMonth(row.summary.history, today),
       currency: row.account.currency,
     }));
-    return [0, 1, 2, 3, 4, 5].map((back) => {
-      const month = addMonths(`${currentMonth()}-01`, -back).slice(0, 7);
+    const thisMonth = currentMonth();
+    const firstTrade = (transactions ?? []).reduce<string | null>(
+      (min, tx) => (min === null || tx.date < min ? tx.date : min),
+      null,
+    );
+    const firstMonth = firstTrade ? firstTrade.slice(0, 7) : thisMonth;
+    const months: TradeMonth[] = [];
+    for (let back = 0; back < 600; back += 1) {
+      const month = addMonths(`${thisMonth}-01`, -back).slice(0, 7);
+      if (back >= 6 && month < firstMonth) break;
       const tx = txTotals[month];
-      return {
+      months.push({
         month,
         investedEur: tx ? tx.buysEur - tx.sellsEur : 0,
         debtRepaidEur: repaid.reduce((sum, r) => sum + toEur(r.byMonth.get(month) ?? 0, r.currency), 0),
-      };
-    });
+      });
+    }
+    return months;
   }, [transactions, loans, today]);
 
   const isEmpty =
@@ -163,7 +173,7 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <GoalsOverview goals={goals} />
-        <CashFlowCard rows={monthlyRows} tradeMonths={tradeMonths} />
+        <CashFlowCard rows={monthlyRows} tradeMonths={tradeMonths} hasLoans={loans.length > 0} />
       </div>
 
       {finance.portfolio.positions.length > 0 && (

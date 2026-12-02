@@ -360,6 +360,9 @@
     "deleteError": "Couldn't delete the goal. Please try again."
   },
   "monthly": {
+    "debtTrackedFrom": "Debt repaid is counted from each loan's balance date ({{date}}). To include earlier months, edit the loan with what you owed at an earlier date and record the partial repayments since.",
+    "debtRepaidSeries": "Debt repaid",
+    "keptAsCash": "Kept as cash",
     "debtRepaid": "Debt repaid {{amount}}",
     "repaidRate": "Repaid %",
     "add": "Add month",
@@ -384,8 +387,9 @@
     "deployedBreakdown": "Invested {{invested}} · Sold {{sold}} · Net deployed {{net}} used in savings",
     "charts": {
       "savingsRate": "Savings rate trend",
-      "incomeExpense": "Income, expenses & savings",
-      "netDeployed": "Net deployed into investments"
+      "incomeExpense": "Where income went",
+      "netDeployed": "Net deployed into investments",
+      "debtRepaid": "Debt repaid per month"
     },
     "income": "Income",
     "expenses": "Expenses",
@@ -416,14 +420,11 @@
     "deleteError": "Couldn't delete the entry. Please try again."
   },
   "dashboard": {
-    "investedIn": "invested in {{month}}",
-    "avgShort": "avg {{value}} · {{window}}",
-    "repaidIn": "{{amount}} of debt repaid",
-    "keptIn": "kept of {{income}} income in {{month}}",
-    "vsAverage": "{{diff}} vs avg · {{window}}",
+    "saved": "Saved",
+    "metricIn": "{{metric}} in {{month}}",
+    "ofIncome": "{{pct}} of income",
+    "avgPerMonth": "Avg {{value}} / month · {{window}}",
     "keptAsCash": "Kept as cash",
-    "savingsRatePerMonth": "Savings rate per month",
-    "investedPerMonth": "Invested per month",
     "investments": "Investments",
     "cashRunway": "≈ {{months}} months of spending",
     "nextPayment": "Next {{amount}} on {{date}}",

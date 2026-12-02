@@ -19,11 +19,13 @@ import { CASH_ACCOUNT_TYPES } from '@/constants/finance';
 import { monthEnd, totalCashOn } from '@/services/calc/cashBalances';
 import { todayIso } from '@/utils/date';
 import { toast } from '@/store/toastStore';
+import { useFormatters } from '@/hooks/useFormatters';
 import type { MonthlyEntry } from '@/types/monthly';
 import type { CreateInput } from '@/types/common';
 
 export function MonthlyPage() {
   const { t } = useTranslation();
+  const fmt = useFormatters();
   const { isLoading, isError, refetch } = useMonthly();
   const { finance } = useDerivedFinance();
   const upsertMonthly = useUpsertMonthly();
@@ -35,6 +37,16 @@ export function MonthlyPage() {
 
   const rows = finance.monthly.rows;
   const latest = finance.monthly.latest;
+  const hasLoans = finance.loans.length > 0;
+  // Debt repaid comes from each loan's schedule from its stated balance date;
+  // say so when the recorded months start earlier.
+  const loanStart = finance.loans.reduce<string | null>(
+    (min, row) => (min === null || row.start.terms.balanceDate < min ? row.start.terms.balanceDate : min),
+    null,
+  );
+  const firstMonth = rows.length > 0 ? rows[0].month : null;
+  const debtTrackedFrom =
+    loanStart && firstMonth && `${firstMonth}-31` < loanStart ? loanStart : null;
   const defaultEndCash = finance.accountTotals.totalCashEur;
   const { data: accounts } = useAccounts();
   const hasBalanceHistory = (accounts ?? []).some(
@@ -115,9 +127,16 @@ export function MonthlyPage() {
           <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
           <p>{t('monthly.fillReminder')}</p>
         </div>
-        {latest && <MonthlySummaryCards latest={latest} averages={finance.monthly.averages} />}
-        {rows.length > 1 && <MonthlyCharts rows={rows} />}
-        <MonthlyList rows={rows} onEdit={openEdit} onDelete={setDeleting} />
+        {latest && (
+          <MonthlySummaryCards latest={latest} averages={finance.monthly.averages} hasLoans={hasLoans} />
+        )}
+        {debtTrackedFrom && (
+          <p className="text-xs text-content-subtle">
+            {t('monthly.debtTrackedFrom', { date: fmt.date(debtTrackedFrom) })}
+          </p>
+        )}
+        {rows.length > 1 && <MonthlyCharts rows={rows} hasLoans={hasLoans} />}
+        <MonthlyList rows={rows} hasLoans={hasLoans} onEdit={openEdit} onDelete={setDeleting} />
       </div>
     );
   };

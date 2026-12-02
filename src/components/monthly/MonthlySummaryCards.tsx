@@ -6,12 +6,16 @@ import type { MonthlyComputed, MonthlyAverages } from '@/services/derive';
 interface MonthlySummaryCardsProps {
   latest: MonthlyComputed;
   averages: MonthlyAverages;
+  /** There are loans: the repaid share is always shown. */
+  hasLoans?: boolean;
 }
 
-export function MonthlySummaryCards({ latest, averages }: MonthlySummaryCardsProps) {
+export function MonthlySummaryCards({ latest, averages, hasLoans = false }: MonthlySummaryCardsProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
 
+  const showDebt =
+    hasLoans || (averages.repaidRate ?? 0) > 0.05 || (latest.repaidRate ?? 0) > 0.05;
   const pct = (v: number | null) => (v === null ? '—' : fmt.percent(v));
   const cur = (v: number | null) => (v === null ? '—' : fmt.currency(v));
   const avgPct = (v: number | null) =>
@@ -38,8 +42,8 @@ export function MonthlySummaryCards({ latest, averages }: MonthlySummaryCardsPro
             value: pct(latest.investedRate),
             hint: avgPct(averages.investedRate),
           },
-          // Only when loans are being repaid; otherwise it would always read 0%.
-          ...((averages.repaidRate ?? 0) > 0.05 || (latest.repaidRate ?? 0) > 0.05
+          // Debt only with loans (or repayments); otherwise it would always read 0.
+          ...(showDebt
             ? [
                 {
                   label: t('monthly.repaidRate'),
@@ -62,6 +66,15 @@ export function MonthlySummaryCards({ latest, averages }: MonthlySummaryCardsPro
             value: fmt.currency(latest.investedEur),
             hint: avgCur(averages.investedEur),
           },
+          ...(showDebt
+            ? [
+                {
+                  label: t('monthly.debtRepaidSeries'),
+                  value: fmt.currency(latest.debtRepaidEur),
+                  hint: avgCur(averages.debtRepaidEur),
+                },
+              ]
+            : []),
         ]}
       />
     </div>
