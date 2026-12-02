@@ -7,6 +7,7 @@ import { INVESTED_ACCOUNT_TYPES } from '@/constants/finance';
 import { resolveHoldingAccountId } from '@/services/derive';
 import type { Position } from '@/services/calc/portfolio';
 import type { Account } from '@/types/account';
+import { hasDistinctName, instrumentName } from '@/utils/instrument';
 
 interface PositionsTableProps {
   positions: Position[];
@@ -70,8 +71,13 @@ export function PositionsTable({
               return (
                 <tr key={p.symbol} className="border-b border-border/60 last:border-0">
                   <td className="px-5 py-3">
-                    <div className="font-semibold text-content">{p.symbol}</div>
-                    <div className="text-xs text-content-muted">{t(`assetTypes.${p.assetType}`)}</div>
+                    <div className="max-w-[16rem] truncate font-semibold text-content" title={p.name}>
+                      {instrumentName(p.name, p.symbol)}
+                    </div>
+                    <div className="text-xs text-content-muted">
+                      {hasDistinctName(p.name, p.symbol) && `${p.symbol} · `}
+                      {t(`assetTypes.${p.assetType}`)}
+                    </div>
                   </td>
                   <td className="px-5 py-3 text-right tabular-nums text-content">
                     {fmt.number(p.quantity, 4)}

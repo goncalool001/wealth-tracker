@@ -4,6 +4,10 @@ import { useChartTheme } from '@/hooks/useChartTheme';
 import { useFormatters } from '@/hooks/useFormatters';
 import { ASSET_TYPE_RAMP_INDEX } from '@/constants/assetMeta';
 import type { Position } from '@/services/calc/portfolio';
+import { hasDistinctName, instrumentName } from '@/utils/instrument';
+
+const MAX_NAME = 24;
+const shorten = (s: string) => (s.length > MAX_NAME ? `${s.slice(0, MAX_NAME - 1)}…` : s);
 
 interface TopHoldingsBarProps {
   positions: Position[];
@@ -30,14 +34,29 @@ export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
         const arr = Array.isArray(p) ? p : [p];
         const d = arr[0];
         const value = typeof d.value === 'number' ? d.value : 0;
-        return `${d.name}<br/><b>${fmt.currency(value)}</b>`;
+        const pos = top[d.dataIndex];
+        const title = pos ? instrumentName(pos.name, pos.symbol) : String(d.name);
+        const symbol =
+          pos && hasDistinctName(pos.name, pos.symbol) ? ` <span style="opacity:.6">${pos.symbol}</span>` : '';
+        return `${title}${symbol}<br/><b>${fmt.currency(value)}</b>`;
       },
     },
     xAxis: { type: 'value', show: false },
     yAxis: {
       type: 'category',
       data: top.map((p) => p.symbol),
-      axisLabel: { color: theme.text, fontWeight: 600 },
+      axisLabel: {
+        // The instrument's name, with its symbol underneath.
+        formatter: (symbol: string) => {
+          const p = top.find((x) => x.symbol === symbol);
+          if (!p || !hasDistinctName(p.name, p.symbol)) return `{name|${symbol}}`;
+          return `{name|${shorten(instrumentName(p.name, p.symbol))}}\n{sym|${symbol}}`;
+        },
+        rich: {
+          name: { color: theme.text, fontWeight: 600, fontSize: 12, lineHeight: 16, align: 'right' },
+          sym: { color: theme.textMuted, fontSize: 11, lineHeight: 14, align: 'right' },
+        },
+      },
       axisLine: { lineStyle: { color: theme.axisLine } },
       axisTick: { show: false },
     },

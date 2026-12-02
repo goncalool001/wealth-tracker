@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from 'lucide-react';
+import { hasDistinctName, instrumentName } from '@/utils/instrument';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/common/Card';
 import { useFormatters } from '@/hooks/useFormatters';
@@ -40,8 +41,9 @@ export function TransactionsList({ transactions, onEdit, onDelete }: Transaction
 
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-content">
-                  {tx.symbol}
+                  {instrumentName(tx.name, tx.symbol)}
                   <span className="ml-2 text-xs font-normal text-content-muted">
+                    {hasDistinctName(tx.name, tx.symbol) && `${tx.symbol} · `}
                     {t(`assetTypes.${tx.assetType}`)}
                   </span>
                 </p>

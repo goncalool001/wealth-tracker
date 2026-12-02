@@ -7,6 +7,7 @@ import { TrendChart, type TrendPoint } from '@/components/charts/TrendChart';
 import { ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
 import type { Position } from '@/services/calc/portfolio';
+import { hasDistinctName, instrumentName } from '@/utils/instrument';
 
 const TOP = 5;
 
@@ -43,7 +44,12 @@ export function PortfolioOverview({ points, positions }: PortfolioOverviewProps)
             {top.map((p) => (
               <li key={p.symbol}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate font-medium text-content">{p.symbol}</span>
+                  <span className="min-w-0 truncate font-medium text-content" title={p.name}>
+                    {instrumentName(p.name, p.symbol)}
+                    {hasDistinctName(p.name, p.symbol) && (
+                      <span className="ml-1.5 text-xs font-normal text-content-subtle">{p.symbol}</span>
+                    )}
+                  </span>
                   <span className="shrink-0 tabular-nums text-content">
                     {fmt.currency(p.marketValueEur, 'EUR', { maximumFractionDigits: 0 })}
                   </span>
