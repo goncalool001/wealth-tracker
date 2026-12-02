@@ -127,9 +127,9 @@ export function PortfolioBreakdown({ holdings }: PortfolioBreakdownProps) {
                   className="flex w-full items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 text-left transition hover:border-content-subtle/40"
                 >
                   <span className="font-medium text-content">{h.symbol}</span>
-                  <span className="text-xs text-content-muted">
-                    {fmt.currency(h.marketValue)} ·{' '}
-                    {h.assetType === 'etf' && !h.isin ? t('breakdown.needsIsin') : t('breakdown.edit')}
+                  <span className="flex gap-3 text-xs text-content-muted">
+                    <span>{fmt.currency(h.marketValue)}</span>
+                    <span>{h.assetType === 'etf' && !h.isin ? t('breakdown.needsIsin') : t('breakdown.edit')}</span>
                   </span>
                 </button>
               </li>

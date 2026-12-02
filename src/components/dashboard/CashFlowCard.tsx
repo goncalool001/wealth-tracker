@@ -117,7 +117,7 @@ export function CashFlowCard({ rows, tradeMonths, hasLoans }: CashFlowCardProps)
           <p className="text-sm text-content-muted">
             {t('dashboard.metricIn', { metric: label[metric], month: fmt.monthYear(`${lead.month}-01`) })}
             {metric === 'saved' && latestRow?.savingsRate != null && (
-              <> · {t('dashboard.ofIncome', { pct: fmt.percent(latestRow.savingsRate, 0) })}</>
+              <>, {t('dashboard.ofIncome', { pct: fmt.percent(latestRow.savingsRate, 0) })}</>
             )}
           </p>
           {average !== null && (

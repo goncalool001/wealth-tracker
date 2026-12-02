@@ -24,6 +24,8 @@ const SIX_HOURS = 6 * 3_600_000;
 
 export interface PortfolioHistoryResult {
   points: PortfolioHistoryPoint[];
+  /** Daily closes per symbol, for rebuilding a single holding's history. */
+  histories: ReadonlyMap<string, PriceHistory>;
   isLoading: boolean;
 }
 
@@ -63,11 +65,17 @@ export function usePortfolioHistory(): PortfolioHistoryResult {
   const stamp = results.map((r) => r.dataUpdatedAt).join(',');
   const historyLoading = results.some((r) => r.isLoading);
 
-  const points = useMemo(() => {
-    const histories = new Map<string, PriceHistory>();
+  const histories = useMemo(() => {
+    const map = new Map<string, PriceHistory>();
     results.forEach((r, i) => {
-      if (r.data) histories.set(symbols[i].symbol, r.data);
+      if (r.data) map.set(symbols[i].symbol, r.data);
     });
+    return map;
+    // `results` is read through `stamp`, which changes whenever any history does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stamp, symbols]);
+
+  const points = useMemo(() => {
     const today = todayIso();
     const rows = reconstructPortfolioHistory(transactions ?? [], histories, today);
     const last = rows[rows.length - 1];
@@ -80,11 +88,9 @@ export function usePortfolioHistory(): PortfolioHistoryResult {
       };
     }
     return rows;
-    // `results` is read through `stamp`, which changes whenever any history does.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stamp, symbols, transactions, finance, financeLoading]);
+  }, [histories, transactions, finance, financeLoading]);
 
-  return { points, isLoading: historyLoading || financeLoading };
+  return { points, histories, isLoading: historyLoading || financeLoading };
 }
 
 export interface NetWorthPoint {

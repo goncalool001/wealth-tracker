@@ -61,7 +61,7 @@ export function FireProjectionChart({
     {
       axis: 'y',
       value: result.fireNumber,
-      label: `FIRE · ${fmt.currencyCompact(result.fireNumber)}`,
+      label: `FIRE: ${fmt.currencyCompact(result.fireNumber)}`,
       color: theme.palette[3], // amber
     },
     ...(fiYear !== null

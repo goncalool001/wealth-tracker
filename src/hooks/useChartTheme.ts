@@ -11,8 +11,8 @@ export interface ChartTheme {
   tooltipBorder: string;
   /**
    * Role colours by index (kept positional for existing charts):
-   * 0 the one data hue (the screen's main series) · 1 positive · 2 secondary
-   * series in ink · 3 reference lines · 4 secondary in ink · 5 negative · 6 faint.
+   * 0 the one data hue (the screen's main series), 1 positive, 2 secondary
+   * series in ink, 3 reference lines, 4 secondary in ink, 5 negative, 6 faint.
    */
   palette: string[];
   /** Parts of a whole, largest first: the data hue, then greys stepping lighter. */

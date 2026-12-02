@@ -25,7 +25,7 @@ const topHoldings = (contributors: Map<string, Contributor[]>, name: string): st
   (contributors.get(name) ?? [])
     .slice(0, 3)
     .map((c) => `${c.symbol} ${c.weight.toFixed(1)}%`)
-    .join(' · ');
+    .join(', ');
 
 /**
  * Width of an element, kept current as it resizes. A callback ref, so it also
@@ -296,7 +296,7 @@ export function CountryBreakdown({ countries, contributors, height = 320 }: Coun
                 otherWeight >= 0.05 && t('breakdown.other', { weight: otherWeight.toFixed(1) }),
               ]
                 .filter(Boolean)
-                .join(' · ')}
+                .join(', ')}
             </span>
           </div>
         </>

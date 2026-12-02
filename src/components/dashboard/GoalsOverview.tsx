@@ -64,7 +64,7 @@ export function GoalsOverview({ goals }: { goals: GoalRow[] }) {
                         })}
                   </span>
                   <span className={cn(behind ? 'font-medium text-warning' : 'text-content-subtle')}>
-                    {behind && derived.estimatedDate ? `${t('goalStatus.behind')} · ${when}` : when}
+                    {behind && derived.estimatedDate ? `${t('goalStatus.behind')}: ${when}` : when}
                   </span>
                 </div>
               </li>

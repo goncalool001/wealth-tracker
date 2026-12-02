@@ -184,7 +184,7 @@ export function BrokerImportSection({ accounts, transactions }: BrokerImportSect
         <p className="font-semibold text-content">
           {broker}
           {result.accountNumber && (
-            <span className="font-normal text-content-muted"> · {result.accountNumber}</span>
+            <span className="ml-2 font-normal text-content-muted">{result.accountNumber}</span>
           )}
         </p>
         <p className="text-sm text-content-muted">

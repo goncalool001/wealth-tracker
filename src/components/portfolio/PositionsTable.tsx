@@ -75,7 +75,7 @@ export function PositionsTable({
                       {instrumentName(p.name, p.symbol)}
                     </div>
                     <div className="text-xs text-content-muted">
-                      {hasDistinctName(p.name, p.symbol) && `${p.symbol} · `}
+                      {hasDistinctName(p.name, p.symbol) && <span className="mr-2">{p.symbol}</span>}
                       {t(`assetTypes.${p.assetType}`)}
                     </div>
                   </td>
@@ -103,7 +103,7 @@ export function PositionsTable({
                   <td className="px-5 py-3">
                     {pinnedNames.length > 0 && (
                       <div className={cn('text-content', showSelect && 'mb-1.5')}>
-                        {pinnedNames.join(' · ')}
+                        {pinnedNames.join(', ')}
                       </div>
                     )}
                     {showSelect && (

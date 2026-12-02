@@ -145,3 +145,24 @@ export function cashOnDate(
     return value;
   };
 }
+
+/**
+ * One holding's P/L over a period, rebuilt from its own trades and closes the
+ * same way as the whole portfolio's. Today's value is the live one, so it
+ * matches the holdings shown. `start` null = all of its history.
+ */
+export function holdingPeriodPl(
+  transactions: readonly Transaction[],
+  symbol: string,
+  histories: ReadonlyMap<string, PriceHistory>,
+  today: string,
+  start: string | null,
+  liveValueEur: number,
+): { pl: number; pct: number | null } | null {
+  const own = transactions.filter((tx) => tx.symbol.toUpperCase() === symbol.toUpperCase());
+  const points = reconstructPortfolioHistory(own, histories, today);
+  const last = points[points.length - 1];
+  if (!last) return null;
+  if (last.date === today) points[points.length - 1] = { ...last, marketValue: liveValueEur };
+  return periodPl(points, start);
+}

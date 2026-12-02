@@ -45,7 +45,7 @@ export function CashInvestedDonut({
           const name = String(params.name);
           const value = typeof params.value === 'number' ? params.value : 0;
           const share = total > 0 ? (value / total) * 100 : 0;
-          return `<b>${name}</b><br/>${fmt.currency(value)} · ${share.toFixed(1)}%`;
+          return `<b>${name}</b><br/>${fmt.currency(value)} (${share.toFixed(1)}%)`;
         },
       },
       series: [

@@ -44,7 +44,7 @@ export function SectorDonut({ sectors, contributors, height = 300 }: SectorDonut
           const top = (contributors.get(name) ?? [])
             .slice(0, 3)
             .map((c) => `${c.symbol} ${c.weight.toFixed(1)}%`)
-            .join(' · ');
+            .join(', ');
           return `<b>${name}</b>: ${value.toFixed(1)}%${top ? `<br/><span style="opacity:.7">${top}</span>` : ''}`;
         },
       },

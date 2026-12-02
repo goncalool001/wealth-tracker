@@ -43,12 +43,12 @@ export function TransactionsList({ transactions, onEdit, onDelete }: Transaction
                 <p className="truncate font-semibold text-content">
                   {instrumentName(tx.name, tx.symbol)}
                   <span className="ml-2 text-xs font-normal text-content-muted">
-                    {hasDistinctName(tx.name, tx.symbol) && `${tx.symbol} · `}
+                    {hasDistinctName(tx.name, tx.symbol) && <span className="mr-2">{tx.symbol}</span>}
                     {t(`assetTypes.${tx.assetType}`)}
                   </span>
                 </p>
                 <p className="text-xs text-content-muted">
-                  {fmt.date(tx.date)} · {fmt.number(tx.quantity, 4)} @ {fmt.currency(tx.price, tx.currency)}
+                  {fmt.date(tx.date)}, {fmt.number(tx.quantity, 4)} @ {fmt.currency(tx.price, tx.currency)}
                 </p>
               </div>
 

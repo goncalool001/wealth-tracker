@@ -137,7 +137,7 @@
     "shareOfAssets": "{{pct}} of assets",
     "loan": {
       "instalmentHint": "Leave the instalment empty for a loan without fixed payments (e.g. money owed to family): it then only changes when you record a repayment.",
-      "summaryLineNoSchedule": "{{rate}} TAN · no fixed instalments",
+      "summaryLineNoSchedule": "{{rate}} TAN, no fixed instalments",
       "noSchedule": "No fixed instalments",
       "originalAmountHint": "A payoff goal then counts what you have already repaid.",
       "originalAmount": "Originally borrowed (optional)",
@@ -152,7 +152,7 @@
       "prepaymentMode": "Partial repayments reduce",
       "modeInstalment": "The instalment (same end date)",
       "modeTerm": "The term (same instalment)",
-      "summaryLine": "{{rate}} TAN · {{instalment}}/month",
+      "summaryLine": "{{rate}} TAN, {{instalment}}/month",
       "details": "Details",
       "owedToday": "Owed today",
       "nextPayment": "Next payment",
@@ -161,7 +161,7 @@
       "paymentsLeft_other": "{{count}} payments left",
       "interestLeft": "Interest + duty still to pay",
       "never": "Not at this instalment",
-      "split": "{{interest}} interest · {{tax}} duty · {{capital}} capital",
+      "split": "{{interest}} interest, {{tax}} duty, {{capital}} capital",
       "logTitle": "Record a change",
       "kindPrepayment": "Partial repayment",
       "kindBalance": "Balance from statement",
@@ -229,7 +229,7 @@
     "cash": "Cash"
   },
   "portfolio": {
-    "periodPl": "P/L · {{period}}",
+    "periodPl": "P/L ({{period}})",
     "add": "Add transaction",
     "new": "New transaction",
     "edit": "Edit transaction",
@@ -257,7 +257,7 @@
     },
     "account": {
       "auto": "Auto (default)",
-      "autoNamed": "Auto · {{name}}"
+      "autoNamed": "Auto ({{name}})"
     },
     "fields": {
       "symbol": "Symbol",
@@ -379,12 +379,12 @@
     "savedRate": "Saved %",
     "investedRate": "Invested %",
     "avgOf": "avg {{value}}",
-    "summaryTitle": "{{month}} · latest vs all-time average",
+    "summaryTitle": "{{month}}: latest vs all-time average",
     "fillReminder": "Record your income and end-of-month cash at the end of each month — start cash carries over and savings is the rest.",
     "history": "History",
     "needsEndBalance": "Add end balance",
     "viewTransactions": "View transactions in Portfolio",
-    "deployedBreakdown": "Invested {{invested}} · Sold {{sold}} · Net deployed {{net}} used in savings",
+    "deployedBreakdown": "Invested {{invested}}, sold {{sold}}, net {{net}} used in savings",
     "charts": {
       "savingsRate": "Savings rate trend",
       "incomeExpense": "Where income went",
@@ -420,10 +420,11 @@
     "deleteError": "Couldn't delete the entry. Please try again."
   },
   "dashboard": {
+    "plFor": "P/L {{period}}",
     "saved": "Saved",
     "metricIn": "{{metric}} in {{month}}",
     "ofIncome": "{{pct}} of income",
-    "avgPerMonth": "Avg {{value}} / month · {{window}}",
+    "avgPerMonth": "Avg {{value}}/month ({{window}})",
     "keptAsCash": "Kept as cash",
     "investments": "Investments",
     "cashRunway": "≈ {{months}} months of spending",

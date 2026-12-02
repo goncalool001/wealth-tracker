@@ -13,7 +13,7 @@ import { useTransactions } from '@/hooks/useTransactions';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useUiStore } from '@/store/uiStore';
 import { ROUTES } from '@/constants/routes';
-import { periodPl } from '@/services/calc/history';
+import { holdingPeriodPl, periodPl } from '@/services/calc/history';
 import { capitalRepaidByMonth } from '@/services/calc/loan';
 import { deriveMonthlyTxTotals } from '@/services/derive/monthlyEngine';
 import { toEur } from '@/utils/fx';
@@ -116,8 +116,23 @@ export function DashboardPage() {
   // The balance sheet beside net worth, each line with the one fact that matters.
   const investedPl =
     range === 'all'
-      ? { pl: summary.totalPlEur }
+      ? { pl: summary.totalPlEur, pct: summary.totalPlPct }
       : periodPl(portfolioHistory.points, rangeStart(range, today));
+  // Each holding's P/L over the same range (all time = its own total P/L).
+  const holdingPl: Record<string, { pl: number; pct: number | null } | null> = {};
+  for (const p of finance.portfolio.positions) {
+    holdingPl[p.symbol] =
+      range === 'all'
+        ? { pl: p.plEur, pct: p.plPct }
+        : holdingPeriodPl(
+            transactions ?? [],
+            p.symbol,
+            portfolioHistory.histories,
+            today,
+            rangeStart(range, today),
+            p.marketValueEur,
+          );
+  }
   const avgSpending = finance.monthly.averages.expensesEur;
   const runwayMonths = avgSpending > 0 ? netWorth.cashEur / avgSpending : null;
   const nextPayment = loans
@@ -177,7 +192,13 @@ export function DashboardPage() {
       </div>
 
       {finance.portfolio.positions.length > 0 && (
-        <PortfolioOverview points={portfolioInRange} positions={finance.portfolio.positions} />
+        <PortfolioOverview
+          points={portfolioInRange}
+          positions={finance.portfolio.positions}
+          valueEur={summary.totalValueEur}
+          pl={investedPl}
+          holdingPl={holdingPl}
+        />
       )}
     </div>
   );

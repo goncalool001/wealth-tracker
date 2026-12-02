@@ -8,18 +8,29 @@ import { ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
 import type { Position } from '@/services/calc/portfolio';
 import { hasDistinctName, instrumentName } from '@/utils/instrument';
+import { formatSigned } from '@/utils/format';
+import { cn } from '@/utils/cn';
+import { useUiStore } from '@/store/uiStore';
 
 const TOP = 5;
 
 interface PortfolioOverviewProps {
   points: TrendPoint[];
   positions: Position[];
+  /** Portfolio value today (EUR). */
+  valueEur: number;
+  /** P/L over the chosen range (all time = total P/L), or null when unknown. */
+  pl: { pl: number; pct: number | null } | null;
+  /** Each holding's P/L over the same range, by symbol. */
+  holdingPl: Record<string, { pl: number; pct: number | null } | null>;
 }
 
 /** What you own: its value over the chosen range beside the largest holdings. */
-export function PortfolioOverview({ points, positions }: PortfolioOverviewProps) {
+export function PortfolioOverview({ points, positions, valueEur, pl, holdingPl }: PortfolioOverviewProps) {
   const { t } = useTranslation();
   const fmt = useFormatters();
+  const range = useUiStore((s) => s.chartRange);
+  const tone = !pl || Math.abs(pl.pl) < 0.005 ? 'text-content-muted' : pl.pl > 0 ? 'text-positive' : 'text-negative';
   const top = [...positions].sort((a, b) => b.marketValueEur - a.marketValueEur).slice(0, TOP);
   const rest = positions.length - top.length;
 
@@ -31,6 +42,19 @@ export function PortfolioOverview({ points, positions }: PortfolioOverviewProps)
       </div>
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 lg:col-span-3">
+          {/* The value and what it made over the range, above the line that shows it. */}
+          <p className="text-2xl font-semibold tracking-tight text-content">{fmt.currency(valueEur)}</p>
+          {pl && (
+            <p className="mb-2 text-sm">
+              <span className={cn('font-medium', tone)}>
+                {formatSigned(pl.pl, (v) => fmt.currency(v))}
+                {pl.pct !== null && ` (${formatSigned(pl.pct, (v) => fmt.percent(v))})`}
+              </span>{' '}
+              <span className="text-content-subtle">
+                {t('dashboard.plFor', { period: t(`charts.period.${range}`) })}
+              </span>
+            </p>
+          )}
           {points.length >= 2 ? (
             <TrendChart points={points} colorIndex={0} height={240} />
           ) : (
@@ -61,6 +85,22 @@ export function PortfolioOverview({ points, positions }: PortfolioOverviewProps)
                   <span className="w-9 shrink-0 text-right text-xs tabular-nums text-content-subtle">
                     {fmt.percent(p.allocationPct, 0)}
                   </span>
+                  {(() => {
+                    // The holding's P/L over the same range as the card's headline.
+                    const h = holdingPl[p.symbol];
+                    if (!h) return null;
+                    return (
+                      <span
+                        className={cn(
+                          'w-28 shrink-0 text-right text-xs font-medium tabular-nums',
+                          Math.abs(h.pl) < 0.5 ? 'text-content-muted' : h.pl > 0 ? 'text-positive' : 'text-negative',
+                        )}
+                      >
+                        {formatSigned(h.pl, (v) => fmt.currency(v, 'EUR', { maximumFractionDigits: 0 }))}
+                        {h.pct !== null && ` (${formatSigned(h.pct, (v) => fmt.percent(v, 1))})`}
+                      </span>
+                    );
+                  })()}
                 </div>
               </li>
             ))}

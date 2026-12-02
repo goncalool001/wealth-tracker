@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   cashOnDate,
+  holdingPeriodPl,
   periodPl,
   reconstructPortfolioHistory,
   type PriceHistory,
@@ -122,5 +123,20 @@ describe('periodPl', () => {
       '2026-01-02',
     );
     expect(rows.map((r) => r.netFlow)).toEqual([201, -120]);
+  });
+});
+
+describe('holdingPeriodPl', () => {
+  it("measures one holding's period P/L from its own trades, ending on the live value", () => {
+    const trades = [
+      tx({ symbol: 'VWCE.DE', quantity: 2, price: 100, date: '2026-01-01' }),
+      tx({ symbol: 'VWCE.DE', quantity: 1, price: 110, date: '2026-01-03' }),
+      tx({ symbol: 'OTHER', quantity: 5, price: 10, date: '2026-01-01' }),
+    ];
+    const histories = new Map([history('VWCE.DE', [['2026-01-01', 100], ['2026-01-02', 105], ['2026-01-03', 110]])]);
+    // From 2 Jan (value 210): +1 bought at 110 on 3 Jan, live value 360 → 360 − 210 − 110 = 40.
+    const r = holdingPeriodPl(trades, 'vwce.de', histories, '2026-01-04', '2026-01-02', 360);
+    expect(r?.pl).toBeCloseTo(40, 6);
+    expect(holdingPeriodPl(trades, 'NONE', histories, '2026-01-04', null, 0)).toBeNull();
   });
 });

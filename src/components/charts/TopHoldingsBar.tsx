@@ -73,7 +73,7 @@ export function TopHoldingsBar({ positions, limit = 6 }: TopHoldingsBarProps) {
           formatter: (p) => {
             const holding = top[p.dataIndex];
             const value = fmt.currency(Number(p.value), 'EUR', { maximumFractionDigits: 0 });
-            return holding ? `${value} · ${holding.allocationPct.toFixed(0)}%` : value;
+            return holding ? `${value} (${holding.allocationPct.toFixed(0)}%)` : value;
           },
         },
         data: top.map((p) => ({

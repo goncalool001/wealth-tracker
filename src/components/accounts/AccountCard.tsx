@@ -45,7 +45,7 @@ export function AccountCard({
 
   const holdingsTooltip =
     isInvestment && holdings && holdings.length > 0
-      ? holdings.map((h) => `${h.symbol} · ${fmt.currency(h.marketValueEur)}`).join('\n')
+      ? holdings.map((h) => `${h.symbol}: ${fmt.currency(h.marketValueEur)}`).join('\n')
       : undefined;
 
   return (
@@ -58,7 +58,7 @@ export function AccountCard({
           {t(`accountTypes.${account.type}`)}
           {isLoan && terms && (
             <>
-              {' · '}
+              {', '}
               {terms.instalment > 0
                 ? t('accounts.loan.summaryLine', {
                     rate: fmt.percent(terms.ratePct, 3),

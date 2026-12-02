@@ -137,7 +137,7 @@
     "shareOfAssets": "{{pct}} dos ativos",
     "loan": {
       "instalmentHint": "Deixa a prestação vazia para um empréstimo sem pagamentos fixos (por exemplo, dinheiro devido a família): só muda quando registas uma amortização.",
-      "summaryLineNoSchedule": "TAN {{rate}} · sem prestações fixas",
+      "summaryLineNoSchedule": "TAN {{rate}}, sem prestações fixas",
       "noSchedule": "Sem prestações fixas",
       "originalAmountHint": "Um objetivo de liquidação passa a contar o que já amortizaste.",
       "originalAmount": "Montante inicial (opcional)",
@@ -152,7 +152,7 @@
       "prepaymentMode": "As amortizações parciais reduzem",
       "modeInstalment": "A prestação (mesmo prazo)",
       "modeTerm": "O prazo (mesma prestação)",
-      "summaryLine": "TAN {{rate}} · {{instalment}}/mês",
+      "summaryLine": "TAN {{rate}}, {{instalment}}/mês",
       "details": "Detalhes",
       "owedToday": "Em dívida hoje",
       "nextPayment": "Próxima prestação",
@@ -161,7 +161,7 @@
       "paymentsLeft_other": "Faltam {{count}} prestações",
       "interestLeft": "Juros + imposto por pagar",
       "never": "Não com esta prestação",
-      "split": "{{interest}} juros · {{tax}} imposto · {{capital}} capital",
+      "split": "{{interest}} juros, {{tax}} imposto, {{capital}} capital",
       "logTitle": "Registar uma alteração",
       "kindPrepayment": "Amortização parcial",
       "kindBalance": "Saldo do extrato",
@@ -229,7 +229,7 @@
     "cash": "Dinheiro"
   },
   "portfolio": {
-    "periodPl": "L/P · {{period}}",
+    "periodPl": "L/P ({{period}})",
     "add": "Adicionar transação",
     "new": "Nova transação",
     "edit": "Editar transação",
@@ -257,7 +257,7 @@
     },
     "account": {
       "auto": "Automático (padrão)",
-      "autoNamed": "Automático · {{name}}"
+      "autoNamed": "Automático ({{name}})"
     },
     "fields": {
       "symbol": "Símbolo",
@@ -379,12 +379,12 @@
     "savedRate": "% Poupado",
     "investedRate": "% Investido",
     "avgOf": "média {{value}}",
-    "summaryTitle": "{{month}} · último vs média de sempre",
+    "summaryTitle": "{{month}}: último vs média de sempre",
     "fillReminder": "Regista o teu rendimento e o dinheiro no fim de cada mês — o dinheiro inicial transita e a poupança é o resto.",
     "history": "Histórico",
     "needsEndBalance": "Adicionar saldo final",
     "viewTransactions": "Ver transações na Carteira",
-    "deployedBreakdown": "Investido {{invested}} · Vendido {{sold}} · Líquido aplicado {{net}} usado na poupança",
+    "deployedBreakdown": "Investido {{invested}}, vendido {{sold}}, líquido {{net}} usado na poupança",
     "charts": {
       "savingsRate": "Evolução da taxa de poupança",
       "incomeExpense": "Para onde foi o rendimento",
@@ -420,10 +420,11 @@
     "deleteError": "Não foi possível eliminar o registo. Tenta novamente."
   },
   "dashboard": {
+    "plFor": "L/P {{period}}",
     "saved": "Poupado",
     "metricIn": "{{metric}} em {{month}}",
     "ofIncome": "{{pct}} do rendimento",
-    "avgPerMonth": "Média {{value}} / mês · {{window}}",
+    "avgPerMonth": "Média {{value}}/mês ({{window}})",
     "keptAsCash": "Guardado em liquidez",
     "investments": "Investimentos",
     "cashRunway": "≈ {{months}} meses de despesas",
